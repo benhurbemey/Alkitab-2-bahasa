@@ -16,6 +16,11 @@
   <!-- ✅ TAMBAHKAN 2 BARIS INI -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1e3a8a">
+<!-- ✅ TAMBAHKAN BARIS INI -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
   <style>
     /* ============ CSS VARIABLES (THEMING) ============ */
     :root {
@@ -3255,14 +3260,14 @@
     /* ============ 📱 PWA INSTALL BANNER ============ */
 .pwa-install-banner {
   position: fixed;
-  bottom: 70px;
+  bottom: 80px;
   left: 10px;
   right: 10px;
   background: var(--bg-secondary);
   border-radius: 14px;
   box-shadow: 0 8px 24px var(--shadow-strong);
   z-index: 9998;
-  border: 1px solid var(--border);
+  border: 2px solid var(--accent);
   animation: slideUpBanner 0.3s ease-out;
 }
 
@@ -3279,8 +3284,14 @@
 }
 
 .pwa-install-icon {
-  font-size: 32px;
+  font-size: 36px;
   flex-shrink: 0;
+  animation: bounceIcon 2s ease-in-out infinite;
+}
+
+@keyframes bounceIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 .pwa-install-text {
@@ -3306,16 +3317,18 @@
   background: var(--accent);
   color: white;
   border: none;
-  padding: 8px 16px;
+  padding: 10px 18px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
+  transition: all 0.2s;
 }
 
 .pwa-install-btn:active {
   background: var(--accent-light);
+  transform: scale(0.95);
 }
 
 .pwa-close-btn {
@@ -3326,7 +3339,8 @@
   cursor: pointer;
   padding: 4px 8px;
   flex-shrink: 0;
-  }
+}
+     
     
   </style>
 </head>
@@ -4738,55 +4752,139 @@ function fallbackCopy(text) {
 }
 
 
-    // ============ 📱 PWA INSTALL PROMPT ============
+    // ============ 📱 PWA INSTALL PROMPT (UPGRADE) ============
 let deferredPrompt = null;
 const pwaBanner = document.getElementById('pwa-install-banner');
+
+// Cek apakah aplikasi sudah berjalan dalam mode standalone
+function isStandalone() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true ||
+    document.referrer.includes('android-app://')
+  );
+}
 
 // Tangkap event beforeinstallprompt
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  // Tampilkan banner setelah 3 detik (biar user tidak kaget)
-  setTimeout(() => {
-    if (pwaBanner) pwaBanner.style.display = 'block';
-  }, 3000);
+  
+  // Hanya tampilkan banner jika BELUM di-install
+  if (!isStandalone() && localStorage.getItem('pwaInstalled') !== 'true') {
+    setTimeout(() => {
+      if (pwaBanner) {
+        pwaBanner.style.display = 'block';
+        // Auto-hide setelah 10 detik kalau user tidak interact
+        setTimeout(() => {
+          if (pwaBanner && pwaBanner.style.display === 'block') {
+            pwaBanner.style.display = 'none';
+          }
+        }, 10000);
+      }
+    }, 2000);
+  }
 });
 
 // Fungsi install PWA
 function installPWA() {
   if (!deferredPrompt) {
     // Fallback: tampilkan instruksi manual
-    showToast('📱 Tekan menu ⋮ di Chrome → "Add to Home Screen"');
+    showPwaInstallGuide();
     return;
   }
   
   deferredPrompt.prompt();
   deferredPrompt.userChoice.then((choiceResult) => {
     if (choiceResult.outcome === 'accepted') {
-      showToast('✅ Aplikasi berhasil di-install!');
+      // ✅ User menerima install
+      localStorage.setItem('pwaInstalled', 'true');
+      showPwaPostInstallMessage();
+    } else {
+      // ❌ User menolak
+      localStorage.setItem('pwaBannerDismissed', 'true');
     }
     deferredPrompt = null;
     closePwaBanner();
   });
 }
 
+// Tampilkan pesan setelah install berhasil
+function showPwaPostInstallMessage() {
+  const message = `
+    <div style="position:fixed; top:0; left:0; right:0; bottom:0; 
+                background:rgba(0,0,0,0.8); z-index:99999; 
+                display:flex; align-items:center; justify-content:center; 
+                padding:20px;">
+      <div style="background:white; border-radius:16px; padding:24px; 
+                  max-width:320px; text-align:center;">
+        <div style="font-size:48px; margin-bottom:12px;">✅</div>
+        <h3 style="margin:0 0 12px 0; color:#1e3a8a; font-size:18px;">
+          Aplikasi Berhasil Di-Install!
+        </h3>
+        <p style="margin:0 0 20px 0; color:#666; font-size:14px; line-height:1.5;">
+          Untuk menghilangkan address bar:<br>
+          <strong>1. Tutup tab browser ini</strong><br>
+          <strong>2. Buka aplikasi dari ikon di Home Screen</strong>
+        </p>
+        <button onclick="this.parentElement.parentElement.remove()" 
+                style="background:#1e3a8a; color:white; border:none; 
+                       padding:12px 24px; border-radius:8px; font-size:14px; 
+                       font-weight:600; cursor:pointer;">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', message);
+}
+
+// Tampilkan panduan install manual
+function showPwaInstallGuide() {
+  const guide = `
+    <div style="position:fixed; top:0; left:0; right:0; bottom:0; 
+                background:rgba(0,0,0,0.8); z-index:99999; 
+                display:flex; align-items:center; justify-content:center; 
+                padding:20px;">
+      <div style="background:white; border-radius:16px; padding:24px; 
+                  max-width:320px; text-align:center;">
+        <div style="font-size:48px; margin-bottom:12px;">📱</div>
+        <h3 style="margin:0 0 12px 0; color:#1e3a8a; font-size:18px;">
+          Install Aplikasi
+        </h3>
+        <p style="margin:0 0 20px 0; color:#666; font-size:14px; line-height:1.5;">
+          Tekan menu <strong>⋮</strong> di kanan atas browser,<br>
+          lalu pilih <strong>"Add to Home Screen"</strong> atau <strong>"Install app"</strong>
+        </p>
+        <button onclick="this.parentElement.parentElement.remove()" 
+                style="background:#1e3a8a; color:white; border:none; 
+                       padding:12px 24px; border-radius:8px; font-size:14px; 
+                       font-weight:600; cursor:pointer;">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', guide);
+}
+
 // Tutup banner
 function closePwaBanner() {
   if (pwaBanner) pwaBanner.style.display = 'none';
-  // Simpan di localStorage agar tidak muncul lagi
   localStorage.setItem('pwaBannerDismissed', 'true');
 }
 
-// Cek apakah banner sudah pernah ditutup
-if (localStorage.getItem('pwaBannerDismissed') === 'true') {
+// Sembunyikan banner jika sudah di-install atau sudah dismiss
+if (isStandalone() || localStorage.getItem('pwaBannerDismissed') === 'true') {
   if (pwaBanner) pwaBanner.style.display = 'none';
 }
 
-// Deteksi jika sudah di-install (standalone mode)
-if (window.matchMedia('(display-mode: standalone)').matches) {
-  // Aplikasi sudah di-install sebagai standalone
-  console.log('✅ Aplikasi berjalan dalam mode standalone');
-    }
+// Deteksi event appinstalled (Chrome)
+window.addEventListener('appinstalled', () => {
+  localStorage.setItem('pwaInstalled', 'true');
+  console.log('✅ PWA ter-install!');
+  closePwaBanner();
+});
 
 // ============ INIT ============
 async function init() {
