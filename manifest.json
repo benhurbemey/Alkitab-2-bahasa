@@ -1,0 +1,26 @@
+{
+  "name": "Alkitab ID & Tok Pisin",
+  "short_name": "Alkitab ID-TP",
+  "description": "Aplikasi Alkitab bilingual pertama dalam bahasa Indonesia dan Tok Pisin. Membaca Firman Tuhan dalam 2 bahasa dengan fitur markah, catatan, dan rencana baca harian.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait",
+  "lang": "id",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
