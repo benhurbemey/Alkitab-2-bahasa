@@ -3250,6 +3250,84 @@
       color: #8b0000;
       text-shadow: none;
     }
+
+
+    /* ============ 📱 PWA INSTALL BANNER ============ */
+.pwa-install-banner {
+  position: fixed;
+  bottom: 70px;
+  left: 10px;
+  right: 10px;
+  background: var(--bg-secondary);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px var(--shadow-strong);
+  z-index: 9998;
+  border: 1px solid var(--border);
+  animation: slideUpBanner 0.3s ease-out;
+}
+
+@keyframes slideUpBanner {
+  from { transform: translateY(100px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.pwa-install-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+}
+
+.pwa-install-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.pwa-install-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pwa-install-text strong {
+  font-size: 14px;
+  color: var(--text-primary);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.pwa-install-text p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.pwa-install-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pwa-install-btn:active {
+  background: var(--accent-light);
+}
+
+.pwa-close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  flex-shrink: 0;
+  }
+    
   </style>
 </head>
 
@@ -3679,6 +3757,18 @@
     </div>
   </div>
 
+  <!-- 📱 PWA INSTALL PROMPT -->
+<div id="pwa-install-banner" class="pwa-install-banner" style="display:none;">
+  <div class="pwa-install-content">
+    <div class="pwa-install-icon">📖</div>
+    <div class="pwa-install-text">
+      <strong>Install Alkitab ID-TP</strong>
+      <p>Tambahkan ke Home Screen untuk pengalaman terbaik</p>
+    </div>
+    <button class="pwa-install-btn" onclick="installPWA()">Install</button>
+    <button class="pwa-close-btn" onclick="closePwaBanner()">✕</button>
+  </div>
+</div>
 
   <!-- BOTTOM NAV -->
   <div class="bottom-nav">
@@ -4646,7 +4736,57 @@ function fallbackCopy(text) {
   document.body.removeChild(ta);
   showToast('✅ Nomor rekening disalin!');
 }
-    
+
+
+    // ============ 📱 PWA INSTALL PROMPT ============
+let deferredPrompt = null;
+const pwaBanner = document.getElementById('pwa-install-banner');
+
+// Tangkap event beforeinstallprompt
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Tampilkan banner setelah 3 detik (biar user tidak kaget)
+  setTimeout(() => {
+    if (pwaBanner) pwaBanner.style.display = 'block';
+  }, 3000);
+});
+
+// Fungsi install PWA
+function installPWA() {
+  if (!deferredPrompt) {
+    // Fallback: tampilkan instruksi manual
+    showToast('📱 Tekan menu ⋮ di Chrome → "Add to Home Screen"');
+    return;
+  }
+  
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then((choiceResult) => {
+    if (choiceResult.outcome === 'accepted') {
+      showToast('✅ Aplikasi berhasil di-install!');
+    }
+    deferredPrompt = null;
+    closePwaBanner();
+  });
+}
+
+// Tutup banner
+function closePwaBanner() {
+  if (pwaBanner) pwaBanner.style.display = 'none';
+  // Simpan di localStorage agar tidak muncul lagi
+  localStorage.setItem('pwaBannerDismissed', 'true');
+}
+
+// Cek apakah banner sudah pernah ditutup
+if (localStorage.getItem('pwaBannerDismissed') === 'true') {
+  if (pwaBanner) pwaBanner.style.display = 'none';
+}
+
+// Deteksi jika sudah di-install (standalone mode)
+if (window.matchMedia('(display-mode: standalone)').matches) {
+  // Aplikasi sudah di-install sebagai standalone
+  console.log('✅ Aplikasi berjalan dalam mode standalone');
+    }
 
 // ============ INIT ============
 async function init() {
