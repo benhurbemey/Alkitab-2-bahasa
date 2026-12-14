@@ -5,8 +5,8 @@ const urlsToCache = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  'https://raw.githubusercontent.com/benhurbemey/alkitab-2-bahasa/main/alkitab_bilingual.json',
-  'https://raw.githubusercontent.com/benhurbemey/alkitab-2-bahasa/main/pericopes.json'
+  'https://raw.githubusercontent.com/benhurbemey/Alkitab-2-bahasa/main/alkitab_bilingual.json',
+  'https://raw.githubusercontent.com/benhurbemey/Alkitab-2-bahasa/main/pericopes.json'
 ];
 
 // Install event - cache files
