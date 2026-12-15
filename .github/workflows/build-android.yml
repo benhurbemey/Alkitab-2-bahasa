@@ -29,7 +29,6 @@ jobs:
           mkdir -p www
           cp index.html www/
           cp manifest.json www/
-          cp sw.js www/
           cp alkitab_bilingual.json www/
           cp pericopes.json www/
           [ -f icon-192.png ] && cp icon-192.png www/ || true
