@@ -5138,7 +5138,7 @@ async function init() {
     updateSplashProgress(25, 'Memuat database Alkitab...');
     
     // 2. Load Database Alkitab Utama
-    const resBible = await fetch('https://raw.githubusercontent.com/benhurbemey/alkitab-id-tp/main/alkitab_bilingual.json');
+    const resBible = await fetch('alkitab_bilingual.json');
     if (!resBible.ok) throw new Error('Gagal memuat database Alkitab');
     bibleData = await resBible.json();
     console.log('✅ Alkitab dimuat:', bibleData.length, 'kitab');
@@ -5154,7 +5154,7 @@ async function init() {
     // 3. Load Database Perikop
     let pericopeData = {};
     try {
-      const resPericope = await fetch('https://raw.githubusercontent.com/benhurbemey/alkitab-id-tp/main/pericopes.json');
+      const resPericope = await fetch('pericopes.json');
       if (resPericope.ok) {
         pericopeData = await resPericope.json();
         console.log('✅ Data Perikop dimuat.');
