@@ -3447,30 +3447,13 @@
   <div class="app-bar">
     <button class="icon-btn" id="back-btn" onclick="goBack()" style="display:none;">←</button>
 
-    <!-- 🎵 TOMBOL AUDIO NATAL (KIRI ATAS) -->
-    <button class="icon-btn audio-bar-btn" id="audio-bar-btn" onclick="toggleChristmasMusic()" title="Musik Natal"
-      style="display:none;">
-      <span id="audio-bar-icon">🎵</span>
-    </button>
 
     <h1 id="app-title">Alkitab</h1>
     <button class="icon-btn" onclick="toggleSearch()">🔍</button>
     <button class="icon-btn" onclick="toggleSettings()">⚙️</button>
   </div>
 
-  <!-- 🎵 POPUP VOLUME -->
-  <div class="volume-popup" id="volume-popup">
-    <div class="volume-popup-header">
-      <span>🔈 Volume</span>
-      <span id="volume-percent" style="margin-left:auto; color: var(--accent);">30%</span>
-    </div>
-    <input type="range" class="volume-popup-slider" id="volume-popup-slider" min="0" max="100" value="100"
-      oninput="changeVolume(this.value)">
-  </div>
-
-  <!-- 🎵 TOAST AUDIO -->
-  <div class="audio-toast" id="audio-toast"></div>
-
+  
   <!-- 📱 PWA INSTALL BANNER -->
 <div id="pwa-install-banner" class="pwa-install-banner" style="display:none;">
   <div class="pwa-install-content">
@@ -3912,24 +3895,7 @@
   </div>
 
 
-  <!-- 🎄 AUDIO NATAL (TERSEMBUNYI) -->
-  <audio id="christmas-audio" loop preload="auto">
-    <source src="instrumen_natal.aac" type="audio/aac">
-    <source src="instrumen_natal.mp3" type="audio/mpeg">
-  </audio>
-
-  <!-- 🎵 TOMBOL KONTROL MUSIK NATAL (DI APP BAR) -->
-  <div class="audio-controls-wrapper" id="audio-controls-wrapper" style="display:none;">
-    <button class="audio-toggle-btn" id="audio-toggle-btn" onclick="toggleChristmasMusic()"
-      title="Play/Pause Musik Natal">
-      <span id="audio-icon">🎵</span>
-    </button>
-    <div class="volume-slider-container" id="volume-slider-container">
-      <span class="volume-icon" onclick="toggleMute()">🔈</span>
-      <input type="range" id="volume-slider" min="0" max="100" value="80" oninput="changeVolume(this.value)"
-        class="volume-slider">
-    </div>
-  </div>
+  
 
   <!-- TOAST -->
   <div class="toast" id="toast"></div>
