@@ -12,15 +12,15 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alkitab ID & Tok Pisin</title>
+  <title>Alkitab Indonesia & Tok Pisin</title>
   <!-- ✅ TAMBAHKAN 2 BARIS INI -->
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#1e3a8a">
-<!-- ✅ TAMBAHKAN BARIS INI -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <!-- ✅ TAMBAHKAN BARIS INI -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
   <style>
     /* ============ CSS VARIABLES (THEMING) ============ */
     :root {
@@ -46,118 +46,118 @@
     }
 
     [data-theme="dark"] {
-  /* Background lebih lembut, tidak terlalu pekat */
-  --bg-primary: #1a1f2e;
-  --bg-secondary: #252b3d;
-  --bg-tertiary: #2f3650;
-  
-  /* Teks tidak terlalu terang (kurangi silau) */
-  --text-primary: #e2e8f0;
-  --text-secondary: #b8c2d4;
-  --text-muted: #8892a8;
-  
-  /* Border lebih soft */
-  --border: #3a4260;
-  
-  /* Shadow lebih halus */
-  --shadow: rgba(0, 0, 0, 0.2);
-  --shadow-strong: rgba(0, 0, 0, 0.35);
-  
-  /* Background ayat lebih hangat */
-  --verse-bg: #252b3d;
-  --verse-tp: #b8c2d4;
-}
+      /* Background lebih lembut, tidak terlalu pekat */
+      --bg-primary: #1a1f2e;
+      --bg-secondary: #252b3d;
+      --bg-tertiary: #2f3650;
 
-/* App bar di mode gelap - lebih lembut */
-[data-theme="dark"] .app-bar {
-  background: #252b3d !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
-}
+      /* Teks tidak terlalu terang (kurangi silau) */
+      --text-primary: #e2e8f0;
+      --text-secondary: #b8c2d4;
+      --text-muted: #8892a8;
 
-/* Tombol bahasa di mode gelap - lebih soft */
-[data-theme="dark"] .lang-btn {
-  border-color: #3a4260 !important;
-  color: #b8c2d4 !important;
-}
+      /* Border lebih soft */
+      --border: #3a4260;
 
-[data-theme="dark"] .lang-btn.active {
-  background: #2f3650 !important;
-  color: #e2e8f0 !important;
-}
+      /* Shadow lebih halus */
+      --shadow: rgba(0, 0, 0, 0.2);
+      --shadow-strong: rgba(0, 0, 0, 0.35);
 
-/* Card ayat di mode gelap - tidak terlalu kontras */
-[data-theme="dark"] .verse {
-  background: #252b3d !important;
-  border: 1px solid #3a4260 !important;
-}
+      /* Background ayat lebih hangat */
+      --verse-bg: #252b3d;
+      --verse-tp: #b8c2d4;
+    }
 
-/* Floating nav di mode gelap */
-[data-theme="dark"] .floating-nav {
-  background: #252b3d !important;
-  border-color: #3a4260 !important;
-}
+    /* App bar di mode gelap - lebih lembut */
+    [data-theme="dark"] .app-bar {
+      background: #252b3d !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+    }
 
-/* Bottom nav di mode gelap */
-[data-theme="dark"] .bottom-nav {
-  background: #252b3d !important;
-  border-top-color: #3a4260 !important;
-}
+    /* Tombol bahasa di mode gelap - lebih soft */
+    [data-theme="dark"] .lang-btn {
+      border-color: #3a4260 !important;
+      color: #b8c2d4 !important;
+    }
 
-/* Settings panel di mode gelap */
-[data-theme="dark"] .settings-panel {
-  background: #252b3d !important;
-  border: 1px solid #3a4260 !important;
-  }
-    
+    [data-theme="dark"] .lang-btn.active {
+      background: #2f3650 !important;
+      color: #e2e8f0 !important;
+    }
+
+    /* Card ayat di mode gelap - tidak terlalu kontras */
+    [data-theme="dark"] .verse {
+      background: #252b3d !important;
+      border: 1px solid #3a4260 !important;
+    }
+
+    /* Floating nav di mode gelap */
+    [data-theme="dark"] .floating-nav {
+      background: #252b3d !important;
+      border-color: #3a4260 !important;
+    }
+
+    /* Bottom nav di mode gelap */
+    [data-theme="dark"] .bottom-nav {
+      background: #252b3d !important;
+      border-top-color: #3a4260 !important;
+    }
+
+    /* Settings panel di mode gelap */
+    [data-theme="dark"] .settings-panel {
+      background: #252b3d !important;
+      border: 1px solid #3a4260 !important;
+    }
+
     /* Tema warna di mode gelap - lebih soft */
-[data-theme="dark"][data-color="blue"] {
-  --accent: #4a6fa5;
-  --accent-light: #6b8fc7;
-  --accent-rgb: 74, 111, 165;
-}
+    [data-theme="dark"][data-color="blue"] {
+      --accent: #4a6fa5;
+      --accent-light: #6b8fc7;
+      --accent-rgb: 74, 111, 165;
+    }
 
-[data-theme="dark"][data-color="green"] {
-  --accent: #4a8b6e;
-  --accent-light: #6ba88e;
-  --accent-rgb: 74, 139, 110;
-}
+    [data-theme="dark"][data-color="green"] {
+      --accent: #4a8b6e;
+      --accent-light: #6ba88e;
+      --accent-rgb: 74, 139, 110;
+    }
 
-[data-theme="dark"][data-color="red"] {
-  --accent: #a54a4a;
-  --accent-light: #c76b6b;
-  --accent-rgb: 165, 74, 74;
-}
+    [data-theme="dark"][data-color="red"] {
+      --accent: #a54a4a;
+      --accent-light: #c76b6b;
+      --accent-rgb: 165, 74, 74;
+    }
 
-[data-theme="dark"][data-color="purple"] {
-  --accent: #7a5fa5;
-  --accent-light: #9a7fc7;
-  --accent-rgb: 122, 95, 165;
-}
+    [data-theme="dark"][data-color="purple"] {
+      --accent: #7a5fa5;
+      --accent-light: #9a7fc7;
+      --accent-rgb: 122, 95, 165;
+    }
 
-[data-theme="dark"][data-color="orange"] {
-  --accent: #a56a4a;
-  --accent-light: #c78a6b;
-  --accent-rgb: 165, 106, 74;
-}
+    [data-theme="dark"][data-color="orange"] {
+      --accent: #a56a4a;
+      --accent-light: #c78a6b;
+      --accent-rgb: 165, 106, 74;
+    }
 
-[data-theme="dark"][data-color="teal"] {
-  --accent: #4a8b8b;
-  --accent-light: #6ba8a8;
-  --accent-rgb: 74, 139, 139;
-}
+    [data-theme="dark"][data-color="teal"] {
+      --accent: #4a8b8b;
+      --accent-light: #6ba8a8;
+      --accent-rgb: 74, 139, 139;
+    }
 
-[data-theme="dark"][data-color="sepia"] {
-  --bg-primary: #2a2520;
-  --bg-secondary: #352f28;
-  --bg-tertiary: #403a32;
-  --text-primary: #e8dcc8;
-  --text-secondary: #c8b898;
-  --text-muted: #988868;
-  --verse-bg: #352f28;
-  --accent: #a08860;
-  --accent-light: #c0a880;
-  --accent-rgb: 160, 136, 96;
-  --border: #4a4238;
+    [data-theme="dark"][data-color="sepia"] {
+      --bg-primary: #2a2520;
+      --bg-secondary: #352f28;
+      --bg-tertiary: #403a32;
+      --text-primary: #e8dcc8;
+      --text-secondary: #c8b898;
+      --text-muted: #988868;
+      --verse-bg: #352f28;
+      --accent: #a08860;
+      --accent-light: #c0a880;
+      --accent-rgb: 160, 136, 96;
+      --border: #4a4238;
     }
 
     /* ============ RESET & BASE ============ */
@@ -2299,7 +2299,7 @@
     }
 
 
-    
+
 
 
     /* ============ DISABLE NATIVE CONTEXT MENU DI MOBILE ============ */
@@ -2613,174 +2613,201 @@
 
 
     /* ============ 📱 PWA INSTALL BANNER ============ */
-.pwa-install-banner {
-  position: fixed;
-  bottom: 80px;
-  left: 10px;
-  right: 10px;
-  background: var(--bg-secondary);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px var(--shadow-strong);
-  z-index: 9998;
-  border: 2px solid var(--accent);
-  animation: slideUpBanner 0.3s ease-out;
-}
+    .pwa-install-banner {
+      position: fixed;
+      bottom: 80px;
+      left: 10px;
+      right: 10px;
+      background: var(--bg-secondary);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px var(--shadow-strong);
+      z-index: 9998;
+      border: 2px solid var(--accent);
+      animation: slideUpBanner 0.3s ease-out;
+    }
 
-@keyframes slideUpBanner {
-  from { transform: translateY(100px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
+    @keyframes slideUpBanner {
+      from {
+        transform: translateY(100px);
+        opacity: 0;
+      }
 
-.pwa-install-content {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-}
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
 
-.pwa-install-icon {
-  font-size: 36px;
-  flex-shrink: 0;
-  animation: bounceIcon 2s ease-in-out infinite;
-}
+    .pwa-install-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+    }
 
-@keyframes bounceIcon {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
+    .pwa-install-icon {
+      font-size: 36px;
+      flex-shrink: 0;
+      animation: bounceIcon 2s ease-in-out infinite;
+    }
 
-.pwa-install-text {
-  flex: 1;
-  min-width: 0;
-}
+    @keyframes bounceIcon {
 
-.pwa-install-text strong {
-  font-size: 14px;
-  color: var(--text-primary);
-  display: block;
-  margin-bottom: 2px;
-}
+      0%,
+      100% {
+        transform: translateY(0);
+      }
 
-.pwa-install-text p {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: 0;
-  line-height: 1.3;
-}
+      50% {
+        transform: translateY(-5px);
+      }
+    }
 
-.pwa-install-btn {
-  background: var(--accent);
-  color: white;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.2s;
-}
+    .pwa-install-text {
+      flex: 1;
+      min-width: 0;
+    }
 
-.pwa-install-btn:active {
-  background: var(--accent-light);
-  transform: scale(0.95);
-}
+    .pwa-install-text strong {
+      font-size: 14px;
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 2px;
+    }
 
-.pwa-close-btn {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 18px;
-  cursor: pointer;
-  padding: 4px 8px;
-  flex-shrink: 0;
-}
+    .pwa-install-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .pwa-install-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .pwa-install-btn:active {
+      background: var(--accent-light);
+      transform: scale(0.95);
+    }
+
+    .pwa-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
 
 
     /* ============ 📱 PWA INSTALL BANNER ============ */
-.pwa-install-banner {
-  position: fixed;
-  bottom: 80px;
-  left: 10px;
-  right: 10px;
-  background: var(--bg-secondary);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px var(--shadow-strong);
-  z-index: 9998;
-  border: 2px solid var(--accent);
-  animation: slideUpBanner 0.3s ease-out;
-}
+    .pwa-install-banner {
+      position: fixed;
+      bottom: 80px;
+      left: 10px;
+      right: 10px;
+      background: var(--bg-secondary);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px var(--shadow-strong);
+      z-index: 9998;
+      border: 2px solid var(--accent);
+      animation: slideUpBanner 0.3s ease-out;
+    }
 
-@keyframes slideUpBanner {
-  from { transform: translateY(100px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
+    @keyframes slideUpBanner {
+      from {
+        transform: translateY(100px);
+        opacity: 0;
+      }
 
-.pwa-install-content {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-}
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
 
-.pwa-install-icon {
-  font-size: 36px;
-  flex-shrink: 0;
-  animation: bounceIcon 2s ease-in-out infinite;
-}
+    .pwa-install-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+    }
 
-@keyframes bounceIcon {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
+    .pwa-install-icon {
+      font-size: 36px;
+      flex-shrink: 0;
+      animation: bounceIcon 2s ease-in-out infinite;
+    }
 
-.pwa-install-text {
-  flex: 1;
-  min-width: 0;
-}
+    @keyframes bounceIcon {
 
-.pwa-install-text strong {
-  font-size: 14px;
-  color: var(--text-primary);
-  display: block;
-  margin-bottom: 2px;
-}
+      0%,
+      100% {
+        transform: translateY(0);
+      }
 
-.pwa-install-text p {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: 0;
-  line-height: 1.3;
-}
+      50% {
+        transform: translateY(-5px);
+      }
+    }
 
-.pwa-install-btn {
-  background: var(--accent);
-  color: white;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.2s;
-}
+    .pwa-install-text {
+      flex: 1;
+      min-width: 0;
+    }
 
-.pwa-install-btn:active {
-  background: var(--accent-light);
-  transform: scale(0.95);
-}
+    .pwa-install-text strong {
+      font-size: 14px;
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 2px;
+    }
 
-.pwa-close-btn {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 18px;
-  cursor: pointer;
-  padding: 4px 8px;
-  flex-shrink: 0;
-}
-    
+    .pwa-install-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .pwa-install-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .pwa-install-btn:active {
+      background: var(--accent-light);
+      transform: scale(0.95);
+    }
+
+    .pwa-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 
@@ -2808,19 +2835,19 @@
     <button class="icon-btn" onclick="toggleSettings()">⚙️</button>
   </div>
 
-  
+
   <!-- 📱 PWA INSTALL BANNER -->
-<div id="pwa-install-banner" class="pwa-install-banner" style="display:none;">
-  <div class="pwa-install-content">
-    <div class="pwa-install-icon">📖</div>
-    <div class="pwa-install-text">
-      <strong>Install Alkitab ID-TP</strong>
-      <p>Tambahkan ke Home Screen untuk pengalaman terbaik</p>
+  <div id="pwa-install-banner" class="pwa-install-banner" style="display:none;">
+    <div class="pwa-install-content">
+      <div class="pwa-install-icon">📖</div>
+      <div class="pwa-install-text">
+        <strong>Install Alkitab ID-TP</strong>
+        <p>Tambahkan ke Home Screen untuk pengalaman terbaik</p>
+      </div>
+      <button class="pwa-install-btn" onclick="installPWA()">Install</button>
+      <button class="pwa-close-btn" onclick="closePwaBanner()">✕</button>
     </div>
-    <button class="pwa-install-btn" onclick="installPWA()">Install</button>
-    <button class="pwa-close-btn" onclick="closePwaBanner()">✕</button>
   </div>
-</div>
 
   <!-- VIEW: BERANDA (DASHBOARD) -->
   <div id="view-beranda" class="view active">
@@ -3171,17 +3198,17 @@
   </div>
 
   <!-- 📱 PWA INSTALL PROMPT -->
-<div id="pwa-install-banner" class="pwa-install-banner" style="display:none;">
-  <div class="pwa-install-content">
-    <div class="pwa-install-icon">📖</div>
-    <div class="pwa-install-text">
-      <strong>Install Alkitab ID-TP</strong>
-      <p>Tambahkan ke Home Screen untuk pengalaman terbaik</p>
+  <div id="pwa-install-banner" class="pwa-install-banner" style="display:none;">
+    <div class="pwa-install-content">
+      <div class="pwa-install-icon">📖</div>
+      <div class="pwa-install-text">
+        <strong>Install Alkitab ID-TP</strong>
+        <p>Tambahkan ke Home Screen untuk pengalaman terbaik</p>
+      </div>
+      <button class="pwa-install-btn" onclick="installPWA()">Install</button>
+      <button class="pwa-close-btn" onclick="closePwaBanner()">✕</button>
     </div>
-    <button class="pwa-install-btn" onclick="installPWA()">Install</button>
-    <button class="pwa-close-btn" onclick="closePwaBanner()">✕</button>
   </div>
-</div>
 
   <!-- BOTTOM NAV -->
   <div class="bottom-nav">
@@ -3250,7 +3277,7 @@
   </div>
 
 
-  
+
 
   <!-- TOAST -->
   <div class="toast" id="toast"></div>
@@ -5592,8 +5619,8 @@ if (headingLabel) headingLabel.innerText = headingScale.toFixed(1) + 'x';
   <!--  <script src="//cdn.jsdelivr.net/npm/eruda"></script>
     <script>eruda.init();</script>  -->
 
-<!-- Register Service Worker -->
-<script>
+  <!-- Register Service Worker -->
+  <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
@@ -5603,7 +5630,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-  
+
 </body>
 
 </html>
