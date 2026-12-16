@@ -4266,17 +4266,19 @@ window.addEventListener('popstate', (e) => {
             fetch(`bible/${pick.bookId}.json`)
                 .then(r => r.json())
                 .then(data => {
-                    const verse = data[pick.ch] && data[pick.ch][pick.v];
-                    if (!verse) return;
-                    const ref = `${book.name_id} ${pick.ch}:${pick.v}`;
-                    container.innerHTML = `
-                        <div class="daily-verse-card">
-                            <div class="daily-verse-label">✨ Ayat Hari Ini</div>
-                            <div class="daily-verse-text">"${verse.id}"</div>
-                            <div class="daily-verse-ref">— ${ref}</div>
-                            <button onclick="goToBookmark('${pick.bookId}', ${pick.ch})">Baca Selengkapnya →</button>
-                        </div>
-                    `;
+                    const bookData = bibleData.find(b => b.id === pick.bookId);
+                        if (!bookData) return;
+                        const chapterData = bookData.chapters.find(c => c.number === pick.ch);
+                        const verse = chapterData && chapterData.verses.find(v => v.number === pick.v);
+                        if (!verse) return;
+                        const ref = `${book.name_id} ${pick.ch}:${pick.v}`;
+                        container.innerHTML = `
+                          <div class="beranda-daily-card">
+                            <div class="beranda-daily-label">✨ Ayat Hari Ini</div>
+                            <div class="beranda-daily-text">"${verse.id}"</div>
+                            <div class="beranda-daily-ref">— ${ref}</div>
+                          </div>
+                        `;
                 })
                 .catch(() => {});
         }
