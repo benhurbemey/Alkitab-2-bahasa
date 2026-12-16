@@ -4474,72 +4474,10 @@ async function playChapterAudio() {
       }
 
 
-      // ============ EFEK SALJU NATAL ============
-function createSnowflakes() {
-  const snowflakes = ['❄', '❅', '❆', '✦', '✧'];
-  const container = document.getElementById('view-beranda');
-  if (!container) return;
-  
-  // Buat 20 salju
-  for (let i = 0; i < 20; i++) {
-    const snowflake = document.createElement('div');
-    snowflake.className = 'snowflake';
-    snowflake.innerText = snowflakes[Math.floor(Math.random() * snowflakes.length)];
-    snowflake.style.left = Math.random() * 100 + 'vw';
-    snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
-    snowflake.style.animationDelay = Math.random() * 5 + 's';
-    snowflake.style.fontSize = (Math.random() * 15 + 10) + 'px';
-    snowflake.style.opacity = Math.random() * 0.7 + 0.3;
-    container.appendChild(snowflake);
-  }
-}
-
-// Panggil saat beranda dibuka
-const originalRenderBeranda = renderBeranda;
-renderBeranda = function() {
-  originalRenderBeranda();
-  // Hapus salju lama jika ada
-  document.querySelectorAll('.snowflake').forEach(s => s.remove());
-  // Buat salju baru
-  setTimeout(createSnowflakes, 100);
-};
+      
 
 
-// ============ EFEK KEMBANG API TAHUN BARU ============
-function createFirework() {
-  const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#95e1d3', '#f38181', '#aa96da'];
-  const x = Math.random() * window.innerWidth;
-  const y = Math.random() * (window.innerHeight * 0.5);
-  const color = colors[Math.floor(Math.random() * colors.length)];
-  
-  for (let i = 0; i < 30; i++) {
-    const firework = document.createElement('div');
-    firework.className = 'firework';
-    firework.style.left = x + 'px';
-    firework.style.top = y + 'px';
-    firework.style.backgroundColor = color;
-    firework.style.color = color;
-    
-    const angle = (Math.PI * 2 * i) / 30;
-    const velocity = 50 + Math.random() * 50;
-    const tx = Math.cos(angle) * velocity;
-    const ty = Math.sin(angle) * velocity;
-    
-    firework.style.setProperty('--tx', tx + 'px');
-    firework.style.setProperty('--ty', ty + 'px');
-    
-    document.getElementById('view-beranda').appendChild(firework);
-    
-    setTimeout(() => firework.remove(), 1500);
-  }
-}
 
-// Buat kembang api setiap 3 detik
-setInterval(() => {
-  if (document.getElementById('view-beranda').classList.contains('active')) {
-    createFirework();
-  }
-}, 3000);
 
 
     
