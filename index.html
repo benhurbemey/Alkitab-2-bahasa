@@ -4546,87 +4546,10 @@ setInterval(() => {
 
 
 
-function changeVolume(value) {
-  const audio = document.getElementById('christmas-audio');
-  const percent = document.getElementById('volume-percent');
-  const slider = document.getElementById('volume-popup-slider');
-  
-  if (!audio) return;
-  
-  const vol = parseInt(value) / 100;
-  audio.volume = vol;
-  localStorage.setItem('christmasVolume', value);
-  
-  if (percent) percent.innerText = value + '%';
-  if (slider && slider.value !== value) slider.value = value;
-  
-  // Update icon
-  const icon = document.getElementById('audio-bar-icon');
-  const btn = document.getElementById('audio-bar-btn');
-  if (icon) {
-    if (vol === 0) {
-      icon.innerText = '🔇';
-      btn.classList.add('muted');
-    } else if (vol < 0.5) {
-      icon.innerText = '🔈';
-      btn.classList.remove('muted');
-    } else {
-      icon.innerText = '🎵';
-      btn.classList.remove('muted');
-    }
-  }
-}
 
-function toggleMute() {
-  const audio = document.getElementById('christmas-audio');
-  const slider = document.getElementById('volume-popup-slider');
-  
-  if (!audio) return;
-  
-  if (audio.volume > 0) {
-    // Simpan volume sebelumnya
-    localStorage.setItem('christmasVolumeBeforeMute', Math.round(audio.volume * 100));
-    audio.volume = 0;
-    if (slider) slider.value = 0;
-    const percent = document.getElementById('volume-percent');
-    if (percent) percent.innerText = '0%';
-    showAudioToast('🔇 Mute');
-  } else {
-    // Restore volume
-    const saved = localStorage.getItem('christmasVolumeBeforeMute') || '30';
-    audio.volume = parseInt(saved) / 100;
-    if (slider) slider.value = saved;
-    const percent = document.getElementById('volume-percent');
-    if (percent) percent.innerText = saved + '%';
-    showAudioToast('🔈 Unmute');
-  }
-  
-  setTimeout(hideAudioToast, 1500);
-}
 
-function showAudioToast(msg) {
-  const toast = document.getElementById('audio-toast');
-  if (toast) {
-    toast.innerText = msg;
-    toast.classList.add('show');
-  }
-}
 
-function hideAudioToast() {
-  const toast = document.getElementById('audio-toast');
-  if (toast) {
-    toast.classList.remove('show');
-  }
-}
 
-// Tutup volume popup saat klik di luar
-document.addEventListener('click', (e) => {
-  const popup = document.getElementById('volume-popup');
-  const btn = document.getElementById('audio-bar-btn');
-  if (popup && !popup.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
-    popup.classList.remove('show');
-  }
-});
 
 
     // ============ LOADING UTILITIES ============
