@@ -1,2627 +1,584 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-  <!-- Google Fonts untuk font indah -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@700&family=Playfair+Display:wght@700;900&display=swap"
-    rel="stylesheet">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alkitab ID & Tok Pisin</title>
-  <!-- PWA Meta Tags -->
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#1e3a8a">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <style>
-    /* ============ CSS VARIABLES (THEMING) ============ */
-    :root {
-      --bg-primary: #f5f5f7;
-      --bg-secondary: #ffffff;
-      --bg-tertiary: #eef2f7;
-      --text-primary: #1a1a1a;
-      --text-secondary: #555555;
-      --text-muted: #888888;
-      --accent: #1e3a8a;
-      --accent-light: #3b82f6;
-      --accent-rgb: 30, 58, 138;
-      --border: #e0e0e0;
-      --shadow: rgba(0, 0, 0, 0.08);
-      --shadow-strong: rgba(0, 0, 0, 0.15);
-      --verse-bg: #ffffff;
-      --verse-tp: #555555;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --font-size: 16px;
-      --heading-scale: 1;
-    }
-
-    [data-theme="dark"] {
-      --bg-primary: #1a1f2e;
-      --bg-secondary: #252b3d;
-      --bg-tertiary: #2f3650;
-      --text-primary: #e2e8f0;
-      --text-secondary: #b8c2d4;
-      --text-muted: #8892a8;
-      --border: #3a4260;
-      --shadow: rgba(0, 0, 0, 0.2);
-      --shadow-strong: rgba(0, 0, 0, 0.35);
-      --verse-bg: #252b3d;
-      --verse-tp: #b8c2d4;
-    }
-
-    [data-theme="dark"] .app-bar {
-      background: #252b3d !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
-    }
-
-    [data-theme="dark"] .lang-btn {
-      border-color: #3a4260 !important;
-      color: #b8c2d4 !important;
-    }
-
-    [data-theme="dark"] .lang-btn.active {
-      background: #2f3650 !important;
-      color: #e2e8f0 !important;
-    }
-
-    [data-theme="dark"] .verse {
-      background: #252b3d !important;
-      border: 1px solid #3a4260 !important;
-    }
-
-    [data-theme="dark"] .floating-nav {
-      background: #252b3d !important;
-      border-color: #3a4260 !important;
-    }
-
-    [data-theme="dark"] .bottom-nav {
-      background: #252b3d !important;
-      border-top-color: #3a4260 !important;
-    }
-
-    [data-theme="dark"] .settings-panel {
-      background: #252b3d !important;
-      border: 1px solid #3a4260 !important;
-    }
-
-    [data-theme="dark"][data-color="blue"] {
-      --accent: #4a6fa5;
-      --accent-light: #6b8fc7;
-      --accent-rgb: 74, 111, 165;
-    }
-
-    [data-theme="dark"][data-color="green"] {
-      --accent: #4a8b6e;
-      --accent-light: #6ba88e;
-      --accent-rgb: 74, 139, 110;
-    }
-
-    [data-theme="dark"][data-color="red"] {
-      --accent: #a54a4a;
-      --accent-light: #c76b6b;
-      --accent-rgb: 165, 74, 74;
-    }
-
-    [data-theme="dark"][data-color="purple"] {
-      --accent: #7a5fa5;
-      --accent-light: #9a7fc7;
-      --accent-rgb: 122, 95, 165;
-    }
-
-    [data-theme="dark"][data-color="orange"] {
-      --accent: #a56a4a;
-      --accent-light: #c78a6b;
-      --accent-rgb: 165, 106, 74;
-    }
-
-    [data-theme="dark"][data-color="teal"] {
-      --accent: #4a8b8b;
-      --accent-light: #6ba8a8;
-      --accent-rgb: 74, 139, 139;
-    }
-
-    [data-theme="dark"][data-color="sepia"] {
-      --bg-primary: #2a2520;
-      --bg-secondary: #352f28;
-      --bg-tertiary: #403a32;
-      --text-primary: #e8dcc8;
-      --text-secondary: #c8b898;
-      --text-muted: #988868;
-      --verse-bg: #352f28;
-      --accent: #a08860;
-      --accent-light: #c0a880;
-      --accent-rgb: 160, 136, 96;
-      --border: #4a4238;
-    }
-
-    /* ============ RESET & BASE ============ */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      line-height: 1.6;
-      padding-bottom: 80px;
-      font-size: var(--font-size);
-      transition: background 0.3s, color 0.3s;
-      -webkit-user-select: text;
-      user-select: text;
-    }
-
-    /* ============ SPLASH SCREEN ============ */
-    .splash {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 99999;
-      color: white;
-      transition: opacity 0.5s ease-out, visibility 0.5s;
-    }
-
-    .splash.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .splash-icon {
-      font-size: 80px;
-      margin-bottom: 20px;
-      animation: bounce 1s ease-in-out infinite;
-    }
-
-    .splash h1 {
-      font-size: 28px;
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-
-    .splash p {
-      opacity: 0.9;
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-
-    .splash-spinner {
-      width: 40px;
-      height: 40px;
-      border: 4px solid rgba(255, 255, 255, 0.3);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 15px;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .splash-progress {
-      width: 200px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 2px;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-
-    .splash-progress-bar {
-      height: 100%;
-      background: white;
-      width: 0%;
-      transition: width 0.3s ease;
-      border-radius: 2px;
-    }
-
-    .splash-status {
-      font-size: 12px;
-      opacity: 0.8;
-      margin-top: 10px;
-      min-height: 16px;
-    }
-
-    @keyframes bounce {
-
-      0%,
-      100% {
-        transform: translateY(0);
-      }
-
-      50% {
-        transform: translateY(-10px);
-      }
-    }
-
-    /* ============ APP BAR ============ */
-    .app-bar {
-      background: var(--accent);
-      color: white;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 8px var(--shadow-strong);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .app-bar h1 {
-      font-size: 17px;
-      flex: 1;
-      font-weight: 600;
-    }
-
-    .icon-btn {
-      background: none;
-      border: none;
-      color: white;
-      font-size: 22px;
-      cursor: pointer;
-      padding: 6px 10px;
-      border-radius: 6px;
-      transition: background 0.2s;
-    }
-
-    .icon-btn:active {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    /* ============ VIEWS ============ */
-    .view {
-      display: none;
-      padding: 15px;
-      animation: fadeIn 0.3s;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* ============ BERANDA ============ */
-    .beranda-section {
-      margin-bottom: 20px;
-    }
-
-    .beranda-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 12px;
-      padding-left: 4px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .stat-card {
-      background: linear-gradient(135deg, var(--accent), var(--accent-light));
-      padding: 16px 10px;
-      border-radius: 12px;
-      text-align: center;
-      color: white;
-      box-shadow: 0 4px 12px var(--shadow-strong);
-    }
-
-    .stat-number {
-      font-size: 24px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      opacity: 0.9;
-      font-weight: 500;
-    }
-
-    .start-reading-btn {
-      width: 100%;
-      padding: 16px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-light));
-      color: white;
-      border: none;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px var(--shadow-strong);
-      transition: transform 0.15s;
-      font-family: inherit;
-    }
-
-    .start-reading-btn:active {
-      transform: scale(0.98);
-    }
-
-    .beranda-plan-item {
-      background: var(--bg-secondary);
-      padding: 12px 14px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 1px 3px var(--shadow);
-      cursor: pointer;
-      border-left: 4px solid var(--accent);
-    }
-
-    .beranda-plan-item.done {
-      opacity: 0.6;
-      border-left-color: var(--success);
-    }
-
-    .beranda-plan-item.done .plan-ref {
-      text-decoration: line-through;
-    }
-
-    .plan-ref {
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--text-primary);
-    }
-
-    .plan-check {
-      font-size: 18px;
-    }
-
-    /* ============ DAILY VERSE CARD ============ */
-    .daily-verse-card,
-    .beranda-daily-card {
-      background: linear-gradient(135deg, var(--accent), var(--accent-light));
-      color: white;
-      padding: 18px;
-      border-radius: 14px;
-      margin-bottom: 15px;
-      box-shadow: 0 4px 12px var(--shadow-strong);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .daily-verse-card::before,
-    .beranda-daily-card::before {
-      content: '✨';
-      position: absolute;
-      top: -10px;
-      right: -10px;
-      font-size: 80px;
-      opacity: 0.15;
-    }
-
-    .daily-verse-label,
-    .beranda-daily-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      opacity: 0.9;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .daily-verse-text,
-    .beranda-daily-text {
-      font-size: 15px;
-      line-height: 1.5;
-      margin-bottom: 10px;
-      font-style: italic;
-    }
-
-    .daily-verse-ref,
-    .beranda-daily-ref {
-      font-weight: 700;
-      font-size: 13px;
-      text-align: right;
-    }
-
-    .daily-verse-card button {
-      background: rgba(255, 255, 255, 0.25);
-      color: white;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      margin-top: 10px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    /* ============ TABS & SEARCH ============ */
-    .tabs {
-      display: flex;
-      background: var(--bg-secondary);
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 15px;
-      box-shadow: 0 1px 3px var(--shadow);
-    }
-
-    .tab {
-      flex: 1;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text-secondary);
-      transition: all 0.2s;
-      font-size: 14px;
-    }
-
-    .tab.active {
-      background: var(--accent);
-      color: white;
-    }
-
-    .search-bar {
-      display: flex;
-      background: var(--bg-secondary);
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 15px;
-      box-shadow: 0 1px 3px var(--shadow);
-      align-items: center;
-      gap: 8px;
-    }
-
-    .search-bar input {
-      flex: 1;
-      border: none;
-      background: none;
-      outline: none;
-      color: var(--text-primary);
-      font-size: 15px;
-    }
-
-    .search-bar input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .search-lang-filter {
-      display: flex;
-      background: var(--bg-secondary);
-      border-radius: 10px;
-      padding: 6px;
-      margin-bottom: 12px;
-      gap: 6px;
-      box-shadow: 0 1px 3px var(--shadow);
-    }
-
-    .search-lang-btn {
-      flex: 1;
-      padding: 8px 4px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 12px;
-      transition: all 0.2s;
-    }
-
-    .search-lang-btn.active {
-      background: var(--accent);
-      color: white;
-    }
-
-    /* ============ BOOK LIST ============ */
-    .book-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .book-item {
-      background: var(--bg-secondary);
-      padding: 14px 10px;
-      border-radius: 10px;
-      text-align: center;
-      cursor: pointer;
-      box-shadow: 0 1px 3px var(--shadow);
-      transition: transform 0.1s;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-height: 60px;
-      justify-content: center;
-    }
-
-    .book-item:active {
-      transform: scale(0.97);
-    }
-
-    .book-name-id {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.3;
-    }
-
-    .book-name-tp {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-      font-style: italic;
-      line-height: 1.2;
-    }
-
-    .book-name-id::after {
-      content: '';
-      display: block;
-      width: 30px;
-      height: 1px;
-      background: var(--border);
-      margin: 3px auto 0 auto;
-    }
-
-    /* ============ CHAPTER GRID & JUMP ============ */
-    .chapter-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-
-    .chapter-item {
-      background: var(--bg-secondary);
-      padding: 15px 5px;
-      border-radius: 10px;
-      text-align: center;
-      cursor: pointer;
-      box-shadow: 0 1px 3px var(--shadow);
-      font-weight: 600;
-      transition: transform 0.1s;
-    }
-
-    .chapter-item:active {
-      transform: scale(0.95);
-    }
-
-    .jump-box {
-      background: var(--bg-secondary);
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 15px;
-      box-shadow: 0 1px 3px var(--shadow);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .jump-box input {
-      flex: 1;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .jump-box button {
-      padding: 8px 14px;
-      background: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* ============ READING VIEW & LANG TOGGLE ============ */
-    .lang-toggle {
-      background: var(--bg-secondary);
-      padding: 10px;
-      border-radius: 10px;
-      margin-bottom: 15px;
-      display: flex;
-      gap: 8px;
-      box-shadow: 0 1px 3px var(--shadow);
-      position: sticky;
-      top: 60px;
-      z-index: 90;
-    }
-
-    .lang-btn {
-      flex: 1;
-      padding: 8px 4px;
-      border: 2px solid var(--accent);
-      background: transparent;
-      color: var(--accent);
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 12px;
-      transition: all 0.2s;
-    }
-
-    .lang-btn.active {
-      background: var(--accent);
-      color: white;
-    }
-
-    /* ============ FLOATING NAV ============ */
-    .floating-nav {
-      position: sticky;
-      bottom: 75px;
-      z-index: 90;
-      margin: 20px 12px 10px 12px;
-      background: var(--bg-secondary);
-      border-radius: 50px;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 8px 24px var(--shadow-strong), 0 2px 8px var(--shadow);
-      border: 1px solid var(--border);
-      transition: bottom 0.3s ease-in-out, transform 0.3s ease-in-out;
-    }
-
-    .floating-nav.at-bottom {
-      bottom: 10px;
-    }
-
-    .float-btn {
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-      color: var(--text-primary);
-      font-family: inherit;
-    }
-
-    .float-btn:active {
-      transform: scale(0.92);
-    }
-
-    .nav-arrow {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      font-size: 28px;
-      font-weight: 300;
-      flex-shrink: 0;
-    }
-
-    .nav-arrow:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .nav-arrow:active:not(:disabled) {
-      background: var(--bg-tertiary);
-    }
-
-    .book-selector {
-      flex: 1;
-      height: 44px;
-      border-radius: 25px;
-      background: var(--bg-tertiary);
-      padding: 0 16px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      min-width: 0;
-    }
-
-    .book-selector span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: block;
-    }
-
-    .book-selector:active {
-      background: var(--border);
-    }
-
-    /* ============ BOOK PICKER MODAL ============ */
-    #book-picker-modal {
-      align-items: flex-end;
-      justify-content: flex-end;
-    }
-
-    .book-picker-sheet {
-      background: var(--bg-secondary);
-      width: 100%;
-      max-height: 85vh;
-      border-radius: 20px 20px 0 0;
-      padding: 20px;
-      box-shadow: 0 -4px 20px var(--shadow-strong);
-      animation: slideUp 0.3s ease-out;
-      overflow-y: auto;
-    }
-
-    @keyframes slideUp {
-      from {
-        transform: translateY(100%);
-      }
-
-      to {
-        transform: translateY(0);
-      }
-    }
-
-    .sheet-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-    }
-
-    .sheet-header h3 {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin: 0;
-    }
-
-    .close-sheet {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: var(--bg-tertiary);
-      color: var(--text-primary);
-      font-size: 16px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .sheet-tabs {
-      display: flex;
-      background: var(--bg-tertiary);
-      border-radius: 10px;
-      padding: 4px;
-      margin-bottom: 12px;
-    }
-
-    .sheet-tab {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-weight: 600;
-      font-size: 13px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .sheet-tab.active {
-      background: var(--bg-secondary);
-      color: var(--accent);
-      box-shadow: 0 1px 3px var(--shadow);
-    }
-
-    .book-selector-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-tertiary);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      gap: 12px;
-    }
-
-    .book-nav-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: white;
-      font-size: 20px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-      flex-shrink: 0;
-    }
-
-    .book-nav-btn:active {
-      transform: scale(0.92);
-      background: var(--accent-light);
-    }
-
-    .book-nav-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .book-name-display {
-      flex: 1;
-      text-align: center;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-primary);
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    #picker-chapter-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 10px !important;
-      padding-bottom: 20px;
-    }
-
-    #picker-chapter-list .chapter-item {
-      background: var(--bg-tertiary);
-      padding: 15px 5px;
-      border-radius: 10px;
-      text-align: center;
-      cursor: pointer;
-      box-shadow: 0 1px 3px var(--shadow);
-      font-weight: 600;
-      transition: transform 0.1s;
-      border: 2px solid transparent;
-    }
-
-    #picker-chapter-list .chapter-item:active {
-      transform: scale(0.95);
-    }
-
-    #picker-chapter-list .chapter-item.current {
-      background: var(--accent);
-      color: white;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    #picker-chapter-list.book-mode .chapter-item {
-      padding: 16px 10px !important;
-      min-height: 80px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-
-    #picker-chapter-list.book-mode .chapter-item small {
-      font-size: 11px !important;
-      opacity: 0.7 !important;
-      font-style: italic !important;
-      margin-top: 4px !important;
-    }
-
-    /* ============ VERSES ============ */
-    .pericope-theme {
-      text-align: center;
-      margin: 24px 0 18px 0;
-      padding: 18px 14px;
-      background: var(--bg-secondary);
-      border-top: 3px solid var(--accent);
-      border-bottom: 3px solid var(--accent);
-      animation: fadeIn 0.4s ease-out;
-    }
-
-    .pericope-theme-title {
-      font-size: calc(var(--font-size) * 1.35 * var(--heading-scale));
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-primary);
-      line-height: 1.35;
-      word-wrap: break-word;
-    }
-
-    .pericope-theme-range {
-      font-size: calc(var(--font-size) * 0.9 * var(--heading-scale));
-      font-weight: 700;
-      color: var(--accent);
-      margin-top: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .pericope-header {
-      margin: 24px 0 14px 0;
-      padding: 0 0 0 14px;
-      background: transparent;
-      box-shadow: none;
-      text-align: left;
-      animation: fadeIn 0.4s ease-out;
-      border-left: 4px solid var(--accent);
-    }
-
-    .pericope-title-id {
-      font-size: calc(var(--font-size) * 1.15 * var(--heading-scale));
-      font-weight: 700;
-      font-style: italic;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-      line-height: 1.35;
-      word-wrap: break-word;
-    }
-
-    .pericope-title-tp {
-      font-size: calc(var(--font-size) * 1.0 * var(--heading-scale));
-      font-weight: 600;
-      font-style: italic;
-      color: var(--text-secondary);
-      line-height: 1.35;
-      word-wrap: break-word;
-    }
-
-    .pericope-range {
-      font-size: calc(var(--font-size) * 0.95 * var(--heading-scale));
-      font-weight: 800;
-      font-style: italic;
-      color: var(--accent);
-      margin-top: 6px;
-    }
-
-    .pericope-crossrefs,
-    .pericope-crossrefs-id,
-    .pericope-crossrefs-tp {
-      font-size: calc(var(--font-size) * 0.75 * var(--heading-scale)) !important;
-      font-style: italic !important;
-      color: var(--text-muted) !important;
-      margin-top: 4px;
-      opacity: 0.75;
-      word-wrap: break-word;
-    }
-
-    .pericope-header.mode-id .pericope-title-tp,
-    .pericope-theme.mode-id .pericope-theme-title-tp {
-      display: none;
-    }
-
-    .pericope-header.mode-tp .pericope-title-id,
-    .pericope-theme.mode-tp .pericope-theme-title-id {
-      display: none;
-    }
-
-    .verse {
-      background: var(--verse-bg);
-      padding: 14px;
-      margin-bottom: 10px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px var(--shadow);
-      position: relative;
-      transition: transform 0.2s;
-      display: flex;
-      align-items: flex-start;
-    }
-
-    .verse.bookmarked {
-      border-left: 4px solid var(--success);
-    }
-
-    .verse.has-note {
-      border-right: 4px solid var(--warning);
-    }
-
-    .verse-flow-container {
-      background: var(--verse-bg);
-      padding: 20px 16px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px var(--shadow);
-      font-family: 'Georgia', 'Times New Roman', serif;
-      line-height: 1.6;
-      font-size: calc(var(--font-size, 16px) + 2px);
-      color: var(--text-primary);
-      text-align: left;
-      word-spacing: 0.5px;
-      overflow: hidden;
-    }
-
-    .verse-drop-cap {
-      float: left;
-      font-size: 2.5em;
-      font-weight: 800;
-      color: var(--accent);
-      line-height: 0.85;
-      margin-right: 10px;
-      margin-top: 8px;
-      margin-bottom: -8px;
-      font-family: inherit;
-      padding-top: 4px;
-    }
-
-    .verse-sup-num {
-      font-size: 0.75em;
-      font-weight: 700;
-      color: var(--accent);
-      vertical-align: super;
-      margin-right: 3px;
-      line-height: 0;
-    }
-
-    .verse-flow-text {
-      line-height: 1.6;
-    }
-
-    .verse-number {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--accent);
-      color: white;
-      font-weight: 700;
-      font-size: 12px;
-      min-width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      margin-right: 10px;
-      margin-bottom: 0;
-      box-shadow: 0 2px 4px var(--shadow);
-      flex-shrink: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
-      font-style: normal !important;
-    }
-
-    .verse-text {
-      line-height: 1.6;
-      margin-bottom: 6px;
-      font-size: var(--font-size);
-    }
-
-    .verse-id-text {
-      color: var(--text-primary);
-    }
-
-    .verse-tp-text {
-      color: var(--verse-tp);
-      font-style: italic;
-      padding-top: 8px;
-      margin-top: 4px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .verse-note-indicator {
-      font-size: 11px;
-      color: var(--warning);
-      margin-top: 6px;
-      font-weight: 600;
-    }
-
-    .verse-content {
-      flex: 1;
-      min-width: 0;
-      padding-top: 2px;
-    }
-
-    .verse-id-text,
-    .verse-tp-text,
-    .verse-flow-text {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
-      font-weight: 400 !important;
-      letter-spacing: normal !important;
-      text-shadow: none !important;
-      color: var(--text-primary) !important;
-      font-size: calc(var(--font-size, 16px) + 2px) !important;
-      line-height: 1.6 !important;
-    }
-
-    .verse-tp-text {
-      font-style: italic !important;
-      color: var(--verse-tp) !important;
-      padding-top: 8px !important;
-      margin-top: 4px !important;
-      border-top: 1px dashed var(--border) !important;
-    }
-
-    .pericope-title-id,
-    .pericope-title-tp,
-    .verse-heading,
-    .mid-theme-title-id,
-    .mid-theme-title-tp,
-    .pericope-theme-title {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
-      font-style: italic;
-      text-shadow: none !important;
-      color: var(--text-primary) !important;
-    }
-
-    .mid-theme {
-      text-align: center;
-      margin: 30px 0 22px 0;
-      padding: 22px 16px;
-      background: var(--bg-secondary);
-      border-top: 4px solid var(--accent);
-      border-bottom: 4px solid var(--accent);
-      animation: fadeIn 0.4s ease-out;
-    }
-
-    .mid-theme-title-id {
-      font-size: calc(var(--font-size) * 1.25 * var(--heading-scale));
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.35;
-      margin-bottom: 8px;
-      word-wrap: break-word;
-    }
-
-    .mid-theme-title-tp {
-      font-size: calc(var(--font-size) * 1.1 * var(--heading-scale));
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.35;
-      margin-bottom: 8px;
-      word-wrap: break-word;
-    }
-
-    .mid-theme-range-id,
-    .mid-theme-range-tp {
-      font-size: calc(var(--font-size) * 0.9 * var(--heading-scale));
-      font-weight: 600;
-      color: var(--accent);
-      font-style: italic;
-    }
-
-    .mid-theme.mode-id .mid-theme-range-tp,
-    .mid-theme.mode-id .mid-theme-title-tp {
-      display: none;
-    }
-
-    .mid-theme.mode-tp .mid-theme-range-id,
-    .mid-theme.mode-tp .mid-theme-title-id {
-      display: none;
-    }
-
-    /* ============ CONTEXT MENU & MODAL ============ */
-    .context-menu {
-      position: fixed;
-      background: var(--bg-secondary);
-      border-radius: 12px;
-      box-shadow: 0 8px 24px var(--shadow-strong);
-      padding: 8px;
-      z-index: 1000;
-      min-width: 180px;
-      opacity: 0;
-      transform: scale(0.9);
-      pointer-events: none;
-      transition: opacity 0.15s, transform 0.15s;
-      border: 1px solid var(--border);
-    }
-
-    .context-menu.show {
-      opacity: 1;
-      transform: scale(1);
-      pointer-events: auto;
-    }
-
-    .context-menu-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      color: var(--text-primary);
-      font-size: 14px;
-      font-weight: 500;
-      transition: background 0.15s;
-      border: none;
-      background: none;
-      width: 100%;
-      text-align: left;
-    }
-
-    .context-menu-item:hover,
-    .context-menu-item:active {
-      background: var(--bg-tertiary);
-    }
-
-    .context-menu-item .icon {
-      font-size: 18px;
-      width: 22px;
-      text-align: center;
-    }
-
-    .context-menu-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 4px 0;
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 2000;
-      padding: 20px;
-    }
-
-    .modal-overlay.show {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--bg-secondary);
-      border-radius: 14px;
-      padding: 20px;
-      width: 100%;
-      max-width: 400px;
-      box-shadow: 0 10px 30px var(--shadow-strong);
-      animation: modalIn 0.2s;
-    }
-
-    @keyframes modalIn {
-      from {
-        opacity: 0;
-        transform: scale(0.9);
-      }
-
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .modal h3 {
-      margin-bottom: 12px;
-      color: var(--accent);
-    }
-
-    .modal textarea {
-      width: 100%;
-      min-height: 120px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 14px;
-      resize: vertical;
-      outline: none;
-      margin-bottom: 12px;
-    }
-
-    .modal textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-
-    .modal-btn {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .modal-btn.primary {
-      background: var(--accent);
-      color: white;
-    }
-
-    .modal-btn.secondary {
-      background: var(--bg-tertiary);
-      color: var(--text-primary);
-    }
-
-    .modal-btn.danger {
-      background: var(--danger);
-      color: white;
-    }
-
-    /* ============ BOTTOM NAV ============ */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--bg-secondary);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0;
-      box-shadow: 0 -2px 10px var(--shadow);
-      z-index: 100;
-      border-top: 1px solid var(--border);
-      transition: transform 0.3s ease-in-out;
-    }
-
-    .bottom-nav.hidden {
-      transform: translateY(100%);
-    }
-
-    .nav-item {
-      flex: 1;
-      text-align: center;
-      padding: 6px;
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: color 0.2s;
-      border: none;
-      background: none;
-    }
-
-    .nav-item.active {
-      color: var(--accent);
-    }
-
-    .nav-item-icon {
-      font-size: 22px;
-      display: block;
-    }
-
-    .nav-item-label {
-      font-size: 11px;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    /* ============ SETTINGS ============ */
-    .settings-panel {
-      background: var(--bg-secondary);
-      padding: 16px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px var(--shadow);
-      margin-bottom: 15px;
-    }
-
-    .settings-panel h3 {
-      margin-bottom: 10px;
-      font-size: 15px;
-    }
-
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .setting-row:last-child {
-      border-bottom: none;
-    }
-
-    .setting-label {
-      font-weight: 500;
-      font-size: 14px;
-    }
-
-    .setting-control {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .font-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .switch {
-      position: relative;
-      width: 50px;
-      height: 26px;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: var(--border);
-      border-radius: 26px;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-
-    .slider:before {
-      content: '';
-      position: absolute;
-      width: 20px;
-      height: 20px;
-      left: 3px;
-      bottom: 3px;
-      background: white;
-      border-radius: 50%;
-      transition: 0.3s;
-    }
-
-    .switch input:checked+.slider {
-      background: var(--accent);
-    }
-
-    .switch input:checked+.slider:before {
-      transform: translateX(24px);
-    }
-
-    .color-picker {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .color-dot {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 3px solid transparent;
-      transition: transform 0.2s;
-    }
-
-    .color-dot.active {
-      border-color: var(--text-primary);
-      transform: scale(1.1);
-    }
-
-    .color-dot[data-color="blue"] {
-      background: #1e3a8a;
-    }
-
-    .color-dot[data-color="green"] {
-      background: #047857;
-    }
-
-    .color-dot[data-color="red"] {
-      background: #b91c1c;
-    }
-
-    .color-dot[data-color="purple"] {
-      background: #6d28d9;
-    }
-
-    .color-dot[data-color="orange"] {
-      background: #c2410c;
-    }
-
-    .color-dot[data-color="teal"] {
-      background: #0f766e;
-    }
-
-    .color-dot[data-color="sepia"] {
-      background: #8b6f47;
-    }
-
-    /* ============ BOOKMARKS & NOTES ============ */
-    .bookmark-item,
-    .note-item {
-      background: var(--bg-secondary);
-      padding: 14px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 3px var(--shadow);
-      cursor: pointer;
-    }
-
-    .bookmark-item {
-      border-left: 4px solid var(--success);
-    }
-
-    .note-item {
-      border-left: 4px solid var(--warning);
-    }
-
-    .bookmark-ref,
-    .note-ref {
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-
-    .bookmark-text,
-    .note-text {
-      font-size: 14px;
-      color: var(--text-secondary);
-    }
-
-    .note-content {
-      background: var(--bg-tertiary);
-      padding: 8px 10px;
-      border-radius: 6px;
-      margin-top: 6px;
-      font-size: 13px;
-      font-style: italic;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-muted);
-    }
-
-    .empty-state-icon {
-      font-size: 60px;
-      margin-bottom: 12px;
-    }
-
-    /* ============ SEARCH RESULTS ============ */
-    .search-result-item {
-      background: var(--bg-secondary);
-      padding: 14px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 3px var(--shadow);
-      cursor: pointer;
-    }
-
-    .search-ref {
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 6px;
-      font-size: 13px;
-    }
-
-    .search-text {
-      font-size: 14px;
-      color: var(--text-secondary);
-    }
-
-    .highlight {
-      background: #fef08a;
-      color: #000;
-      padding: 0 2px;
-      border-radius: 3px;
-    }
-
-    [data-theme="dark"] .highlight {
-      background: #ca8a04;
-      color: #000;
-    }
-
-    /* ============ READING PLAN ============ */
-    .plan-cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    .plan-card {
-      background: var(--bg-secondary);
-      padding: 16px;
-      border-radius: 12px;
-      box-shadow: 0 1px 3px var(--shadow);
-      cursor: pointer;
-      text-align: center;
-      transition: transform 0.1s;
-    }
-
-    .plan-card:active {
-      transform: scale(0.97);
-    }
-
-    .plan-card.active-plan {
-      border: 2px solid var(--accent);
-    }
-
-    .plan-card-icon {
-      font-size: 32px;
-      margin-bottom: 6px;
-    }
-
-    .plan-card-title {
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 4px;
-    }
-
-    .plan-card-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .plan-progress {
-      background: var(--bg-secondary);
-      padding: 16px;
-      border-radius: 12px;
-      box-shadow: 0 1px 3px var(--shadow);
-      margin-bottom: 15px;
-    }
-
-    .plan-progress-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .plan-progress-bar {
-      height: 8px;
-      background: var(--bg-tertiary);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .plan-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-light));
-      transition: width 0.3s;
-    }
-
-    .plan-today-reading {
-      background: var(--bg-tertiary);
-      padding: 12px;
-      border-radius: 8px;
-      margin-top: 10px;
-    }
-
-    .plan-today-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .plan-reading-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .plan-reading-item:last-child {
-      border-bottom: none;
-    }
-
-    .plan-reading-item button {
-      background: var(--accent);
-      color: white;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .plan-reading-item.done {
-      opacity: 0.5;
-    }
-
-    .plan-reading-item.done .reading-ref {
-      text-decoration: line-through;
-    }
-
-    /* ============ TOAST & LOADING ============ */
-    .toast {
-      position: fixed;
-      bottom: 90px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--text-primary);
-      color: var(--bg-primary);
-      padding: 10px 20px;
-      border-radius: 20px;
-      font-size: 14px;
-      z-index: 1000;
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-
-    .loading {
-      text-align: center;
-      padding: 40px;
-      color: var(--text-muted);
-    }
-
-    .audio-indicator {
-      position: fixed;
-      bottom: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--accent);
-      color: white;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      z-index: 500;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px var(--shadow-strong);
-    }
-
-    .audio-indicator.show {
-      display: flex;
-    }
-
-    .audio-indicator button {
-      background: rgba(255, 255, 255, 0.2);
-      border: none;
-      color: white;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    @keyframes fadeInOut {
-      0% {
-        opacity: 0;
-        transform: translateX(-50%) translateY(20px);
-      }
-
-      15% {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-      }
-
-      85% {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-      }
-
-      100% {
-        opacity: 0;
-        transform: translateX(-50%) translateY(-20px);
-      }
-    }
-
-    /* ============ ABOUT PAGE ============ */
-    .about-container {
-      padding: 10px 5px 30px 5px;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .about-header {
-      text-align: center;
-      padding: 30px 20px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
-      border-radius: 16px;
-      color: white;
-      margin-bottom: 20px;
-      box-shadow: 0 6px 20px var(--shadow-strong);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .about-header::before {
-      content: '✝️';
-      position: absolute;
-      top: -20px;
-      right: -20px;
-      font-size: 120px;
-      opacity: 0.1;
-    }
-
-    .about-icon {
-      font-size: 60px;
-      margin-bottom: 10px;
-    }
-
-    .about-title {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 6px;
-      letter-spacing: 0.5px;
-    }
-
-    .about-version {
-      font-size: 13px;
-      opacity: 0.9;
-      background: rgba(255, 255, 255, 0.2);
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 20px;
-    }
-
-    .about-section {
-      background: var(--bg-secondary);
-      padding: 18px;
-      border-radius: 12px;
-      margin-bottom: 15px;
-      box-shadow: 0 2px 8px var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    .about-section-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--accent-light);
-    }
-
-    .about-text {
-      font-size: 14px;
-      line-height: 1.7;
-      color: var(--text-primary);
-      margin-bottom: 10px;
-    }
-
-    .about-small {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .about-features {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .about-feature-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 16px;
-      background: var(--bg-tertiary);
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-primary);
-      border-left: 4px solid var(--accent);
-      transition: transform 0.15s;
-    }
-
-    .about-feature-item:active {
-      transform: scale(0.98);
-    }
-
-    .about-feature-icon {
-      font-size: 24px;
-      flex-shrink: 0;
-      width: 32px;
-      text-align: center;
-    }
-
-    .about-feature-text {
-      flex: 1;
-      line-height: 1.4;
-    }
-
-    .about-donate-section {
-      background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
-      border: 2px solid var(--accent-light);
-    }
-
-    .donate-card {
-      background: var(--bg-primary);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 15px 0;
-      border: 1px dashed var(--accent);
-    }
-
-    .donate-bank {
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    .donate-bank-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .donate-account-number {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--text-primary);
-      letter-spacing: 2px;
-      padding: 8px;
-      background: var(--bg-tertiary);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.2s;
-      font-family: 'Courier New', monospace;
-    }
-
-    .donate-account-number:active {
-      background: var(--border);
-    }
-
-    .donate-account-name {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 6px;
-      font-style: italic;
-    }
-
-    .donate-copy-btn {
-      width: 100%;
-      padding: 12px;
-      background: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-
-    .donate-copy-btn:active {
-      background: var(--accent-light);
-      transform: scale(0.98);
-    }
-
-    .about-donate-note {
-      margin-top: 12px;
-      padding: 10px;
-      background: rgba(255, 193, 7, 0.1);
-      border-left: 3px solid var(--warning);
-      border-radius: 6px;
-    }
-
-    .about-email-link {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 10px 16px;
-      background: var(--bg-tertiary);
-      color: var(--accent);
-      text-decoration: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      transition: all 0.2s;
-    }
-
-    .about-email-link:active {
-      background: var(--accent);
-      color: white;
-    }
-
-    .about-footer {
-      text-align: center;
-      padding: 20px;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-
-    .about-footer p {
-      margin-bottom: 4px;
-    }
-
-    .about-donate-link {
-      display: inline-block;
-      padding: 12px 24px;
-      color: var(--accent);
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 2px solid var(--accent);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-      background: transparent;
-    }
-
-    .about-donate-link:hover,
-    .about-donate-link:active {
-      background: var(--accent);
-      color: white;
-      transform: scale(0.97);
-    }
-
-    /* ============ PWA INSTALL BANNER ============ */
-    .pwa-install-banner {
-      position: fixed;
-      bottom: 80px;
-      left: 10px;
-      right: 10px;
-      background: var(--bg-secondary);
-      border-radius: 14px;
-      box-shadow: 0 8px 24px var(--shadow-strong);
-      z-index: 9998;
-      border: 2px solid var(--accent);
-      animation: slideUpBanner 0.3s ease-out;
-    }
-
-    @keyframes slideUpBanner {
-      from {
-        transform: translateY(100px);
-        opacity: 0;
-      }
-
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
-    }
-
-    .pwa-install-content {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px;
-    }
-
-    .pwa-install-icon {
-      font-size: 36px;
-      flex-shrink: 0;
-      animation: bounceIcon 2s ease-in-out infinite;
-    }
-
-    @keyframes bounceIcon {
-
-      0%,
-      100% {
-        transform: translateY(0);
-      }
-
-      50% {
-        transform: translateY(-5px);
-      }
-    }
-
-    .pwa-install-text {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .pwa-install-text strong {
-      font-size: 14px;
-      color: var(--text-primary);
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .pwa-install-text p {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin: 0;
-      line-height: 1.3;
-    }
-
-    .pwa-install-btn {
-      background: var(--accent);
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.2s;
-    }
-
-    .pwa-install-btn:active {
-      background: var(--accent-light);
-      transform: scale(0.95);
-    }
-
-    .pwa-close-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 18px;
-      cursor: pointer;
-      padding: 4px 8px;
-      flex-shrink: 0;
-    }
-
-    /* ============ LOADING OVERLAY & SKELETON ============ */
-    .loading-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.4);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      backdrop-filter: blur(2px);
-    }
-
-    .loading-overlay.show {
-      display: flex;
-    }
-
-    .loading-spinner-box {
-      background: var(--bg-secondary);
-      padding: 24px 32px;
-      border-radius: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 10px 30px var(--shadow-strong);
-      animation: popIn 0.2s ease-out;
-    }
-
-    @keyframes popIn {
-      from {
-        transform: scale(0.8);
-        opacity: 0;
-      }
-
-      to {
-        transform: scale(1);
-        opacity: 1;
-      }
-    }
-
-    .loading-spinner-box .spinner {
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    .loading-spinner-box .text {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .skeleton {
-      background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border) 50%, var(--bg-tertiary) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite;
-      border-radius: 8px;
-    }
-
-    @keyframes shimmer {
-      0% {
-        background-position: 200% 0;
-      }
-
-      100% {
-        background-position: -200% 0;
-      }
-    }
-
-    .skeleton-book {
-      height: 60px;
-      margin-bottom: 10px;
-    }
-
-    .skeleton-chapter {
-      height: 50px;
-      margin-bottom: 8px;
-    }
-
-    .skeleton-verse {
-      height: 80px;
-      margin-bottom: 10px;
-    }
-
-    /* ============ MOBILE TWEAKS ============ */
-    .verse {
-      -webkit-touch-callout: none !important;
-      -webkit-user-select: text !important;
-      user-select: text !important;
-      -webkit-tap-highlight-color: transparent !important;
-      touch-action: manipulation !important;
-    }
-
-    .verse,
-    .verse-content,
-    .verse-text,
-    .verse-id-text,
-    .verse-tp-text {
-      touch-action: manipulation !important;
-    }
-
-    .verse-content,
-    .verse-text,
-    .verse-id-text,
-    .verse-tp-text,
-    .verse-flow-text {
-      -webkit-touch-callout: none !important;
-    }
-
-    .verse:active {
-      background: var(--bg-tertiary) !important;
-      transition: background 0.2s;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alkitab ID & Tok Pisin</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root {
+  --bg-primary: #f5f5f7; --bg-secondary: #ffffff; --bg-tertiary: #eef2f7;
+  --text-primary: #1a1a1a; --text-secondary: #555555; --text-muted: #888888;
+  --accent: #1e3a8a; --accent-light: #3b82f6; --accent-rgb: 30, 58, 138;
+  --border: #e0e0e0; --shadow: rgba(0, 0, 0, 0.08); --shadow-strong: rgba(0, 0, 0, 0.15);
+  --verse-bg: #ffffff; --verse-tp: #555555; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+  --font-size: 16px; --heading-scale: 1;
+}
+[data-theme="dark"] {
+  --bg-primary: #1a1f2e; --bg-secondary: #252b3d; --bg-tertiary: #2f3650;
+  --text-primary: #e2e8f0; --text-secondary: #b8c2d4; --text-muted: #8892a8;
+  --border: #3a4260; --shadow: rgba(0, 0, 0, 0.2); --shadow-strong: rgba(0, 0, 0, 0.35);
+  --verse-bg: #252b3d; --verse-tp: #b8c2d4;
+}
+[data-theme="dark"] .app-bar { background: #252b3d !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important; }
+[data-theme="dark"] .lang-btn { border-color: #3a4260 !important; color: #b8c2d4 !important; }
+[data-theme="dark"] .lang-btn.active { background: #2f3650 !important; color: #e2e8f0 !important; }
+[data-theme="dark"] .verse { background: #252b3d !important; border: 1px solid #3a4260 !important; }
+[data-theme="dark"] .floating-nav { background: #252b3d !important; border-color: #3a4260 !important; }
+[data-theme="dark"] .bottom-nav { background: #252b3d !important; border-top-color: #3a4260 !important; }
+[data-theme="dark"] .settings-panel { background: #252b3d !important; border: 1px solid #3a4260 !important; }
+[data-theme="dark"][data-color="blue"] { --accent: #4a6fa5; --accent-light: #6b8fc7; --accent-rgb: 74, 111, 165; }
+[data-theme="dark"][data-color="green"] { --accent: #4a8b6e; --accent-light: #6ba88e; --accent-rgb: 74, 139, 110; }
+[data-theme="dark"][data-color="red"] { --accent: #a54a4a; --accent-light: #c76b6b; --accent-rgb: 165, 74, 74; }
+[data-theme="dark"][data-color="purple"] { --accent: #7a5fa5; --accent-light: #9a7fc7; --accent-rgb: 122, 95, 165; }
+[data-theme="dark"][data-color="orange"] { --accent: #a56a4a; --accent-light: #c78a6b; --accent-rgb: 165, 106, 74; }
+[data-theme="dark"][data-color="teal"] { --accent: #4a8b8b; --accent-light: #6ba8a8; --accent-rgb: 74, 139, 139; }
+[data-theme="dark"][data-color="sepia"] { --bg-primary: #2a2520; --bg-secondary: #352f28; --bg-tertiary: #403a32; --text-primary: #e8dcc8; --text-secondary: #c8b898; --text-muted: #988868; --verse-bg: #352f28; --accent: #a08860; --accent-light: #c0a880; --accent-rgb: 160, 136, 96; --border: #4a4238; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; padding-bottom: 80px; font-size: var(--font-size); transition: background 0.3s, color 0.3s; -webkit-user-select: text; user-select: text; }
+
+.splash { position: fixed; inset: 0; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99999; color: white; transition: opacity 0.5s ease-out, visibility 0.5s; }
+.splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.splash-icon { font-size: 80px; margin-bottom: 20px; animation: bounce 1s ease-in-out infinite; }
+.splash h1 { font-size: 28px; margin-bottom: 8px; font-weight: 700; }
+.splash p { opacity: 0.9; font-size: 14px; margin-bottom: 20px; }
+.splash-spinner { width: 40px; height: 40px; border: 4px solid rgba(255, 255, 255, 0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 15px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.splash-progress { width: 200px; height: 4px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.splash-progress-bar { height: 100%; background: white; width: 0%; transition: width 0.3s ease; border-radius: 2px; }
+.splash-status { font-size: 12px; opacity: 0.8; margin-top: 10px; min-height: 16px; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+.app-bar { background: var(--accent); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px var(--shadow-strong); display: flex; align-items: center; gap: 10px; }
+.app-bar h1 { font-size: 17px; flex: 1; font-weight: 600; }
+.icon-btn { background: none; border: none; color: white; font-size: 22px; cursor: pointer; padding: 6px 10px; border-radius: 6px; transition: background 0.2s; }
+.icon-btn:active { background: rgba(255, 255, 255, 0.2); }
+
+.view { display: none; padding: 15px; animation: fadeIn 0.3s; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.beranda-section { margin-bottom: 20px; }
+.beranda-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; padding-left: 4px; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat-card { background: linear-gradient(135deg, var(--accent), var(--accent-light)); padding: 16px 10px; border-radius: 12px; text-align: center; color: white; box-shadow: 0 4px 12px var(--shadow-strong); }
+.stat-number { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+.stat-label { font-size: 11px; opacity: 0.9; font-weight: 500; }
+.start-reading-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px var(--shadow-strong); transition: transform 0.15s; font-family: inherit; }
+.start-reading-btn:active { transform: scale(0.98); }
+.beranda-plan-item { background: var(--bg-secondary); padding: 12px 14px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px var(--shadow); cursor: pointer; border-left: 4px solid var(--accent); }
+.beranda-plan-item.done { opacity: 0.6; border-left-color: var(--success); }
+.beranda-plan-item.done .plan-ref { text-decoration: line-through; }
+.plan-ref { font-weight: 600; font-size: 14px; color: var(--text-primary); }
+.plan-check { font-size: 18px; }
+
+.daily-verse-card, .beranda-daily-card { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; padding: 18px; border-radius: 14px; margin-bottom: 15px; box-shadow: 0 4px 12px var(--shadow-strong); position: relative; overflow: hidden; }
+.daily-verse-card::before, .beranda-daily-card::before { content: '✨'; position: absolute; top: -10px; right: -10px; font-size: 80px; opacity: 0.15; }
+.daily-verse-label, .beranda-daily-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 8px; font-weight: 600; }
+.daily-verse-text, .beranda-daily-text { font-size: 15px; line-height: 1.5; margin-bottom: 10px; font-style: italic; }
+.daily-verse-ref, .beranda-daily-ref { font-weight: 700; font-size: 13px; text-align: right; }
+.daily-verse-card button { background: rgba(255, 255, 255, 0.25); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; margin-top: 10px; cursor: pointer; font-weight: 600; }
+
+.tabs { display: flex; background: var(--bg-secondary); border-radius: 10px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 1px 3px var(--shadow); }
+.tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-weight: 600; color: var(--text-secondary); transition: all 0.2s; font-size: 14px; }
+.tab.active { background: var(--accent); color: white; }
+
+.search-bar { display: flex; background: var(--bg-secondary); border-radius: 10px; padding: 8px 12px; margin-bottom: 15px; box-shadow: 0 1px 3px var(--shadow); align-items: center; gap: 8px; }
+.search-bar input { flex: 1; border: none; background: none; outline: none; color: var(--text-primary); font-size: 15px; }
+.search-bar input::placeholder { color: var(--text-muted); }
+.search-lang-filter { display: flex; background: var(--bg-secondary); border-radius: 10px; padding: 6px; margin-bottom: 12px; gap: 6px; box-shadow: 0 1px 3px var(--shadow); }
+.search-lang-btn { flex: 1; padding: 8px 4px; border: none; background: transparent; color: var(--text-secondary); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s; }
+.search-lang-btn.active { background: var(--accent); color: white; }
+
+.book-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.book-item { background: var(--bg-secondary); padding: 14px 10px; border-radius: 10px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px var(--shadow); transition: transform 0.1s; display: flex; flex-direction: column; gap: 2px; min-height: 60px; justify-content: center; }
+.book-item:active { transform: scale(0.97); }
+.book-name-id { font-size: 14px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+.book-name-tp { font-size: 13px; font-weight: 500; color: var(--text-muted); font-style: italic; line-height: 1.2; }
+.book-name-id::after { content: ''; display: block; width: 30px; height: 1px; background: var(--border); margin: 3px auto 0 auto; }
+
+.chapter-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.chapter-item { background: var(--bg-secondary); padding: 15px 5px; border-radius: 10px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px var(--shadow); font-weight: 600; transition: transform 0.1s; }
+.chapter-item:active { transform: scale(0.95); }
+.jump-box { background: var(--bg-secondary); padding: 12px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 1px 3px var(--shadow); display: flex; gap: 8px; align-items: center; }
+.jump-box input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); font-size: 14px; outline: none; }
+.jump-box button { padding: 8px 14px; background: var(--accent); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+
+.lang-toggle { background: var(--bg-secondary); padding: 10px; border-radius: 10px; margin-bottom: 15px; display: flex; gap: 8px; box-shadow: 0 1px 3px var(--shadow); position: sticky; top: 60px; z-index: 90; }
+.lang-btn { flex: 1; padding: 8px 4px; border: 2px solid var(--accent); background: transparent; color: var(--accent); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s; }
+.lang-btn.active { background: var(--accent); color: white; }
+
+.floating-nav { position: sticky; bottom: 75px; z-index: 90; margin: 20px 12px 10px 12px; background: var(--bg-secondary); border-radius: 50px; padding: 8px; display: flex; align-items: center; gap: 6px; box-shadow: 0 8px 24px var(--shadow-strong), 0 2px 8px var(--shadow); border: 1px solid var(--border); transition: bottom 0.3s ease-in-out, transform 0.3s ease-in-out; }
+.floating-nav.at-bottom { bottom: 10px; }
+.float-btn { border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: var(--text-primary); font-family: inherit; }
+.float-btn:active { transform: scale(0.92); }
+.nav-arrow { width: 40px; height: 40px; border-radius: 50%; font-size: 28px; font-weight: 300; flex-shrink: 0; }
+.nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-arrow:active:not(:disabled) { background: var(--bg-tertiary); }
+.book-selector { flex: 1; height: 44px; border-radius: 25px; background: var(--bg-tertiary); padding: 0 16px; font-size: 15px; font-weight: 600; color: var(--text-primary); min-width: 0; }
+.book-selector span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.book-selector:active { background: var(--border); }
+
+#book-picker-modal { align-items: flex-end; justify-content: flex-end; }
+.book-picker-sheet { background: var(--bg-secondary); width: 100%; max-height: 85vh; border-radius: 20px 20px 0 0; padding: 20px; box-shadow: 0 -4px 20px var(--shadow-strong); animation: slideUp 0.3s ease-out; overflow-y: auto; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.sheet-header h3 { font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0; }
+.close-sheet { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--bg-tertiary); color: var(--text-primary); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.sheet-tabs { display: flex; background: var(--bg-tertiary); border-radius: 10px; padding: 4px; margin-bottom: 12px; }
+.sheet-tab { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; font-size: 13px; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.sheet-tab.active { background: var(--bg-secondary); color: var(--accent); box-shadow: 0 1px 3px var(--shadow); }
+.book-selector-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg-tertiary); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; gap: 12px; }
+.book-nav-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--accent); color: white; font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+.book-nav-btn:active { transform: scale(0.92); background: var(--accent-light); }
+.book-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.book-name-display { flex: 1; text-align: center; font-size: 16px; font-weight: 700; color: var(--text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#picker-chapter-list { display: grid; grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; padding-bottom: 20px; }
+#picker-chapter-list .chapter-item { background: var(--bg-tertiary); padding: 15px 5px; border-radius: 10px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px var(--shadow); font-weight: 600; transition: transform 0.1s; border: 2px solid transparent; }
+#picker-chapter-list .chapter-item:active { transform: scale(0.95); }
+#picker-chapter-list .chapter-item.current { background: var(--accent); color: white; border-color: var(--accent); font-weight: 700; }
+#picker-chapter-list.book-mode .chapter-item { padding: 16px 10px !important; min-height: 80px !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; }
+#picker-chapter-list.book-mode .chapter-item small { font-size: 11px !important; opacity: 0.7 !important; font-style: italic !important; margin-top: 4px !important; }
+
+.pericope-theme { text-align: center; margin: 24px 0 18px 0; padding: 18px 14px; background: var(--bg-secondary); border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent); animation: fadeIn 0.4s ease-out; }
+.pericope-theme-title { font-size: calc(var(--font-size) * 1.35 * var(--heading-scale)); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-primary); line-height: 1.35; word-wrap: break-word; }
+.pericope-theme-range { font-size: calc(var(--font-size) * 0.9 * var(--heading-scale)); font-weight: 700; color: var(--accent); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+.pericope-header { margin: 24px 0 14px 0; padding: 0 0 0 14px; background: transparent; box-shadow: none; text-align: left; animation: fadeIn 0.4s ease-out; border-left: 4px solid var(--accent); }
+.pericope-title-id { font-size: calc(var(--font-size) * 1.15 * var(--heading-scale)); font-weight: 700; font-style: italic; color: var(--text-primary); margin-bottom: 4px; line-height: 1.35; word-wrap: break-word; }
+.pericope-title-tp { font-size: calc(var(--font-size) * 1.0 * var(--heading-scale)); font-weight: 600; font-style: italic; color: var(--text-secondary); line-height: 1.35; word-wrap: break-word; }
+.pericope-range { font-size: calc(var(--font-size) * 0.95 * var(--heading-scale)); font-weight: 800; font-style: italic; color: var(--accent); margin-top: 6px; }
+.pericope-crossrefs, .pericope-crossrefs-id, .pericope-crossrefs-tp { font-size: calc(var(--font-size) * 0.75 * var(--heading-scale)) !important; font-style: italic !important; color: var(--text-muted) !important; margin-top: 4px; opacity: 0.75; word-wrap: break-word; }
+.pericope-header.mode-id .pericope-title-tp, .pericope-theme.mode-id .pericope-theme-title-tp { display: none; }
+.pericope-header.mode-tp .pericope-title-id, .pericope-theme.mode-tp .pericope-theme-title-id { display: none; }
+
+.verse { background: var(--verse-bg); padding: 14px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 1px 3px var(--shadow); position: relative; transition: transform 0.2s; display: flex; align-items: flex-start; }
+.verse.bookmarked { border-left: 4px solid var(--success); }
+.verse.has-note { border-right: 4px solid var(--warning); }
+.verse-flow-container { background: var(--verse-bg); padding: 20px 16px; border-radius: 10px; box-shadow: 0 1px 3px var(--shadow); font-family: 'Georgia', 'Times New Roman', serif; line-height: 1.6; font-size: calc(var(--font-size, 16px) + 2px); color: var(--text-primary); text-align: left; word-spacing: 0.5px; overflow: hidden; }
+.verse-drop-cap { float: left; font-size: 2.5em; font-weight: 800; color: var(--accent); line-height: 0.85; margin-right: 10px; margin-top: 8px; margin-bottom: -8px; font-family: inherit; padding-top: 4px; }
+.verse-sup-num { font-size: 0.75em; font-weight: 700; color: var(--accent); vertical-align: super; margin-right: 3px; line-height: 0; }
+.verse-flow-text { line-height: 1.6; }
+.verse-number { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: white; font-weight: 700; font-size: 12px; min-width: 26px; height: 26px; border-radius: 50%; margin-right: 10px; margin-bottom: 0; box-shadow: 0 2px 4px var(--shadow); flex-shrink: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important; font-style: normal !important; }
+.verse-text { line-height: 1.6; margin-bottom: 6px; font-size: var(--font-size); }
+.verse-id-text { color: var(--text-primary); }
+.verse-tp-text { color: var(--verse-tp); font-style: italic; padding-top: 8px; margin-top: 4px; border-top: 1px dashed var(--border); }
+.verse-note-indicator { font-size: 11px; color: var(--warning); margin-top: 6px; font-weight: 600; }
+.verse-content { flex: 1; min-width: 0; padding-top: 2px; }
+.verse-id-text, .verse-tp-text, .verse-flow-text { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important; font-weight: 400 !important; letter-spacing: normal !important; text-shadow: none !important; color: var(--text-primary) !important; font-size: calc(var(--font-size, 16px) + 2px) !important; line-height: 1.6 !important; }
+.verse-tp-text { font-style: italic !important; color: var(--verse-tp) !important; padding-top: 8px !important; margin-top: 4px !important; border-top: 1px dashed var(--border) !important; }
+.pericope-title-id, .pericope-title-tp, .verse-heading, .mid-theme-title-id, .mid-theme-title-tp, .pericope-theme-title { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important; font-style: italic; text-shadow: none !important; color: var(--text-primary) !important; }
+
+.mid-theme { text-align: center; margin: 30px 0 22px 0; padding: 22px 16px; background: var(--bg-secondary); border-top: 4px solid var(--accent); border-bottom: 4px solid var(--accent); animation: fadeIn 0.4s ease-out; }
+.mid-theme-title-id { font-size: calc(var(--font-size) * 1.25 * var(--heading-scale)); font-weight: 800; color: var(--text-primary); line-height: 1.35; margin-bottom: 8px; word-wrap: break-word; }
+.mid-theme-title-tp { font-size: calc(var(--font-size) * 1.1 * var(--heading-scale)); font-weight: 700; color: var(--text-primary); line-height: 1.35; margin-bottom: 8px; word-wrap: break-word; }
+.mid-theme-range-id, .mid-theme-range-tp { font-size: calc(var(--font-size) * 0.9 * var(--heading-scale)); font-weight: 600; color: var(--accent); font-style: italic; }
+.mid-theme.mode-id .mid-theme-range-tp, .mid-theme.mode-id .mid-theme-title-tp { display: none; }
+.mid-theme.mode-tp .mid-theme-range-id, .mid-theme.mode-tp .mid-theme-title-id { display: none; }
+
+.context-menu { position: fixed; background: var(--bg-secondary); border-radius: 12px; box-shadow: 0 8px 24px var(--shadow-strong); padding: 8px; z-index: 1000; min-width: 180px; opacity: 0; transform: scale(0.9); pointer-events: none; transition: opacity 0.15s, transform 0.15s; border: 1px solid var(--border); }
+.context-menu.show { opacity: 1; transform: scale(1); pointer-events: auto; }
+.context-menu-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; color: var(--text-primary); font-size: 14px; font-weight: 500; transition: background 0.15s; border: none; background: none; width: 100%; text-align: left; }
+.context-menu-item:hover, .context-menu-item:active { background: var(--bg-tertiary); }
+.context-menu-item .icon { font-size: 18px; width: 22px; text-align: center; }
+.context-menu-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--bg-secondary); border-radius: 14px; padding: 20px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px var(--shadow-strong); animation: modalIn 0.2s; }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+.modal h3 { margin-bottom: 12px; color: var(--accent); }
+.modal textarea { width: 100%; min-height: 120px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-family: inherit; font-size: 14px; resize: vertical; outline: none; margin-bottom: 12px; }
+.modal textarea:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-btn { padding: 8px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+.modal-btn.primary { background: var(--accent); color: white; }
+.modal-btn.secondary { background: var(--bg-tertiary); color: var(--text-primary); }
+.modal-btn.danger { background: var(--danger); color: white; }
+
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-secondary); display: flex; justify-content: space-around; padding: 8px 0; box-shadow: 0 -2px 10px var(--shadow); z-index: 100; border-top: 1px solid var(--border); transition: transform 0.3s ease-in-out; }
+.bottom-nav.hidden { transform: translateY(100%); }
+.nav-item { flex: 1; text-align: center; padding: 6px; cursor: pointer; color: var(--text-muted); transition: color 0.2s; border: none; background: none; }
+.nav-item.active { color: var(--accent); }
+.nav-item-icon { font-size: 22px; display: block; }
+.nav-item-label { font-size: 11px; font-weight: 600; margin-top: 2px; }
+
+.settings-panel { background: var(--bg-secondary); padding: 16px; border-radius: 10px; box-shadow: 0 1px 3px var(--shadow); margin-bottom: 15px; }
+.settings-panel h3 { margin-bottom: 10px; font-size: 15px; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-weight: 500; font-size: 14px; }
+.setting-control { display: flex; gap: 8px; align-items: center; }
+.font-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); cursor: pointer; font-weight: bold; }
+.switch { position: relative; width: 50px; height: 26px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: var(--border); border-radius: 26px; cursor: pointer; transition: 0.3s; }
+.slider:before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+.switch input:checked+.slider { background: var(--accent); }
+.switch input:checked+.slider:before { transform: translateX(24px); }
+.color-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: transform 0.2s; }
+.color-dot.active { border-color: var(--text-primary); transform: scale(1.1); }
+.color-dot[data-color="blue"] { background: #1e3a8a; }
+.color-dot[data-color="green"] { background: #047857; }
+.color-dot[data-color="red"] { background: #b91c1c; }
+.color-dot[data-color="purple"] { background: #6d28d9; }
+.color-dot[data-color="orange"] { background: #c2410c; }
+.color-dot[data-color="teal"] { background: #0f766e; }
+.color-dot[data-color="sepia"] { background: #8b6f47; }
+
+.bookmark-item, .note-item { background: var(--bg-secondary); padding: 14px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px var(--shadow); cursor: pointer; }
+.bookmark-item { border-left: 4px solid var(--success); }
+.note-item { border-left: 4px solid var(--warning); }
+.bookmark-ref, .note-ref { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 14px; }
+.bookmark-text, .note-text { font-size: 14px; color: var(--text-secondary); }
+.note-content { background: var(--bg-tertiary); padding: 8px 10px; border-radius: 6px; margin-top: 6px; font-size: 13px; font-style: italic; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty-state-icon { font-size: 60px; margin-bottom: 12px; }
+
+.search-result-item { background: var(--bg-secondary); padding: 14px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px var(--shadow); cursor: pointer; }
+.search-ref { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 13px; }
+.search-text { font-size: 14px; color: var(--text-secondary); }
+.highlight { background: #fef08a; color: #000; padding: 0 2px; border-radius: 3px; }
+[data-theme="dark"] .highlight { background: #ca8a04; color: #000; }
+
+.plan-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+.plan-card { background: var(--bg-secondary); padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px var(--shadow); cursor: pointer; text-align: center; transition: transform 0.1s; }
+.plan-card:active { transform: scale(0.97); }
+.plan-card.active-plan { border: 2px solid var(--accent); }
+.plan-card-icon { font-size: 32px; margin-bottom: 6px; }
+.plan-card-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.plan-card-desc { font-size: 12px; color: var(--text-muted); }
+.plan-progress { background: var(--bg-secondary); padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px var(--shadow); margin-bottom: 15px; }
+.plan-progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.plan-progress-bar { height: 8px; background: var(--bg-tertiary); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+.plan-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width 0.3s; }
+.plan-today-reading { background: var(--bg-tertiary); padding: 12px; border-radius: 8px; margin-top: 10px; }
+.plan-today-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-weight: 600; }
+.plan-reading-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.plan-reading-item:last-child { border-bottom: none; }
+.plan-reading-item button { background: var(--accent); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600; }
+.plan-reading-item.done { opacity: 0.5; }
+.plan-reading-item.done .reading-ref { text-decoration: line-through; }
+
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--text-primary); color: var(--bg-primary); padding: 10px 20px; border-radius: 20px; font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.loading { text-align: center; padding: 40px; color: var(--text-muted); }
+.audio-indicator { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; padding: 8px 16px; border-radius: 20px; font-size: 13px; z-index: 500; display: none; align-items: center; gap: 8px; box-shadow: 0 4px 12px var(--shadow-strong); }
+.audio-indicator.show { display: flex; }
+.audio-indicator button { background: rgba(255, 255, 255, 0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px; }
+@keyframes fadeInOut { 0% { opacity: 0; transform: translateX(-50%) translateY(20px); } 15% { opacity: 1; transform: translateX(-50%) translateY(0); } 85% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
+
+.about-container { padding: 10px 5px 30px 5px; max-width: 600px; margin: 0 auto; }
+.about-header { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); border-radius: 16px; color: white; margin-bottom: 20px; box-shadow: 0 6px 20px var(--shadow-strong); position: relative; overflow: hidden; }
+.about-header::before { content: '✝️'; position: absolute; top: -20px; right: -20px; font-size: 120px; opacity: 0.1; }
+.about-icon { font-size: 60px; margin-bottom: 10px; }
+.about-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; letter-spacing: 0.5px; }
+.about-version { font-size: 13px; opacity: 0.9; background: rgba(255, 255, 255, 0.2); display: inline-block; padding: 4px 12px; border-radius: 20px; }
+.about-section { background: var(--bg-secondary); padding: 18px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 8px var(--shadow); border: 1px solid var(--border); }
+.about-section-title { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-light); }
+.about-text { font-size: 14px; line-height: 1.7; color: var(--text-primary); margin-bottom: 10px; }
+.about-small { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.about-features { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.about-feature-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--bg-tertiary); border-radius: 12px; font-size: 14px; font-weight: 500; color: var(--text-primary); border-left: 4px solid var(--accent); transition: transform 0.15s; }
+.about-feature-item:active { transform: scale(0.98); }
+.about-feature-icon { font-size: 24px; flex-shrink: 0; width: 32px; text-align: center; }
+.about-feature-text { flex: 1; line-height: 1.4; }
+.about-donate-section { background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%); border: 2px solid var(--accent-light); }
+.donate-card { background: var(--bg-primary); border-radius: 12px; padding: 16px; margin: 15px 0; border: 1px dashed var(--accent); }
+.donate-bank { text-align: center; margin-bottom: 12px; }
+.donate-bank-name { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.donate-account-number { font-size: 22px; font-weight: 800; color: var(--text-primary); letter-spacing: 2px; padding: 8px; background: var(--bg-tertiary); border-radius: 8px; cursor: pointer; transition: background 0.2s; font-family: 'Courier New', monospace; }
+.donate-account-number:active { background: var(--border); }
+.donate-account-name { font-size: 13px; color: var(--text-secondary); margin-top: 6px; font-style: italic; }
+.donate-copy-btn { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.donate-copy-btn:active { background: var(--accent-light); transform: scale(0.98); }
+.about-donate-note { margin-top: 12px; padding: 10px; background: rgba(255, 193, 7, 0.1); border-left: 3px solid var(--warning); border-radius: 6px; }
+.about-email-link { display: inline-block; margin-top: 8px; padding: 10px 16px; background: var(--bg-tertiary); color: var(--accent); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600; border: 1px solid var(--border); transition: all 0.2s; }
+.about-email-link:active { background: var(--accent); color: white; }
+.about-footer { text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px; }
+.about-footer p { margin-bottom: 4px; }
+.about-donate-link { display: inline-block; padding: 12px 24px; color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; border: 2px solid var(--accent); border-radius: 10px; cursor: pointer; transition: all 0.2s; background: transparent; }
+.about-donate-link:hover, .about-donate-link:active { background: var(--accent); color: white; transform: scale(0.97); }
+
+.pwa-install-banner { position: fixed; bottom: 80px; left: 10px; right: 10px; background: var(--bg-secondary); border-radius: 14px; box-shadow: 0 8px 24px var(--shadow-strong); z-index: 9998; border: 2px solid var(--accent); animation: slideUpBanner 0.3s ease-out; }
+@keyframes slideUpBanner { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.pwa-install-content { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.pwa-install-icon { font-size: 36px; flex-shrink: 0; animation: bounceIcon 2s ease-in-out infinite; }
+@keyframes bounceIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.pwa-install-text { flex: 1; min-width: 0; }
+.pwa-install-text strong { font-size: 14px; color: var(--text-primary); display: block; margin-bottom: 2px; }
+.pwa-install-text p { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.3; }
+.pwa-install-btn { background: var(--accent); color: white; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; transition: all 0.2s; }
+.pwa-install-btn:active { background: var(--accent-light); transform: scale(0.95); }
+.pwa-close-btn { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 4px 8px; flex-shrink: 0; }
+
+.loading-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(2px); }
+.loading-overlay.show { display: flex; }
+.loading-spinner-box { background: var(--bg-secondary); padding: 24px 32px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 10px 30px var(--shadow-strong); animation: popIn 0.2s ease-out; }
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.loading-spinner-box .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.loading-spinner-box .text { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.skeleton { background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border) 50%, var(--bg-tertiary) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.skeleton-book { height: 60px; margin-bottom: 10px; }
+.skeleton-chapter { height: 50px; margin-bottom: 8px; }
+.skeleton-verse { height: 80px; margin-bottom: 10px; }
+
+.verse { -webkit-touch-callout: none !important; -webkit-user-select: text !important; user-select: text !important; -webkit-tap-highlight-color: transparent !important; touch-action: manipulation !important; }
+.verse, .verse-content, .verse-text, .verse-id-text, .verse-tp-text { touch-action: manipulation !important; }
+.verse-content, .verse-text, .verse-id-text, .verse-tp-text, .verse-flow-text { -webkit-touch-callout: none !important; }
+.verse:active { background: var(--bg-tertiary) !important; transition: background 0.2s; }
+</style>
 </head>
-
 <body>
 
-  <!-- SPLASH SCREEN -->
-  <div class="splash" id="splash-screen">
-    <div class="splash-icon">📖</div>
-    <h1>Alkitab</h1>
-    <p>Indonesia & Tok Pisin</p>
-    <div class="splash-spinner"></div>
-    <div class="splash-progress">
-      <div class="splash-progress-bar" id="splash-progress-bar"></div>
+<div class="splash" id="splash-screen">
+  <div class="splash-icon">📖</div>
+  <h1>Alkitab</h1>
+  <p>Indonesia & Tok Pisin</p>
+  <div class="splash-spinner"></div>
+  <div class="splash-progress"><div class="splash-progress-bar" id="splash-progress-bar"></div></div>
+  <div class="splash-status" id="splash-status">Memulai...</div>
+</div>
+
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-spinner-box">
+    <div class="spinner"></div>
+    <div class="text" id="loading-text">Memuat...</div>
+  </div>
+</div>
+
+<div class="app-bar">
+  <button class="icon-btn" id="back-btn" onclick="goBack()" style="display:none;">←</button>
+  <h1 id="app-title">Alkitab</h1>
+  <button class="icon-btn" onclick="toggleSearch()">🔍</button>
+  <button class="icon-btn" onclick="toggleSettings()">⚙️</button>
+</div>
+
+<div id="pwa-install-banner" class="pwa-install-banner" style="display:none;">
+  <div class="pwa-install-content">
+    <div class="pwa-install-icon">📖</div>
+    <div class="pwa-install-text">
+      <strong>Install Alkitab ID-TP</strong>
+      <p>Tambahkan ke Home Screen untuk pengalaman terbaik</p>
     </div>
-    <div class="splash-status" id="splash-status">Memulai...</div>
+    <button class="pwa-install-btn" onclick="installPWA()">Install</button>
+    <button class="pwa-close-btn" onclick="closePwaBanner()">✕</button>
   </div>
+</div>
 
-  <!-- LOADING OVERLAY (GLOBAL) -->
-  <div class="loading-overlay" id="loading-overlay">
-    <div class="loading-spinner-box">
-      <div class="spinner"></div>
-      <div class="text" id="loading-text">Memuat...</div>
+<div id="view-beranda" class="view active">
+  <div class="beranda-section">
+    <h3 class="beranda-title">📊 Statistik Anda</h3>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-number" id="stat-bookmarks">0</div><div class="stat-label">Markah</div></div>
+      <div class="stat-card"><div class="stat-number" id="stat-notes">0</div><div class="stat-label">Catatan</div></div>
+      <div class="stat-card"><div class="stat-number" id="stat-chapters">0</div><div class="stat-label">Pasal Dibaca</div></div>
     </div>
   </div>
-
-  <!-- APP BAR -->
-  <div class="app-bar">
-    <button class="icon-btn" id="back-btn" onclick="goBack()" style="display:none;">←</button>
-    <h1 id="app-title">Alkitab</h1>
-    <button class="icon-btn" onclick="toggleSearch()">🔍</button>
-    <button class="icon-btn" onclick="toggleSettings()">⚙️</button>
+  <div class="beranda-section" id="beranda-plan-section" style="display:none;">
+    <h3 class="beranda-title">📖 Rencana Baca Hari Ini</h3>
+    <div id="beranda-plan-content"></div>
   </div>
+  <div class="beranda-section">
+    <button class="start-reading-btn" onclick="navTo('view-home', document.querySelectorAll('.nav-item')[1])">📖 Mulai Membaca</button>
+  </div>
+  <div class="beranda-section" style="text-align: center; padding: 0 20px;">
+    <a class="about-donate-link" onclick="showView('view-about'); document.getElementById('back-btn').style.display='block';">ℹ️ Tentang Aplikasi & Donasi</a>
+  </div>
+</div>
 
-  <!-- PWA INSTALL BANNER -->
-  <div id="pwa-install-banner" class="pwa-install-banner" style="display:none;">
-    <div class="pwa-install-content">
-      <div class="pwa-install-icon">📖</div>
-      <div class="pwa-install-text">
-        <strong>Install Alkitab ID-TP</strong>
-        <p>Tambahkan ke Home Screen untuk pengalaman terbaik</p>
+<div id="view-home" class="view">
+  <div id="daily-verse-container"></div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('old', this)">Old Testament</div>
+    <div class="tab" onclick="switchTab('new', this)">New Testament</div>
+  </div>
+  <div id="book-list" class="book-list"></div>
+</div>
+
+<div id="view-chapters" class="view">
+  <div class="jump-box">
+    <input type="number" id="jump-input" placeholder="Lompat ke pasal..." min="1">
+    <button onclick="jumpToChapter()">Pergi</button>
+  </div>
+  <div id="chapter-grid" class="chapter-grid"></div>
+</div>
+
+<div id="view-reading" class="view">
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('id', this)">🇮🇩 ID</button>
+    <button class="lang-btn" onclick="setLang('tp', this)">🇵🇬 TP</button>
+    <button class="lang-btn" onclick="setLang('both', this)">Keduanya</button>
+  </div>
+  <div id="verses-container"></div>
+  <div class="floating-nav" id="floating-nav">
+    <button class="float-btn nav-arrow" onclick="changeChapter(-1)" id="float-prev-btn">‹</button>
+    <button class="float-btn book-selector" onclick="openBookPicker()"><span id="float-book-title">Matius 1</span></button>
+    <button class="float-btn nav-arrow" onclick="changeChapter(1)" id="float-next-btn">›</button>
+  </div>
+  <div class="modal-overlay" id="book-picker-modal">
+    <div class="book-picker-sheet">
+      <div class="sheet-header">
+        <h3 id="picker-modal-title">Pilih Pasal</h3>
+        <button class="close-sheet" onclick="closeBookPicker()">✕</button>
       </div>
-      <button class="pwa-install-btn" onclick="installPWA()">Install</button>
-      <button class="pwa-close-btn" onclick="closePwaBanner()">✕</button>
+      <div class="sheet-tabs">
+        <button class="sheet-tab active" onclick="switchPickerTab('old', this)">Old Testament</button>
+        <button class="sheet-tab" onclick="switchPickerTab('new', this)">New Testament</button>
+      </div>
+      <div class="book-selector-row">
+        <button class="book-nav-btn" onclick="changeBook(-1)" id="picker-prev-book">‹</button>
+        <div class="book-name-display" id="picker-book-name">Amsal</div>
+        <button class="book-nav-btn" onclick="changeBook(1)" id="picker-next-book">›</button>
+      </div>
+      <div id="picker-chapter-list"></div>
     </div>
   </div>
+</div>
 
-  <!-- VIEW: BERANDA -->
-  <div id="view-beranda" class="view active">
-    <div class="beranda-section">
-      <h3 class="beranda-title">📊 Statistik Anda</h3>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-number" id="stat-bookmarks">0</div>
-          <div class="stat-label">Markah</div>
+<div id="view-search" class="view">
+  <div class="search-bar">
+    <span>🔍</span>
+    <input type="text" id="search-input" placeholder="Cari kata di Alkitab..." oninput="doSearch()">
+  </div>
+  <div class="search-lang-filter">
+    <button class="search-lang-btn active" data-lang="all" onclick="setSearchLang('all', this)">🌐 Semua</button>
+    <button class="search-lang-btn" data-lang="id" onclick="setSearchLang('id', this)">🇮🇩 Indonesia</button>
+    <button class="search-lang-btn" data-lang="tp" onclick="setSearchLang('tp', this)">🇵🇬 Tok Pisin</button>
+  </div>
+  <div id="search-stats" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; padding: 0 4px;"></div>
+  <div id="search-results"></div>
+</div>
+
+<div id="view-bookmarks" class="view"><div id="bookmarks-list"></div></div>
+<div id="view-notes" class="view"><div id="notes-list"></div></div>
+
+<div id="view-plan" class="view">
+  <h3 style="margin-bottom: 12px;">📅 Rencana Baca</h3>
+  <div class="plan-cards">
+    <div class="plan-card" onclick="setPlan(30)"><div class="plan-card-icon">⚡</div><div class="plan-card-title">30 Hari</div><div class="plan-card-desc">~40 pasal/hari</div></div>
+    <div class="plan-card" onclick="setPlan(60)"><div class="plan-card-icon">🔥</div><div class="plan-card-title">60 Hari</div><div class="plan-card-desc">~20 pasal/hari</div></div>
+    <div class="plan-card" onclick="setPlan(90)"><div class="plan-card-icon">📖</div><div class="plan-card-title">90 Hari</div><div class="plan-card-desc">~13 pasal/hari</div></div>
+    <div class="plan-card" onclick="setPlan(365)"><div class="plan-card-icon">🌟</div><div class="plan-card-title">365 Hari</div><div class="plan-card-desc">~3 pasal/hari</div></div>
+  </div>
+  <div id="plan-progress-container"></div>
+</div>
+
+<div id="view-settings" class="view">
+  <div class="settings-panel">
+    <h3>🎨 Tampilan</h3>
+    <div class="setting-row"><span class="setting-label">🌙 Mode Gelap</span><label class="switch"><input type="checkbox" id="dark-toggle" onchange="toggleDarkMode()"><span class="slider"></span></label></div>
+    <div class="setting-row"><span class="setting-label">🎨 Warna Tema</span><div class="color-picker" id="color-picker"></div></div>
+    <div class="setting-row"><span class="setting-label">📐 Skala Judul & Perikop</span><div class="setting-control"><button class="font-btn" onclick="changeHeadingScale(-0.1)">−</button><span id="heading-scale-label">1.0x</span><button class="font-btn" onclick="changeHeadingScale(0.1)">+</button></div></div>
+    <div class="setting-row"><span class="setting-label">🔤 Ukuran Font</span><div class="setting-control"><button class="font-btn" onclick="changeFontSize(-1)">A-</button><span id="font-size-label">16</span><button class="font-btn" onclick="changeFontSize(1)">A+</button></div></div>
+  </div>
+  <div class="settings-panel">
+    <h3>🔔 Notifikasi</h3>
+    <div class="setting-row"><span class="setting-label">📜 Ayat Harian di Beranda</span><label class="switch"><input type="checkbox" id="daily-verse-toggle" onchange="toggleDailyVerse()" checked><span class="slider"></span></label></div>
+  </div>
+  <div class="settings-panel">
+    <h3>ℹ️ Tentang</h3>
+    <div class="setting-row"><span class="setting-label">Versi</span><span style="color: var(--text-muted);">v3.0 Ultimate</span></div>
+    <div class="setting-row"><span class="setting-label">Bahasa</span><span style="color: var(--text-muted);">Indonesia & Tok Pisin</span></div>
+    <div class="setting-row"><span class="setting-label">Pengembang</span><span style="color: var(--text-muted);">Benhur D. J. Bemey</span></div>
+    <div class="setting-row"><span class="setting-label">🗑️ Hapus Cache Pasal</span><button class="font-btn" onclick="clearChapterCache()" style="width:auto; padding:0 12px;">Clear</button></div>
+    <div class="setting-row" onclick="showView('view-about')" style="cursor:pointer;"><span class="setting-label">ℹ️ Tentang Aplikasi & Donasi</span><span style="color: var(--text-muted);">→</span></div>
+  </div>
+</div>
+
+<div id="view-about" class="view">
+  <div class="about-container">
+    <div class="about-header">
+      <div class="about-icon">📖</div>
+      <h2 class="about-title">Alkitab<br>Indonesia & Tok Pisin</h2>
+      <p class="about-version">Versi 3.0 Ultimate</p>
+    </div>
+    <div class="about-section">
+      <h3 class="about-section-title">📱 Tentang Aplikasi</h3>
+      <p class="about-text">Aplikasi Alkitab 2 bahasa (bilingual) pertama dalam bahasa <strong>Indonesia</strong> dan <strong>Tok Pisin</strong> (bahasa resmi Papua Nugini). Dirancang khusus untuk melayani umat Kristen di Indonesia, Papua Nugini, dan semua kalangan Asia - Pasifik.</p>
+      <div class="about-features">
+        <div class="about-feature-item"><span class="about-feature-icon">📚</span><span class="about-feature-text">66 Kitab Lengkap (Perjanjian Lama & Perjanjian Baru)</span></div>
+        <div class="about-feature-item"><span class="about-feature-icon">🌐</span><span class="about-feature-text">3 Mode Bahasa (Indonesia, Tok Pisin, dan Keduanya)</span></div>
+        <div class="about-feature-item"><span class="about-feature-icon">🔖</span><span class="about-feature-text">Markah & Catatan Pribadi untuk ayat favorit</span></div>
+        <div class="about-feature-item"><span class="about-feature-icon">📅</span><span class="about-feature-text">Rencana Baca Harian (30, 60, 90, atau 365 hari)</span></div>
+        <div class="about-feature-item"><span class="about-feature-icon">🔍</span><span class="about-feature-text">Pencarian Cepat di seluruh isi Alkitab</span></div>
+        <div class="about-feature-item"><span class="about-feature-icon">🎨</span><span class="about-feature-text">Tema Gelap & 7 Pilihan Warna Custom</span></div>
+      </div>
+    </div>
+    <div class="about-section">
+      <h3 class="about-section-title">👨‍💻 Pengembang</h3>
+      <p class="about-text">Dikembangkan dengan ❤️ oleh <strong>Benhur D. J. Bemey</strong><br><span class="about-small">Sebagai pelayanan untuk kemuliaan Tuhan</span></p>
+    </div>
+    <div class="about-section about-donate-section">
+      <h3 class="about-section-title">💝 Dukung Pelayanan Ini</h3>
+      <p class="about-text">Aplikasi ini <strong>100% GRATIS</strong> dan bebas digunakan. Jika aplikasi ini memberkati Anda, Anda dapat mendukung pengembangan & pemeliharaan melalui donasi sukarela ke:</p>
+      <div class="donate-card">
+        <div class="donate-bank">
+          <div class="donate-bank-name">🏦 Bank BCA</div>
+          <div class="donate-account-number" onclick="copyRekening()">7955 456 866</div>
+          <div class="donate-account-name">a.n. Benhur D. J. Bemey</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-number" id="stat-notes">0</div>
-          <div class="stat-label">Catatan</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number" id="stat-chapters">0</div>
-          <div class="stat-label">Pasal Dibaca</div>
-        </div>
+        <button class="donate-copy-btn" onclick="copyRekening()">📋 Salin No. Rekening</button>
       </div>
+      <p class="about-small about-donate-note">* Setiap donasi akan digunakan untuk:<br>• Pemeliharaan server & domain<br>• Pengembangan fitur baru<br>• Pengembangan aplikasi alkitab bahasa Pidgin Solomon & Vanuatu (Bislama)<br>• Dan pengembangan berbagai aplikasi pembelajaran bahasa Pidgin lainnya.</p>
     </div>
-    <div class="beranda-section" id="beranda-plan-section" style="display:none;">
-      <h3 class="beranda-title">📖 Rencana Baca Hari Ini</h3>
-      <div id="beranda-plan-content"></div>
+    <div class="about-section">
+      <h3 class="about-section-title">📧 Kontak & Masukan</h3>
+      <p class="about-text">Punya saran, laporan bug, atau ingin berkontribusi?<br>Hubungi kami di:</p>
+      <a href="mailto:benhurdracksond@gmail.com" class="about-email-link">✉️ benhurdracksond@gmail.com</a>
     </div>
-    <div class="beranda-section">
-      <button class="start-reading-btn" onclick="navTo('view-home', document.querySelectorAll('.nav-item')[1])">📖 Mulai
-        Membaca</button>
-    </div>
-    <div class="beranda-section" style="text-align: center; padding: 0 20px;">
-      <a class="about-donate-link"
-        onclick="showView('view-about'); document.getElementById('back-btn').style.display='block';">ℹ️ Tentang Aplikasi
-        & Donasi</a>
+    <div class="about-footer">
+      <p>© 2026 Benhur D. J. Bemey</p>
+      <p class="about-small">Soli Deo Gloria ✝️</p>
     </div>
   </div>
+</div>
 
-  <!-- VIEW: HOME -->
-  <div id="view-home" class="view">
-    <div id="daily-verse-container"></div>
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab('old', this)">Old Testament</div>
-      <div class="tab" onclick="switchTab('new', this)">New Testament</div>
-    </div>
-    <div id="book-list" class="book-list"></div>
-  </div>
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="navTo('view-beranda', this)"><span class="nav-item-icon">🏠</span><span class="nav-item-label">Beranda</span></button>
+  <button class="nav-item" onclick="navTo('view-home', this)"><span class="nav-item-icon">📚</span><span class="nav-item-label">Kitab</span></button>
+  <button class="nav-item" onclick="navTo('view-plan', this)"><span class="nav-item-icon">📅</span><span class="nav-item-label">Rencana</span></button>
+  <button class="nav-item" onclick="navTo('view-bookmarks', this)"><span class="nav-item-icon">🔖</span><span class="nav-item-label">Markah</span></button>
+  <button class="nav-item" onclick="navTo('view-notes', this)"><span class="nav-item-icon">📝</span><span class="nav-item-label">Catatan</span></button>
+</div>
 
-  <!-- VIEW: CHAPTERS -->
-  <div id="view-chapters" class="view">
-    <div class="jump-box">
-      <input type="number" id="jump-input" placeholder="Lompat ke pasal..." min="1">
-      <button onclick="jumpToChapter()">Pergi</button>
-    </div>
-    <div id="chapter-grid" class="chapter-grid"></div>
-  </div>
+<div class="context-menu" id="context-menu">
+  <button class="context-menu-item" onclick="ctxAction('play')"><span class="icon">🔊</span><span>Dengarkan</span></button>
+  <button class="context-menu-item" onclick="ctxAction('bookmark')"><span class="icon">⭐</span><span id="ctx-bookmark-label">Tandai</span></button>
+  <div class="context-menu-divider"></div>
+  <button class="context-menu-item" onclick="ctxAction('copy')"><span class="icon">📋</span><span>Salin</span></button>
+  <button class="context-menu-item" onclick="ctxAction('share')"><span class="icon">📤</span><span>Bagikan</span></button>
+  <div class="context-menu-divider"></div>
+  <button class="context-menu-item" onclick="ctxAction('note')"><span class="icon">📝</span><span id="ctx-note-label">Tambah Catatan</span></button>
+</div>
 
-  <!-- VIEW: READING -->
-  <div id="view-reading" class="view">
-    <div class="lang-toggle">
-      <button class="lang-btn active" onclick="setLang('id', this)">🇮🇩 ID</button>
-      <button class="lang-btn" onclick="setLang('tp', this)">🇵🇬 TP</button>
-      <button class="lang-btn" onclick="setLang('both', this)">Keduanya</button>
-    </div>
-    <div id="verses-container"></div>
-    <div class="floating-nav" id="floating-nav">
-      <button class="float-btn nav-arrow" onclick="changeChapter(-1)" id="float-prev-btn">‹</button>
-      <button class="float-btn book-selector" onclick="openBookPicker()"><span id="float-book-title">Matius
-          1</span></button>
-      <button class="float-btn nav-arrow" onclick="changeChapter(1)" id="float-next-btn">›</button>
-    </div>
-    <div class="modal-overlay" id="book-picker-modal">
-      <div class="book-picker-sheet">
-        <div class="sheet-header">
-          <h3 id="picker-modal-title">Pilih Pasal</h3>
-          <button class="close-sheet" onclick="closeBookPicker()">✕</button>
-        </div>
-        <div class="sheet-tabs">
-          <button class="sheet-tab active" onclick="switchPickerTab('old', this)">Old Testament</button>
-          <button class="sheet-tab" onclick="switchPickerTab('new', this)">New Testament</button>
-        </div>
-        <div class="book-selector-row">
-          <button class="book-nav-btn" onclick="changeBook(-1)" id="picker-prev-book">‹</button>
-          <div class="book-name-display" id="picker-book-name">Amsal</div>
-          <button class="book-nav-btn" onclick="changeBook(1)" id="picker-next-book">›</button>
-        </div>
-        <div id="picker-chapter-list"></div>
-      </div>
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <h3>📝 Catatan Pribadi</h3>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;" id="note-modal-ref"></p>
+    <textarea id="note-textarea" placeholder="Tulis catatan Anda di sini..."></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn danger" id="note-delete-btn" onclick="deleteNote()" style="display:none;">Hapus</button>
+      <button class="modal-btn secondary" onclick="closeNoteModal()">Batal</button>
+      <button class="modal-btn primary" onclick="saveNote()">Simpan</button>
     </div>
   </div>
+</div>
 
-  <!-- VIEW: SEARCH -->
-  <div id="view-search" class="view">
-    <div class="search-bar">
-      <span>🔍</span>
-      <input type="text" id="search-input" placeholder="Cari kata di Alkitab..." oninput="doSearch()">
-    </div>
-    <div class="search-lang-filter">
-      <button class="search-lang-btn active" data-lang="all" onclick="setSearchLang('all', this)">🌐 Semua</button>
-      <button class="search-lang-btn" data-lang="id" onclick="setSearchLang('id', this)">🇮🇩 Indonesia</button>
-      <button class="search-lang-btn" data-lang="tp" onclick="setSearchLang('tp', this)">🇵🇬 Tok Pisin</button>
-    </div>
-    <div id="search-stats" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; padding: 0 4px;">
-    </div>
-    <div id="search-results"></div>
-  </div>
+<div class="audio-indicator" id="audio-indicator">
+  <span>🔊 Sedang memutar...</span>
+  <button onclick="stopAudio()">⏹</button>
+</div>
 
-  <!-- VIEW: BOOKMARKS -->
-  <div id="view-bookmarks" class="view">
-    <div id="bookmarks-list"></div>
-  </div>
+<div class="toast" id="toast"></div>
 
-  <!-- VIEW: NOTES -->
-  <div id="view-notes" class="view">
-    <div id="notes-list"></div>
-  </div>
-
-  <!-- VIEW: READING PLAN -->
-  <div id="view-plan" class="view">
-    <h3 style="margin-bottom: 12px;">📅 Rencana Baca</h3>
-    <div class="plan-cards">
-      <div class="plan-card" onclick="setPlan(30)">
-        <div class="plan-card-icon">⚡</div>
-        <div class="plan-card-title">30 Hari</div>
-        <div class="plan-card-desc">~40 pasal/hari</div>
-      </div>
-      <div class="plan-card" onclick="setPlan(60)">
-        <div class="plan-card-icon">🔥</div>
-        <div class="plan-card-title">60 Hari</div>
-        <div class="plan-card-desc">~20 pasal/hari</div>
-      </div>
-      <div class="plan-card" onclick="setPlan(90)">
-        <div class="plan-card-icon">📖</div>
-        <div class="plan-card-title">90 Hari</div>
-        <div class="plan-card-desc">~13 pasal/hari</div>
-      </div>
-      <div class="plan-card" onclick="setPlan(365)">
-        <div class="plan-card-icon">🌟</div>
-        <div class="plan-card-title">365 Hari</div>
-        <div class="plan-card-desc">~3 pasal/hari</div>
-      </div>
-    </div>
-    <div id="plan-progress-container"></div>
-  </div>
-
-  <!-- VIEW: SETTINGS -->
-  <div id="view-settings" class="view">
-    <div class="settings-panel">
-      <h3>🎨 Tampilan</h3>
-      <div class="setting-row"><span class="setting-label">🌙 Mode Gelap</span><label class="switch"><input
-            type="checkbox" id="dark-toggle" onchange="toggleDarkMode()"><span class="slider"></span></label></div>
-      <div class="setting-row"><span class="setting-label">🎨 Warna Tema</span>
-        <div class="color-picker" id="color-picker"></div>
-      </div>
-      <div class="setting-row"><span class="setting-label">📐 Skala Judul & Perikop</span>
-        <div class="setting-control"><button class="font-btn" onclick="changeHeadingScale(-0.1)">−</button><span
-            id="heading-scale-label">1.0x</span><button class="font-btn" onclick="changeHeadingScale(0.1)">+</button>
-        </div>
-      </div>
-      <div class="setting-row"><span class="setting-label">🔤 Ukuran Font</span>
-        <div class="setting-control"><button class="font-btn" onclick="changeFontSize(-1)">A-</button><span
-            id="font-size-label">16</span><button class="font-btn" onclick="changeFontSize(1)">A+</button></div>
-      </div>
-    </div>
-    <div class="settings-panel">
-      <h3>🔔 Notifikasi</h3>
-      <div class="setting-row"><span class="setting-label">📜 Ayat Harian di Beranda</span><label class="switch"><input
-            type="checkbox" id="daily-verse-toggle" onchange="toggleDailyVerse()" checked><span
-            class="slider"></span></label></div>
-    </div>
-    <div class="settings-panel">
-      <h3>ℹ️ Tentang</h3>
-      <div class="setting-row"><span class="setting-label">Versi</span><span style="color: var(--text-muted);">v3.0
-          Ultimate</span></div>
-      <div class="setting-row"><span class="setting-label">Bahasa</span><span
-          style="color: var(--text-muted);">Indonesia & Tok Pisin</span></div>
-      <div class="setting-row"><span class="setting-label">Pengembang</span><span
-          style="color: var(--text-muted);">Benhur D. J. Bemey</span></div>
-      <div class="setting-row"><span class="setting-label">🗑️ Hapus Cache Pasal</span><button class="font-btn"
-          onclick="clearChapterCache()" style="width:auto; padding:0 12px;">Clear</button></div>
-      <div class="setting-row" onclick="showView('view-about')" style="cursor:pointer;"><span class="setting-label">ℹ️
-          Tentang Aplikasi & Donasi</span><span style="color: var(--text-muted);">→</span></div>
-    </div>
-  </div>
-
-  <!-- VIEW: ABOUT -->
-  <div id="view-about" class="view">
-    <div class="about-container">
-      <div class="about-header">
-        <div class="about-icon">📖</div>
-        <h2 class="about-title">Alkitab<br>Indonesia & Tok Pisin</h2>
-        <p class="about-version">Versi 3.0 Ultimate</p>
-      </div>
-      <div class="about-section">
-        <h3 class="about-section-title">📱 Tentang Aplikasi</h3>
-        <p class="about-text">Aplikasi Alkitab 2 bahasa (bilingual) pertama dalam bahasa <strong>Indonesia</strong> dan
-          <strong>Tok Pisin</strong> (bahasa resmi Papua Nugini). Dirancang khusus untuk melayani umat Kristen di
-          Indonesia, Papua Nugini, dan semua kalangan Asia - Pasifik.</p>
-        <div class="about-features">
-          <div class="about-feature-item"><span class="about-feature-icon">📚</span><span class="about-feature-text">66
-              Kitab Lengkap (Perjanjian Lama & Perjanjian Baru)</span></div>
-          <div class="about-feature-item"><span class="about-feature-icon">🌐</span><span class="about-feature-text">3
-              Mode Bahasa (Indonesia, Tok Pisin, dan Keduanya)</span></div>
-          <div class="about-feature-item"><span class="about-feature-icon">🔖</span><span
-              class="about-feature-text">Markah & Catatan Pribadi untuk ayat favorit</span></div>
-          <div class="about-feature-item"><span class="about-feature-icon">📅</span><span
-              class="about-feature-text">Rencana Baca Harian (30, 60, 90, atau 365 hari)</span></div>
-          <div class="about-feature-item"><span class="about-feature-icon">🔍</span><span
-              class="about-feature-text">Pencarian Cepat di seluruh isi Alkitab</span></div>
-          <div class="about-feature-item"><span class="about-feature-icon">🎨</span><span
-              class="about-feature-text">Tema Gelap & 7 Pilihan Warna Custom</span></div>
-        </div>
-      </div>
-      <div class="about-section">
-        <h3 class="about-section-title">👨‍💻 Pengembang</h3>
-        <p class="about-text">Dikembangkan dengan ❤️ oleh <strong>Benhur D. J. Bemey</strong><br><span
-            class="about-small">Sebagai pelayanan untuk kemuliaan Tuhan</span></p>
-      </div>
-      <div class="about-section about-donate-section">
-        <h3 class="about-section-title">💝 Dukung Pelayanan Ini</h3>
-        <p class="about-text">Aplikasi ini <strong>100% GRATIS</strong> dan bebas digunakan. Jika aplikasi ini
-          memberkati Anda, Anda dapat mendukung pengembangan & pemeliharaan melalui donasi sukarela ke:</p>
-        <div class="donate-card">
-          <div class="donate-bank">
-            <div class="donate-bank-name">🏦 Bank BCA</div>
-            <div class="donate-account-number" onclick="copyRekening()">7955 456 866</div>
-            <div class="donate-account-name">a.n. Benhur D. J. Bemey</div>
-          </div>
-          <button class="donate-copy-btn" onclick="copyRekening()">📋 Salin No. Rekening</button>
-        </div>
-        <p class="about-small about-donate-note">* Setiap donasi akan digunakan untuk:<br>• Pemeliharaan server &
-          domain<br>• Pengembangan fitur baru<br>• Pengembangan aplikasi alkitab bahasa Pidgin Solomon & Vanuatu
-          (Bislama)<br>• Dan pengembangan berbagai aplikasi pembelajaran bahasa Pidgin lainnya.</p>
-      </div>
-      <div class="about-section">
-        <h3 class="about-section-title">📧 Kontak & Masukan</h3>
-        <p class="about-text">Punya saran, laporan bug, atau ingin berkontribusi?<br>Hubungi kami di:</p>
-        <a href="mailto:benhurdracksond@gmail.com" class="about-email-link">✉️ benhurdracksond@gmail.com</a>
-      </div>
-      <div class="about-footer">
-        <p>© 2026 Benhur D. J. Bemey</p>
-        <p class="about-small">Soli Deo Gloria ✝️</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- BOTTOM NAV -->
-  <div class="bottom-nav">
-    <button class="nav-item active" onclick="navTo('view-beranda', this)"><span class="nav-item-icon">🏠</span><span
-        class="nav-item-label">Beranda</span></button>
-    <button class="nav-item" onclick="navTo('view-home', this)"><span class="nav-item-icon">📚</span><span
-        class="nav-item-label">Kitab</span></button>
-    <button class="nav-item" onclick="navTo('view-plan', this)"><span class="nav-item-icon">📅</span><span
-        class="nav-item-label">Rencana</span></button>
-    <button class="nav-item" onclick="navTo('view-bookmarks', this)"><span class="nav-item-icon">🔖</span><span
-        class="nav-item-label">Markah</span></button>
-    <button class="nav-item" onclick="navTo('view-notes', this)"><span class="nav-item-icon">📝</span><span
-        class="nav-item-label">Catatan</span></button>
-  </div>
-
-  <!-- CONTEXT MENU -->
-  <div class="context-menu" id="context-menu">
-    <button class="context-menu-item" onclick="ctxAction('play')"><span
-        class="icon">🔊</span><span>Dengarkan</span></button>
-    <button class="context-menu-item" onclick="ctxAction('bookmark')"><span class="icon">⭐</span><span
-        id="ctx-bookmark-label">Tandai</span></button>
-    <div class="context-menu-divider"></div>
-    <button class="context-menu-item" onclick="ctxAction('copy')"><span
-        class="icon">📋</span><span>Salin</span></button>
-    <button class="context-menu-item" onclick="ctxAction('share')"><span
-        class="icon">📤</span><span>Bagikan</span></button>
-    <div class="context-menu-divider"></div>
-    <button class="context-menu-item" onclick="ctxAction('note')"><span class="icon">📝</span><span
-        id="ctx-note-label">Tambah Catatan</span></button>
-  </div>
-
-  <!-- NOTE MODAL -->
-  <div class="modal-overlay" id="note-modal">
-    <div class="modal">
-      <h3>📝 Catatan Pribadi</h3>
-      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;" id="note-modal-ref"></p>
-      <textarea id="note-textarea" placeholder="Tulis catatan Anda di sini..."></textarea>
-      <div class="modal-actions">
-        <button class="modal-btn danger" id="note-delete-btn" onclick="deleteNote()"
-          style="display:none;">Hapus</button>
-        <button class="modal-btn secondary" onclick="closeNoteModal()">Batal</button>
-        <button class="modal-btn primary" onclick="saveNote()">Simpan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- AUDIO INDICATOR (TTS) -->
-  <div class="audio-indicator" id="audio-indicator">
-    <span>🔊 Sedang memutar...</span>
-    <button onclick="stopAudio()">⏹</button>
-  </div>
-
-  <!-- TOAST -->
-  <div class="toast" id="toast"></div>
-
-  <script>
-// ============ STATE ============
+<script>
 let bibleData = [];
 let booksData = null;
 let currentBook = null;
@@ -2644,7 +601,6 @@ let chapterCache = {};
 let previousViewBeforeSettings = 'view-home';
 let previousViewBeforeSearch = 'view-home';
 
-// ============ FLOATING NAV UPDATE ============
 function updateFloatingNav() {
   if (!currentBook) return;
   let bookDisplayName = '';
@@ -2652,30 +608,20 @@ function updateFloatingNav() {
   else if (currentLang === 'tp') bookDisplayName = currentBook.name_tp || currentBook.name;
   else if (currentLang === 'both') bookDisplayName = currentBook.name_tp ? `${currentBook.name} | ${currentBook.name_tp}` : currentBook.name;
   else bookDisplayName = currentBook.name;
-  
   const fullTitle = `${bookDisplayName} ${currentChapter}`;
   const titleEl = document.getElementById('float-book-title');
   if (titleEl) titleEl.innerText = fullTitle;
-  
   const appTitle = document.getElementById('app-title');
   if (appTitle) {
     const activeView = document.querySelector('.view.active');
     if (activeView && activeView.id === 'view-reading') appTitle.innerText = fullTitle;
   }
-  
   const prevBtn = document.getElementById('float-prev-btn');
   const nextBtn = document.getElementById('float-next-btn');
-  if (prevBtn) {
-    const prevBook = getPrevBook();
-    prevBtn.disabled = (currentChapter <= 1 && !prevBook);
-  }
-  if (nextBtn) {
-    const nextBook = getNextBook();
-    nextBtn.disabled = (currentChapter >= currentBook.chapters && !nextBook);
-  }
+  if (prevBtn) { const prevBook = getPrevBook(); prevBtn.disabled = (currentChapter <= 1 && !prevBook); }
+  if (nextBtn) { const nextBook = getNextBook(); nextBtn.disabled = (currentChapter >= currentBook.chapters && !nextBook); }
 }
 
-// ============ BOOK PICKER MODAL ============
 let currentPickerTab = 'old';
 let pickerMode = 'chapters';
 let pickerSelectedBook = null;
@@ -2810,7 +756,6 @@ function selectChapterFromPicker(chapterNum) {
   updateFloatingNav();
 }
 
-// ============ AUDIO CHAPTER (TTS) ============
 async function playChapterAudio() {
   if (!currentChapterData) { showToast('Memuat data pasal...'); return; }
   const verseNums = Object.keys(currentChapterData).sort((a, b) => parseInt(a) - parseInt(b));
@@ -2833,12 +778,11 @@ async function playChapterAudio() {
   } else { showToast('Browser tidak mendukung audio'); }
 }
 
-// ============ BERANDA FUNCTIONS ============
 function renderBeranda() { renderBerandaDailyVerse(); renderBerandaStats(); renderBerandaPlan(); }
 
 function renderBerandaDailyVerse() {
   const container = document.getElementById('beranda-daily-verse');
-  if (!container) return; // Fix: check if container exists
+  if (!container) return;
   if (!showDailyVerse || !booksData) { container.innerHTML = ''; return; }
   const today = new Date();
   const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
@@ -2851,8 +795,6 @@ function renderBerandaDailyVerse() {
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.id === pick.bookId);
   if (!book) return;
-  
-  // ✅ FIX: Ambil dari bibleData yang sudah di-load, bukan fetch file eksternal
   const bookData = bibleData.find(b => b.id === pick.bookId);
   if (!bookData) return;
   const chapterData = bookData.chapters.find(c => c.number === pick.ch);
@@ -2904,7 +846,6 @@ function quickOpen(bookId, chapter) {
   if (book) { openBook(bookId, book.name_id, book.chapters.length); setTimeout(() => openChapter(chapter), 300); }
 }
 
-// ============ LOADING UTILITIES ============
 let loadingOverlayTimeout = null;
 function showLoading(text = 'Memuat...', delay = 300) {
   const overlay = document.getElementById('loading-overlay');
@@ -2927,14 +868,12 @@ function showSkeletonBooks(containerId, count = 10) { const container = document
 function showSkeletonChapters(containerId, count = 20) { const container = document.getElementById(containerId); if (!container) return; container.innerHTML = Array(count).fill(0).map(() => `<div class="skeleton skeleton-chapter"></div>`).join(''); }
 function showSkeletonVerses(containerId, count = 5) { const container = document.getElementById(containerId); if (!container) return; container.innerHTML = Array(count).fill(0).map(() => `<div class="skeleton skeleton-verse"></div>`).join(''); }
 
-// ============ COPY REKENING ============
 function copyRekening() {
   const rekening = '7955456866';
   if (navigator.clipboard) { navigator.clipboard.writeText(rekening).then(() => { showToast('✅ Nomor rekening disalin!'); }).catch(() => { fallbackCopy(rekening); }); } else { fallbackCopy(rekening); }
 }
 function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('✅ Nomor rekening disalin!'); }
 
-// ============ PWA INSTALL PROMPT ============
 let deferredPrompt = null;
 const pwaBanner = document.getElementById('pwa-install-banner');
 
@@ -2979,7 +918,6 @@ if (isStandalone() || localStorage.getItem('pwaBannerDismissed') === 'true') { i
 
 window.addEventListener('appinstalled', () => { localStorage.setItem('pwaInstalled', 'true'); console.log('✅ PWA ter-install!'); closePwaBanner(); });
 
-// ============ INIT ============
 async function init() {
   try {
     updateSplashProgress(10, 'Memulai aplikasi...');
@@ -3027,7 +965,6 @@ async function init() {
   }
 }
 
-// ============ DOUBLE BACK TO EXIT ============
 let canExit = false;
 let exitTimer = null;
 window.addEventListener('popstate', (e) => {
@@ -3039,7 +976,6 @@ window.addEventListener('popstate', (e) => {
   else { canExit = true; showToast('⚠️ Tekan tombol back sekali lagi untuk keluar'); history.pushState({ trap: true }, '', location.href); exitTimer = setTimeout(() => { canExit = false; }, 2500); }
 });
 
-// ============ CONTEXT MENU ============
 function setupContextMenu() {
   let touchStartTime = 0; let touchStartPos = { x: 0, y: 0 }; let touchMoved = false;
   document.addEventListener('contextmenu', (e) => { const verse = e.target.closest('.verse'); if (verse) { e.preventDefault(); showContextMenu(e.clientX, e.clientY, verse); } });
@@ -3083,7 +1019,6 @@ function ctxAction(action) {
   }
 }
 
-// ============ AUDIO (TTS) ============
 function playVerseAudio(verse) {
   if (!('speechSynthesis' in window)) { showToast('Browser tidak mendukung audio'); return; }
   stopAudio();
@@ -3103,7 +1038,6 @@ function playVerseAudio(verse) {
 function stopAudio() { if ('speechSynthesis' in window) speechSynthesis.cancel(); document.getElementById('audio-indicator').classList.remove('show'); }
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 
-// ============ DAILY VERSE (View Home) ============
 function renderDailyVerse() {
   const container = document.getElementById('daily-verse-container');
   if (!showDailyVerse || !booksData) { container.innerHTML = ''; return; }
@@ -3118,8 +1052,6 @@ function renderDailyVerse() {
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.id === pick.bookId);
   if (!book) return;
-  
-  // ✅ FIX: Ambil dari bibleData
   const bookData = bibleData.find(b => b.id === pick.bookId);
   if (!bookData) return;
   const chapterData = bookData.chapters.find(c => c.number === pick.ch);
@@ -3130,7 +1062,6 @@ function renderDailyVerse() {
 }
 function toggleDailyVerse() { showDailyVerse = document.getElementById('daily-verse-toggle').checked; localStorage.setItem('showDailyVerse', showDailyVerse); renderDailyVerse(); }
 
-// ============ TABS & BOOKS ============
 function switchTab(tab, el) { currentTestament = tab; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderBooks(tab); }
 function renderBooks(testament) {
   if (!bibleData || bibleData.length === 0) return;
@@ -3146,7 +1077,6 @@ function renderBooks(testament) {
 }
 function jumpToChapter() { const input = document.getElementById('jump-input'); const num = parseInt(input.value); if (num && num >= 1 && num <= currentBook.chapters) { openChapter(num); input.value = ''; } else { showToast('Pasal tidak valid'); } }
 
-// ============ OPEN CHAPTER ============
 function openChapter(num) {
   currentChapter = num;
   if (!currentBook || !currentBook.data) { console.error('❌ currentBook.data tidak ada!'); return; }
@@ -3165,7 +1095,6 @@ function openChapter(num) {
   }, 150);
 }
 
-// ============ RENDER VERSES ============
 function renderVerses(verses) {
   const container = document.getElementById('verses-container');
   const bookId = currentBook.id;
@@ -3237,10 +1166,8 @@ function renderVerses(verses) {
   }
 }
 
-// ============ LANGUAGE ============
 function setLang(lang, btn) { currentLang = lang; document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); if (currentChapterData) renderVerses(currentChapterData); updateFloatingNav(); }
 
-// ============ NAVIGATION ============
 function changeChapter(delta) {
   let newChapter = currentChapter + delta;
   if (newChapter > currentBook.chapters) { const nextBook = getNextBook(); if (nextBook) { openBook(nextBook.id, nextBook.name_id, nextBook.chapters.length); setTimeout(() => openChapter(1), 100); } else { showToast('Anda sudah di kitab terakhir'); } }
@@ -3250,10 +1177,8 @@ function changeChapter(delta) {
 function getNextBook() { if (!currentBook || !bibleData) return null; const currentIndex = bibleData.findIndex(b => b.id === currentBook.id); if (currentIndex === -1 || currentIndex >= bibleData.length - 1) return null; return bibleData[currentIndex + 1]; }
 function getPrevBook() { if (!currentBook || !bibleData) return null; const currentIndex = bibleData.findIndex(b => b.id === currentBook.id); if (currentIndex <= 0) return null; return bibleData[currentIndex - 1]; }
 
-// ============ TOAST ============
 function showToast(message) { const oldToast = document.getElementById('toast-notification'); if (oldToast) oldToast.remove(); const toast = document.createElement('div'); toast.id = 'toast-notification'; toast.innerText = message; toast.style.cssText = `position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; padding: 12px 24px; border-radius: 25px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px var(--shadow-strong); z-index: 9999; animation: fadeInOut 2.5s ease-in-out;`; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2500); }
 
-// ============ BOOKMARKS ============
 function toggleBookmark(ref, idText, tpText, bookName, chapter) {
   const idx = bookmarks.findIndex(b => b.ref === ref);
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
@@ -3270,7 +1195,6 @@ function renderBookmarks() {
 }
 async function goToBookmark(bookId, chapter) { const allBooks = [...booksData.old_testament, ...booksData.new_testament]; const book = allBooks.find(b => b.id === bookId); if (book) { await openBook(bookId, book.name_id, book.chapters); await openChapter(chapter); } }
 
-// ============ NOTES ============
 let currentNoteRef = null;
 function openNoteModal(ref) { currentNoteRef = ref; document.getElementById('note-modal-ref').innerText = ref; document.getElementById('note-textarea').value = notes[ref] || ''; document.getElementById('note-delete-btn').style.display = notes[ref] ? 'inline-block' : 'none'; document.getElementById('note-modal').classList.add('show'); }
 function closeNoteModal() { document.getElementById('note-modal').classList.remove('show'); currentNoteRef = null; }
@@ -3283,12 +1207,11 @@ function renderNotes() {
   container.innerHTML = noteKeys.map(ref => { const [bookChapter, verse] = ref.split(':'); const bookName = bookChapter.split(' ').slice(0, -1).join(' '); const allBooks = [...booksData.old_testament, ...booksData.new_testament]; const book = allBooks.find(b => b.name_id === bookName); const bookId = book ? book.id : ''; const chapter = parseInt(bookChapter.split(' ').pop()); return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter})"><div class="note-ref">📖 ${ref}</div><div class="note-content">${notes[ref]}</div></div>`; }).join('');
 }
 
-// ============ READING PLAN ============
 function setPlan(days) { readingPlan = { days, startDate: new Date().toISOString().split('T')[0] }; planProgress = {}; localStorage.setItem('readingPlan', JSON.stringify(readingPlan)); localStorage.setItem('planProgress', JSON.stringify(planProgress)); showToast(`📅 Rencana ${days} hari dimulai!`); renderPlanProgress(); document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active-plan')); event.currentTarget.classList.add('active-plan'); }
 
 function renderPlanProgress() {
   const container = document.getElementById('plan-progress-container');
-  if (!readingPlan) { container.innerHTML = '<div class="empty-state"><p>Pilih rencana baca di atas untuk memulai</p></div>'; return; } // ✅ FIX: Hapus kode search yang nyasar
+  if (!readingPlan) { container.innerHTML = '<div class="empty-state"><p>Pilih rencana baca di atas untuk memulai</p></div>'; return; }
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const totalChapters = allBooks.reduce((sum, b) => sum + b.chapters, 0);
   const chaptersPerDay = Math.ceil(totalChapters / readingPlan.days);
@@ -3306,36 +1229,18 @@ function renderPlanProgress() {
 }
 async function markReadingDone(key, bookId, chapter) { planProgress[key] = !planProgress[key]; localStorage.setItem('planProgress', JSON.stringify(planProgress)); renderPlanProgress(); if (planProgress[key]) { await goToBookmark(bookId, chapter); } }
 
-// ============ SEARCH ============
 let searchTimeout;
-let searchLang = 'all'; // 'all', 'id', 'tp'
-
-function setSearchLang(lang, btn) {
-  searchLang = lang;
-  document.querySelectorAll('.search-lang-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const input = document.getElementById('search-input');
-  if (input.value.trim().length >= 3) doSearch();
-}
-
+let searchLang = 'all';
+function setSearchLang(lang, btn) { searchLang = lang; document.querySelectorAll('.search-lang-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); const input = document.getElementById('search-input'); if (input.value.trim().length >= 3) doSearch(); }
 function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-
-function highlightText(text, query) {
-  if (!query) return text;
-  const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
-  return text.replace(regex, '<span class="highlight">$1</span>');
-}
+function highlightText(text, query) { if (!query) return text; const regex = new RegExp(`(${escapeRegex(query)})`, 'gi'); return text.replace(regex, '<span class="highlight">$1</span>'); }
 
 async function doSearch() {
   clearTimeout(searchTimeout);
   const query = document.getElementById('search-input').value.trim();
   const container = document.getElementById('search-results');
   const statsEl = document.getElementById('search-stats');
-  if (query.length < 1) {
-    container.innerHTML = '<div class="loading">Ketik minimal 1 huruf untuk mencari...</div>';
-    if (statsEl) statsEl.innerText = '';
-    return;
-  }
+  if (query.length < 1) { container.innerHTML = '<div class="loading">Ketik minimal 1 huruf untuk mencari...</div>'; if (statsEl) statsEl.innerText = ''; return; }
   container.innerHTML = '<div class="loading">🔍 Mencari ayat...</div>';
   const results = [];
   const lowerQuery = query.toLowerCase();
@@ -3348,45 +1253,28 @@ async function doSearch() {
           const textTp = (verse.tp || '');
           let match = false;
           let displayText = '';
-          if (searchLang === 'id' || searchLang === 'all') {
-            if (textId.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textId, escapedQuery); }
-          }
-          if (!match && (searchLang === 'tp' || searchLang === 'all')) {
-            if (textTp.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textTp, escapedQuery); }
-          }
-          if (match) {
-            results.push({
-              bookId: book.id, bookName: book.name_id, chapter: chapter.number,
-              verseNum: verse.number, text: displayText,
-              ref: `${book.name_id} ${chapter.number}:${verse.number}`
-            });
-          }
+          if (searchLang === 'id' || searchLang === 'all') { if (textId.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textId, escapedQuery); } }
+          if (!match && (searchLang === 'tp' || searchLang === 'all')) { if (textTp.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textTp, escapedQuery); } }
+          if (match) { results.push({ bookId: book.id, bookName: book.name_id, chapter: chapter.number, verseNum: verse.number, text: displayText, ref: `${book.name_id} ${chapter.number}:${verse.number}` }); }
         });
       });
     });
     if (statsEl) statsEl.innerText = results.length > 0 ? `✅ Ditemukan ${results.length} ayat` : '';
-    if (results.length === 0) {
-      container.innerHTML = '<div class="loading">😕 Tidak ada ayat yang ditemukan.</div>';
-      return;
-    }
+    if (results.length === 0) { container.innerHTML = '<div class="loading">😕 Tidak ada ayat yang ditemukan.</div>'; hideLoading(); return; }
     const limited = results.slice(0, 50);
-    container.innerHTML = limited.map(r => `
-      <div class="search-result-item" onclick="goToVerse('${r.bookId}', ${r.chapter}, ${r.verseNum})">
-        <div class="search-ref">📖 ${r.ref}</div>
-        <div class="search-text">${r.text}</div>
-      </div>
-    `).join('');
-    if (results.length > 50) {
-      container.innerHTML += `<div class="loading" style="margin-top:10px;">⚠️ Menampilkan 50 dari ${results.length} hasil. Persempit kata kunci Anda.</div>`;
-    }
+    container.innerHTML = limited.map(r => `<div class="search-result-item" onclick="goToVerse('${r.bookId}', ${r.chapter}, ${r.verseNum})"><div class="search-ref">📖 ${r.ref}</div><div class="search-text">${r.text}</div></div>`).join('');
+    if (results.length > 50) { container.innerHTML += `<div class="loading" style="margin-top:10px;">⚠️ Menampilkan 50 dari ${results.length} hasil. Persempit kata kunci Anda.</div>`; }
+    hideLoading();
   }, 500);
 }
 
 async function goToVerse(bookId, chapter, verseNum) {
   const bookData = bibleData.find(b => b.id === bookId);
   if (!bookData) return;
+  // Buka kitab & pasal
   openBook(bookId, bookData.name_id, bookData.chapters.length);
   openChapter(chapter);
+  // Scroll otomatis ke ayat + highlight
   setTimeout(() => {
     const targetRef = `${bookData.name_id} ${chapter}:${verseNum}`;
     const el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
@@ -3617,4 +1505,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-</html>                                                                                                                                                                 
+</html>
