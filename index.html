@@ -11,18 +11,18 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root {
-  --bg-primary: #f5f5f7; --bg-secondary: #ffffff; --bg-tertiary: #eef2f7;
-  --text-primary: #1a1a1a; --text-secondary: #555555; --text-muted: #888888;
-  --accent: #1e3a8a; --accent-light: #3b82f6; --accent-rgb: 30, 58, 138;
-  --border: #e0e0e0; --shadow: rgba(0, 0, 0, 0.08); --shadow-strong: rgba(0, 0, 0, 0.15);
-  --verse-bg: #ffffff; --verse-tp: #555555; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
-  --font-size: 16px; --heading-scale: 1;
+--bg-primary: #f5f5f7; --bg-secondary: #ffffff; --bg-tertiary: #eef2f7;
+--text-primary: #1a1a1a; --text-secondary: #555555; --text-muted: #888888;
+--accent: #1e3a8a; --accent-light: #3b82f6; --accent-rgb: 30, 58, 138;
+--border: #e0e0e0; --shadow: rgba(0, 0, 0, 0.08); --shadow-strong: rgba(0, 0, 0, 0.15);
+--verse-bg: #ffffff; --verse-tp: #555555; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+--font-size: 16px; --heading-scale: 1;
 }
 [data-theme="dark"] {
-  --bg-primary: #1a1f2e; --bg-secondary: #252b3d; --bg-tertiary: #2f3650;
-  --text-primary: #e2e8f0; --text-secondary: #b8c2d4; --text-muted: #8892a8;
-  --border: #3a4260; --shadow: rgba(0, 0, 0, 0.2); --shadow-strong: rgba(0, 0, 0, 0.35);
-  --verse-bg: #252b3d; --verse-tp: #b8c2d4;
+--bg-primary: #1a1f2e; --bg-secondary: #252b3d; --bg-tertiary: #2f3650;
+--text-primary: #e2e8f0; --text-secondary: #b8c2d4; --text-muted: #8892a8;
+--border: #3a4260; --shadow: rgba(0, 0, 0, 0.2); --shadow-strong: rgba(0, 0, 0, 0.35);
+--verse-bg: #252b3d; --verse-tp: #b8c2d4;
 }
 [data-theme="dark"] .app-bar { background: #252b3d !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important; }
 [data-theme="dark"] .lang-btn { border-color: #3a4260 !important; color: #b8c2d4 !important; }
@@ -38,10 +38,8 @@
 [data-theme="dark"][data-color="orange"] { --accent: #a56a4a; --accent-light: #c78a6b; --accent-rgb: 165, 106, 74; }
 [data-theme="dark"][data-color="teal"] { --accent: #4a8b8b; --accent-light: #6ba8a8; --accent-rgb: 74, 139, 139; }
 [data-theme="dark"][data-color="sepia"] { --bg-primary: #2a2520; --bg-secondary: #352f28; --bg-tertiary: #403a32; --text-primary: #e8dcc8; --text-secondary: #c8b898; --text-muted: #988868; --verse-bg: #352f28; --accent: #a08860; --accent-light: #c0a880; --accent-rgb: 160, 136, 96; --border: #4a4238; }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; padding-bottom: 80px; font-size: var(--font-size); transition: background 0.3s, color 0.3s; -webkit-user-select: text; user-select: text; }
-
 .splash { position: fixed; inset: 0; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99999; color: white; transition: opacity 0.5s ease-out, visibility 0.5s; }
 .splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-icon { font-size: 80px; margin-bottom: 20px; animation: bounce 1s ease-in-out infinite; }
@@ -53,16 +51,13 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .splash-progress-bar { height: 100%; background: white; width: 0%; transition: width 0.3s ease; border-radius: 2px; }
 .splash-status { font-size: 12px; opacity: 0.8; margin-top: 10px; min-height: 16px; }
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-
 .app-bar { background: var(--accent); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px var(--shadow-strong); display: flex; align-items: center; gap: 10px; }
 .app-bar h1 { font-size: 17px; flex: 1; font-weight: 600; }
 .icon-btn { background: none; border: none; color: white; font-size: 22px; cursor: pointer; padding: 6px 10px; border-radius: 6px; transition: background 0.2s; }
 .icon-btn:active { background: rgba(255, 255, 255, 0.2); }
-
 .view { display: none; padding: 15px; animation: fadeIn 0.3s; }
 .view.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
 .beranda-section { margin-bottom: 20px; }
 .beranda-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; padding-left: 4px; }
 .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -76,43 +71,30 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .beranda-plan-item.done .plan-ref { text-decoration: line-through; }
 .plan-ref { font-weight: 600; font-size: 14px; color: var(--text-primary); }
 .plan-check { font-size: 18px; }
-
-.daily-verse-card, .beranda-daily-card { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; padding: 18px; border-radius: 14px; margin-bottom: 15px; box-shadow: 0 4px 12px var(--shadow-strong); position: relative; overflow: hidden; }
-.daily-verse-card::before, .beranda-daily-card::before { content: '✨'; position: absolute; top: -10px; right: -10px; font-size: 80px; opacity: 0.15; }
-.daily-verse-label, .beranda-daily-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 8px; font-weight: 600; }
-.daily-verse-text, .beranda-daily-text { font-size: 15px; line-height: 1.5; margin-bottom: 10px; font-style: italic; }
-.daily-verse-ref, .beranda-daily-ref { font-weight: 700; font-size: 13px; text-align: right; }
-.daily-verse-card button { background: rgba(255, 255, 255, 0.25); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; margin-top: 10px; cursor: pointer; font-weight: 600; }
-
 .tabs { display: flex; background: var(--bg-secondary); border-radius: 10px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 1px 3px var(--shadow); }
 .tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-weight: 600; color: var(--text-secondary); transition: all 0.2s; font-size: 14px; }
 .tab.active { background: var(--accent); color: white; }
-
 .search-bar { display: flex; background: var(--bg-secondary); border-radius: 10px; padding: 8px 12px; margin-bottom: 15px; box-shadow: 0 1px 3px var(--shadow); align-items: center; gap: 8px; }
 .search-bar input { flex: 1; border: none; background: none; outline: none; color: var(--text-primary); font-size: 15px; }
 .search-bar input::placeholder { color: var(--text-muted); }
 .search-lang-filter { display: flex; background: var(--bg-secondary); border-radius: 10px; padding: 6px; margin-bottom: 12px; gap: 6px; box-shadow: 0 1px 3px var(--shadow); }
 .search-lang-btn { flex: 1; padding: 8px 4px; border: none; background: transparent; color: var(--text-secondary); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s; }
 .search-lang-btn.active { background: var(--accent); color: white; }
-
 .book-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .book-item { background: var(--bg-secondary); padding: 14px 10px; border-radius: 10px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px var(--shadow); transition: transform 0.1s; display: flex; flex-direction: column; gap: 2px; min-height: 60px; justify-content: center; }
 .book-item:active { transform: scale(0.97); }
 .book-name-id { font-size: 14px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
 .book-name-tp { font-size: 13px; font-weight: 500; color: var(--text-muted); font-style: italic; line-height: 1.2; }
 .book-name-id::after { content: ''; display: block; width: 30px; height: 1px; background: var(--border); margin: 3px auto 0 auto; }
-
 .chapter-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .chapter-item { background: var(--bg-secondary); padding: 15px 5px; border-radius: 10px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px var(--shadow); font-weight: 600; transition: transform 0.1s; }
 .chapter-item:active { transform: scale(0.95); }
 .jump-box { background: var(--bg-secondary); padding: 12px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 1px 3px var(--shadow); display: flex; gap: 8px; align-items: center; }
 .jump-box input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); font-size: 14px; outline: none; }
 .jump-box button { padding: 8px 14px; background: var(--accent); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
-
 .lang-toggle { background: var(--bg-secondary); padding: 10px; border-radius: 10px; margin-bottom: 15px; display: flex; gap: 8px; box-shadow: 0 1px 3px var(--shadow); position: sticky; top: 60px; z-index: 90; }
 .lang-btn { flex: 1; padding: 8px 4px; border: 2px solid var(--accent); background: transparent; color: var(--accent); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s; }
 .lang-btn.active { background: var(--accent); color: white; }
-
 .floating-nav { position: sticky; bottom: 75px; z-index: 90; margin: 20px 12px 10px 12px; background: var(--bg-secondary); border-radius: 50px; padding: 8px; display: flex; align-items: center; gap: 6px; box-shadow: 0 8px 24px var(--shadow-strong), 0 2px 8px var(--shadow); border: 1px solid var(--border); transition: bottom 0.3s ease-in-out, transform 0.3s ease-in-out; }
 .floating-nav.at-bottom { bottom: 10px; }
 .float-btn { border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: var(--text-primary); font-family: inherit; }
@@ -123,7 +105,6 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .book-selector { flex: 1; height: 44px; border-radius: 25px; background: var(--bg-tertiary); padding: 0 16px; font-size: 15px; font-weight: 600; color: var(--text-primary); min-width: 0; }
 .book-selector span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 .book-selector:active { background: var(--border); }
-
 #book-picker-modal { align-items: flex-end; justify-content: flex-end; }
 .book-picker-sheet { background: var(--bg-secondary); width: 100%; max-height: 85vh; border-radius: 20px 20px 0 0; padding: 20px; box-shadow: 0 -4px 20px var(--shadow-strong); animation: slideUp 0.3s ease-out; overflow-y: auto; }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -144,7 +125,6 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 #picker-chapter-list .chapter-item.current { background: var(--accent); color: white; border-color: var(--accent); font-weight: 700; }
 #picker-chapter-list.book-mode .chapter-item { padding: 16px 10px !important; min-height: 80px !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; }
 #picker-chapter-list.book-mode .chapter-item small { font-size: 11px !important; opacity: 0.7 !important; font-style: italic !important; margin-top: 4px !important; }
-
 .pericope-theme { text-align: center; margin: 24px 0 18px 0; padding: 18px 14px; background: var(--bg-secondary); border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent); animation: fadeIn 0.4s ease-out; }
 .pericope-theme-title { font-size: calc(var(--font-size) * 1.35 * var(--heading-scale)); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-primary); line-height: 1.35; word-wrap: break-word; }
 .pericope-theme-range { font-size: calc(var(--font-size) * 0.9 * var(--heading-scale)); font-weight: 700; color: var(--accent); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
@@ -155,7 +135,6 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .pericope-crossrefs, .pericope-crossrefs-id, .pericope-crossrefs-tp { font-size: calc(var(--font-size) * 0.75 * var(--heading-scale)) !important; font-style: italic !important; color: var(--text-muted) !important; margin-top: 4px; opacity: 0.75; word-wrap: break-word; }
 .pericope-header.mode-id .pericope-title-tp, .pericope-theme.mode-id .pericope-theme-title-tp { display: none; }
 .pericope-header.mode-tp .pericope-title-id, .pericope-theme.mode-tp .pericope-theme-title-id { display: none; }
-
 .verse { background: var(--verse-bg); padding: 14px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 1px 3px var(--shadow); position: relative; transition: transform 0.2s; display: flex; align-items: flex-start; }
 .verse.bookmarked { border-left: 4px solid var(--success); }
 .verse.has-note { border-right: 4px solid var(--warning); }
@@ -172,21 +151,18 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .verse-id-text, .verse-tp-text, .verse-flow-text { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important; font-weight: 400 !important; letter-spacing: normal !important; text-shadow: none !important; color: var(--text-primary) !important; font-size: calc(var(--font-size, 16px) + 2px) !important; line-height: 1.6 !important; }
 .verse-tp-text { font-style: italic !important; color: var(--verse-tp) !important; padding-top: 8px !important; margin-top: 4px !important; border-top: 1px dashed var(--border) !important; }
 .pericope-title-id, .pericope-title-tp, .verse-heading, .mid-theme-title-id, .mid-theme-title-tp, .pericope-theme-title { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important; font-style: italic; text-shadow: none !important; color: var(--text-primary) !important; }
-
 .mid-theme { text-align: center; margin: 30px 0 22px 0; padding: 22px 16px; background: var(--bg-secondary); border-top: 4px solid var(--accent); border-bottom: 4px solid var(--accent); animation: fadeIn 0.4s ease-out; }
 .mid-theme-title-id { font-size: calc(var(--font-size) * 1.25 * var(--heading-scale)); font-weight: 800; color: var(--text-primary); line-height: 1.35; margin-bottom: 8px; word-wrap: break-word; }
 .mid-theme-title-tp { font-size: calc(var(--font-size) * 1.1 * var(--heading-scale)); font-weight: 700; color: var(--text-primary); line-height: 1.35; margin-bottom: 8px; word-wrap: break-word; }
 .mid-theme-range-id, .mid-theme-range-tp { font-size: calc(var(--font-size) * 0.9 * var(--heading-scale)); font-weight: 600; color: var(--accent); font-style: italic; }
 .mid-theme.mode-id .mid-theme-range-tp, .mid-theme.mode-id .mid-theme-title-tp { display: none; }
 .mid-theme.mode-tp .mid-theme-range-id, .mid-theme.mode-tp .mid-theme-title-id { display: none; }
-
 .context-menu { position: fixed; background: var(--bg-secondary); border-radius: 12px; box-shadow: 0 8px 24px var(--shadow-strong); padding: 8px; z-index: 1000; min-width: 180px; opacity: 0; transform: scale(0.9); pointer-events: none; transition: opacity 0.15s, transform 0.15s; border: 1px solid var(--border); }
 .context-menu.show { opacity: 1; transform: scale(1); pointer-events: auto; }
 .context-menu-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; color: var(--text-primary); font-size: 14px; font-weight: 500; transition: background 0.15s; border: none; background: none; width: 100%; text-align: left; }
 .context-menu-item:hover, .context-menu-item:active { background: var(--bg-tertiary); }
 .context-menu-item .icon { font-size: 18px; width: 22px; text-align: center; }
 .context-menu-divider { height: 1px; background: var(--border); margin: 4px 0; }
-
 .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
 .modal-overlay.show { display: flex; }
 .modal { background: var(--bg-secondary); border-radius: 14px; padding: 20px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px var(--shadow-strong); animation: modalIn 0.2s; }
@@ -199,14 +175,12 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .modal-btn.primary { background: var(--accent); color: white; }
 .modal-btn.secondary { background: var(--bg-tertiary); color: var(--text-primary); }
 .modal-btn.danger { background: var(--danger); color: white; }
-
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-secondary); display: flex; justify-content: space-around; padding: 8px 0; box-shadow: 0 -2px 10px var(--shadow); z-index: 100; border-top: 1px solid var(--border); transition: transform 0.3s ease-in-out; }
 .bottom-nav.hidden { transform: translateY(100%); }
 .nav-item { flex: 1; text-align: center; padding: 6px; cursor: pointer; color: var(--text-muted); transition: color 0.2s; border: none; background: none; }
 .nav-item.active { color: var(--accent); }
 .nav-item-icon { font-size: 22px; display: block; }
 .nav-item-label { font-size: 11px; font-weight: 600; margin-top: 2px; }
-
 .settings-panel { background: var(--bg-secondary); padding: 16px; border-radius: 10px; box-shadow: 0 1px 3px var(--shadow); margin-bottom: 15px; }
 .settings-panel h3 { margin-bottom: 10px; font-size: 15px; }
 .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
@@ -230,7 +204,6 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .color-dot[data-color="orange"] { background: #c2410c; }
 .color-dot[data-color="teal"] { background: #0f766e; }
 .color-dot[data-color="sepia"] { background: #8b6f47; }
-
 .bookmark-item, .note-item { background: var(--bg-secondary); padding: 14px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px var(--shadow); cursor: pointer; }
 .bookmark-item { border-left: 4px solid var(--success); }
 .note-item { border-left: 4px solid var(--warning); }
@@ -239,13 +212,11 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .note-content { background: var(--bg-tertiary); padding: 8px 10px; border-radius: 6px; margin-top: 6px; font-size: 13px; font-style: italic; }
 .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
 .empty-state-icon { font-size: 60px; margin-bottom: 12px; }
-
 .search-result-item { background: var(--bg-secondary); padding: 14px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px var(--shadow); cursor: pointer; }
 .search-ref { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 13px; }
 .search-text { font-size: 14px; color: var(--text-secondary); }
 .highlight { background: #fef08a; color: #000; padding: 0 2px; border-radius: 3px; }
 [data-theme="dark"] .highlight { background: #ca8a04; color: #000; }
-
 .plan-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
 .plan-card { background: var(--bg-secondary); padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px var(--shadow); cursor: pointer; text-align: center; transition: transform 0.1s; }
 .plan-card:active { transform: scale(0.97); }
@@ -264,7 +235,6 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .plan-reading-item button { background: var(--accent); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600; }
 .plan-reading-item.done { opacity: 0.5; }
 .plan-reading-item.done .reading-ref { text-decoration: line-through; }
-
 .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--text-primary); color: var(--bg-primary); padding: 10px 20px; border-radius: 20px; font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .toast.show { opacity: 1; }
 .loading { text-align: center; padding: 40px; color: var(--text-muted); }
@@ -272,7 +242,6 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .audio-indicator.show { display: flex; }
 .audio-indicator button { background: rgba(255, 255, 255, 0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px; }
 @keyframes fadeInOut { 0% { opacity: 0; transform: translateX(-50%) translateY(20px); } 15% { opacity: 1; transform: translateX(-50%) translateY(0); } 85% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
-
 .about-container { padding: 10px 5px 30px 5px; max-width: 600px; margin: 0 auto; }
 .about-header { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); border-radius: 16px; color: white; margin-bottom: 20px; box-shadow: 0 6px 20px var(--shadow-strong); position: relative; overflow: hidden; }
 .about-header::before { content: '✝️'; position: absolute; top: -20px; right: -20px; font-size: 120px; opacity: 0.1; }
@@ -304,7 +273,6 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .about-footer p { margin-bottom: 4px; }
 .about-donate-link { display: inline-block; padding: 12px 24px; color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; border: 2px solid var(--accent); border-radius: 10px; cursor: pointer; transition: all 0.2s; background: transparent; }
 .about-donate-link:hover, .about-donate-link:active { background: var(--accent); color: white; transform: scale(0.97); }
-
 .pwa-install-banner { position: fixed; bottom: 80px; left: 10px; right: 10px; background: var(--bg-secondary); border-radius: 14px; box-shadow: 0 8px 24px var(--shadow-strong); z-index: 9998; border: 2px solid var(--accent); animation: slideUpBanner 0.3s ease-out; }
 @keyframes slideUpBanner { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .pwa-install-content { display: flex; align-items: center; gap: 12px; padding: 14px; }
@@ -316,7 +284,6 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .pwa-install-btn { background: var(--accent); color: white; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; transition: all 0.2s; }
 .pwa-install-btn:active { background: var(--accent-light); transform: scale(0.95); }
 .pwa-close-btn { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 4px 8px; flex-shrink: 0; }
-
 .loading-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(2px); }
 .loading-overlay.show { display: flex; }
 .loading-spinner-box { background: var(--bg-secondary); padding: 24px 32px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 10px 30px var(--shadow-strong); animation: popIn 0.2s ease-out; }
@@ -328,14 +295,13 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .skeleton-book { height: 60px; margin-bottom: 10px; }
 .skeleton-chapter { height: 50px; margin-bottom: 8px; }
 .skeleton-verse { height: 80px; margin-bottom: 10px; }
-
 .verse { -webkit-touch-callout: none !important; -webkit-user-select: text !important; user-select: text !important; -webkit-tap-highlight-color: transparent !important; touch-action: manipulation !important; }
 .verse, .verse-content, .verse-text, .verse-id-text, .verse-tp-text { touch-action: manipulation !important; }
 .verse-content, .verse-text, .verse-id-text, .verse-tp-text, .verse-flow-text { -webkit-touch-callout: none !important; }
 .verse:active { background: var(--bg-tertiary) !important; transition: background 0.2s; }
 
-  /* ============ AYAT HARIAN CARD ============ */
-.daily-verse-card {
+/* ============ AYAT HARIAN CARD (GRADIENT) ============ */
+.daily-verse-card-gradient {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-radius: 20px;
   padding: 24px;
@@ -345,8 +311,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
 }
-
-.daily-verse-card::before {
+.daily-verse-card-gradient::before {
   content: '';
   position: absolute;
   top: -50%;
@@ -354,14 +319,12 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   width: 200%;
   height: 200%;
   background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-  animation: shimmer 3s ease-in-out infinite;
+  animation: shimmerGradient 3s ease-in-out infinite;
 }
-
-@keyframes shimmer {
+@keyframes shimmerGradient {
   0%, 100% { transform: translate(0, 0); }
   50% { transform: translate(-10%, -10%); }
 }
-
 .daily-verse-header {
   display: flex;
   justify-content: space-between;
@@ -370,35 +333,30 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   position: relative;
   z-index: 1;
 }
-
-.daily-verse-label {
+.daily-verse-label-new {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 1px;
   opacity: 0.9;
   font-weight: 600;
 }
-
 .daily-verse-date {
   font-size: 11px;
   opacity: 0.8;
 }
-
 .daily-verse-content {
   position: relative;
   z-index: 1;
   margin-bottom: 20px;
 }
-
-.daily-verse-text-id {
+.daily-verse-text-id-new {
   font-size: 18px;
   line-height: 1.6;
   font-weight: 500;
   margin-bottom: 12px;
   font-style: italic;
 }
-
-.daily-verse-text-tp {
+.daily-verse-text-tp-new {
   font-size: 15px;
   line-height: 1.5;
   opacity: 0.9;
@@ -406,23 +364,22 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   padding-top: 12px;
   border-top: 1px solid rgba(255,255,255,0.2);
 }
-
-.daily-verse-ref {
+.daily-verse-ref-new {
   font-size: 14px;
   font-weight: 700;
   margin-top: 12px;
   opacity: 0.95;
 }
-
 .daily-verse-actions {
   display: flex;
   gap: 12px;
   position: relative;
   z-index: 1;
+  flex-wrap: wrap;
 }
-
 .daily-verse-btn {
   flex: 1;
+  min-width: 100px;
   padding: 10px;
   border: none;
   border-radius: 10px;
@@ -434,23 +391,20 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   align-items: center;
   justify-content: center;
   gap: 6px;
+  font-family: inherit;
 }
-
 .daily-verse-btn.primary {
   background: white;
   color: #667eea;
 }
-
 .daily-verse-btn.secondary {
   background: rgba(255,255,255,0.2);
   color: white;
   backdrop-filter: blur(10px);
 }
-
 .daily-verse-btn:active {
   transform: scale(0.95);
 }
-
 .daily-verse-btn.liked {
   background: rgba(255, 107, 107, 0.3);
 }
@@ -467,26 +421,21 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   gap: 12px;
   box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
 }
-
 .notification-banner-icon {
   font-size: 32px;
 }
-
 .notification-banner-content {
   flex: 1;
 }
-
 .notification-banner-title {
   font-size: 14px;
   font-weight: 700;
   margin-bottom: 4px;
 }
-
 .notification-banner-text {
   font-size: 12px;
   opacity: 0.9;
 }
-
 .notification-banner-btn {
   background: white;
   color: #f5576c;
@@ -496,8 +445,8 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  font-family: inherit;
 }
-
 </style>
 </head>
 <body>
@@ -537,7 +486,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   </div>
 </div>
 
-  <!-- VIEW: BERANDA -->
+<!-- VIEW: BERANDA -->
 <div id="view-beranda" class="view active">
   
   <!-- 🔔 NOTIFICATION PERMISSION BANNER -->
@@ -550,16 +499,16 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <button class="notification-banner-btn" onclick="requestNotificationPermission()">Aktifkan</button>
   </div>
 
-  <!-- 📖 AYAT HARIAN CARD -->
-  <div class="daily-verse-card" id="daily-verse-card">
+  <!-- 📖 AYAT HARIAN CARD (GRADIENT) -->
+  <div class="daily-verse-card-gradient" id="daily-verse-card" style="display:none;">
     <div class="daily-verse-header">
-      <div class="daily-verse-label">✨ Ayat Hari Ini</div>
+      <div class="daily-verse-label-new">✨ Ayat Hari Ini</div>
       <div class="daily-verse-date" id="daily-verse-date"></div>
     </div>
     <div class="daily-verse-content">
-      <div class="daily-verse-text-id" id="daily-verse-text-id">Memuat...</div>
-      <div class="daily-verse-text-tp" id="daily-verse-text-tp"></div>
-      <div class="daily-verse-ref" id="daily-verse-ref"></div>
+      <div class="daily-verse-text-id-new" id="daily-verse-text-id"></div>
+      <div class="daily-verse-text-tp-new" id="daily-verse-text-tp"></div>
+      <div class="daily-verse-ref-new" id="daily-verse-ref"></div>
     </div>
     <div class="daily-verse-actions">
       <button class="daily-verse-btn secondary" id="daily-verse-like-btn" onclick="toggleDailyVerseLike()">
@@ -570,12 +519,13 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
         <span>📤</span>
         <span>Bagikan</span>
       </button>
+      <button class="daily-verse-btn primary" onclick="readDailyVerseFull()">
+        <span>📖</span>
+        <span>Baca Selengkapnya</span>
       </button>
     </div>
-        <span>Baca Selengkapnya</span>
-    ...
-        <span>📖</span>
-  
+  </div>
+
   <div class="beranda-section">
     <h3 class="beranda-title">📊 Statistik Anda</h3>
     <div class="stats-grid">
@@ -584,20 +534,22 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
       <div class="stat-card"><div class="stat-number" id="stat-chapters">0</div><div class="stat-label">Pasal Dibaca</div></div>
     </div>
   </div>
-  <!-- ✨ AYAT HARI INI -->
-<div class="beranda-section" id="beranda-daily-verse"></div>
+  
   <div class="beranda-section" id="beranda-plan-section" style="display:none;">
     <h3 class="beranda-title">📖 Rencana Baca Hari Ini</h3>
     <div id="beranda-plan-content"></div>
   </div>
+  
   <div class="beranda-section">
     <button class="start-reading-btn" onclick="navTo('view-home', document.querySelectorAll('.nav-item')[1])">📖 Mulai Membaca</button>
   </div>
+  
   <div class="beranda-section" style="text-align: center; padding: 0 20px;">
     <a class="about-donate-link" onclick="showView('view-about'); document.getElementById('back-btn').style.display='block';">ℹ️ Tentang Aplikasi & Donasi</a>
   </div>
 </div>
 
+<!-- VIEW: HOME -->
 <div id="view-home" class="view">
   <div id="daily-verse-container"></div>
   <div class="tabs">
@@ -607,6 +559,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   <div id="book-list" class="book-list"></div>
 </div>
 
+<!-- VIEW: CHAPTERS -->
 <div id="view-chapters" class="view">
   <div class="jump-box">
     <input type="number" id="jump-input" placeholder="Lompat ke pasal..." min="1">
@@ -615,6 +568,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   <div id="chapter-grid" class="chapter-grid"></div>
 </div>
 
+<!-- VIEW: READING -->
 <div id="view-reading" class="view">
   <div class="lang-toggle">
     <button class="lang-btn active" onclick="setLang('id', this)">🇮🇩 ID</button>
@@ -647,6 +601,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   </div>
 </div>
 
+<!-- VIEW: SEARCH -->
 <div id="view-search" class="view">
   <div class="search-bar">
     <span>🔍</span>
@@ -661,9 +616,13 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   <div id="search-results"></div>
 </div>
 
+<!-- VIEW: BOOKMARKS -->
 <div id="view-bookmarks" class="view"><div id="bookmarks-list"></div></div>
+
+<!-- VIEW: NOTES -->
 <div id="view-notes" class="view"><div id="notes-list"></div></div>
 
+<!-- VIEW: READING PLAN -->
 <div id="view-plan" class="view">
   <h3 style="margin-bottom: 12px;">📅 Rencana Baca</h3>
   <div class="plan-cards">
@@ -675,6 +634,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   <div id="plan-progress-container"></div>
 </div>
 
+<!-- VIEW: SETTINGS -->
 <div id="view-settings" class="view">
   <div class="settings-panel">
     <h3>🎨 Tampilan</h3>
@@ -697,6 +657,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   </div>
 </div>
 
+<!-- VIEW: ABOUT -->
 <div id="view-about" class="view">
   <div class="about-container">
     <div class="about-header">
@@ -784,6 +745,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 <div class="toast" id="toast"></div>
 
 <script>
+// ============ STATE ============
 let bibleData = [];
 let booksData = null;
 let currentBook = null;
@@ -805,7 +767,210 @@ let isLongPress = false;
 let chapterCache = {};
 let previousViewBeforeSettings = 'view-home';
 let previousViewBeforeSearch = 'view-home';
+let previousViewBeforeNav = 'view-home';
+let lastScrollY = 0;
+let isBottomNavHidden = false;
+let headingScale = parseFloat(localStorage.getItem('headingScale') || '1');
+let searchTimeout;
+let searchLang = 'all';
+let currentNoteRef = null;
+let canExit = false;
+let exitTimer = null;
+let loadingOverlayTimeout = null;
 
+// ============ AYAT HARIAN (RANDOM DARI DATABASE) ============
+let currentDailyVerse = null;
+let dailyVerseLiked = false;
+
+function getDailySeed() {
+  const today = new Date();
+  return today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+}
+
+function seededRandom(seed) {
+  let x = Math.sin(seed++) * 10000;
+  return x - Math.floor(x);
+}
+
+function getDailyVerse() {
+  if (!bibleData || bibleData.length === 0) return null;
+  const seed = getDailySeed();
+  const allVerses = [];
+  bibleData.forEach(book => {
+    book.chapters.forEach(chapter => {
+      chapter.verses.forEach(verse => {
+        if (verse.id && verse.tp) {
+          allVerses.push({
+            bookId: book.id,
+            bookName: book.name_id,
+            bookNameTp: book.name_tp,
+            chapter: chapter.number,
+            verse: verse.number,
+            textId: verse.id,
+            textTp: verse.tp
+          });
+        }
+      });
+    });
+  });
+  if (allVerses.length === 0) return null;
+  const randomIndex = Math.floor(seededRandom(seed) * allVerses.length);
+  return allVerses[randomIndex];
+}
+
+function renderDailyVerseCard() {
+  const verse = getDailyVerse();
+  if (!verse) return;
+  currentDailyVerse = verse;
+  const today = new Date();
+  const options = { day: 'numeric', month: 'long', year: 'numeric' };
+  const dateEl = document.getElementById('daily-verse-date');
+  if (dateEl) dateEl.innerText = today.toLocaleDateString('id-ID', options);
+  const textIdEl = document.getElementById('daily-verse-text-id');
+  if (textIdEl) textIdEl.innerText = `"${verse.textId}"`;
+  const textTpEl = document.getElementById('daily-verse-text-tp');
+  if (textTpEl) textTpEl.innerText = `"${verse.textTp}"`;
+  const refEl = document.getElementById('daily-verse-ref');
+  if (refEl) refEl.innerText = `— ${verse.bookName} ${verse.chapter}:${verse.verse}`;
+  const cardEl = document.getElementById('daily-verse-card');
+  if (cardEl) cardEl.style.display = 'block';
+  const likedVerses = JSON.parse(localStorage.getItem('likedDailyVerses') || '[]');
+  const verseKey = `${verse.bookId}_${verse.chapter}_${verse.verse}`;
+  dailyVerseLiked = likedVerses.includes(verseKey);
+  updateLikeButton();
+}
+
+function toggleDailyVerseLike() {
+  if (!currentDailyVerse) return;
+  const verseKey = `${currentDailyVerse.bookId}_${currentDailyVerse.chapter}_${currentDailyVerse.verse}`;
+  const likedVerses = JSON.parse(localStorage.getItem('likedDailyVerses') || '[]');
+  if (dailyVerseLiked) {
+    const index = likedVerses.indexOf(verseKey);
+    if (index > -1) likedVerses.splice(index, 1);
+    dailyVerseLiked = false;
+  } else {
+    likedVerses.push(verseKey);
+    dailyVerseLiked = true;
+  }
+  localStorage.setItem('likedDailyVerses', JSON.stringify(likedVerses));
+  updateLikeButton();
+}
+
+function updateLikeButton() {
+  const icon = document.getElementById('daily-verse-like-icon');
+  const text = document.getElementById('daily-verse-like-text');
+  const btn = document.getElementById('daily-verse-like-btn');
+  if (dailyVerseLiked) {
+    if (icon) icon.innerText = '❤️';
+    if (text) text.innerText = 'Disukai';
+    if (btn) btn.classList.add('liked');
+  } else {
+    if (icon) icon.innerText = '🤍';
+    if (text) text.innerText = 'Suka';
+    if (btn) btn.classList.remove('liked');
+  }
+}
+
+function shareDailyVerse() {
+  if (!currentDailyVerse) return;
+  const shareText = `📖 ${currentDailyVerse.textId}\n\n🗣️ ${currentDailyVerse.textTp}\n\n— ${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}\n\nDari Aplikasi Alkitab ID & Tok Pisin`;
+  if (navigator.share) {
+    navigator.share({ title: 'Ayat Harian', text: shareText, url: window.location.href }).catch(err => console.log('Share canceled'));
+  } else {
+    navigator.clipboard.writeText(shareText).then(() => {
+      showToast('✅ Ayat disalin ke clipboard!');
+    }).catch(() => {
+      showToast('❌ Gagal menyalin');
+    });
+  }
+}
+
+function readDailyVerseFull() {
+  if (!currentDailyVerse) return;
+  const bookData = bibleData.find(b => b.id === currentDailyVerse.bookId);
+  if (!bookData) return;
+  openBook(currentDailyVerse.bookId, currentDailyVerse.bookName, bookData.chapters.length);
+  setTimeout(() => {
+    openChapter(currentDailyVerse.chapter);
+    setTimeout(() => {
+      const targetRef = `${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}`;
+      const el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.transition = 'background 0.3s';
+        el.style.background = 'var(--accent-light)';
+        setTimeout(() => { el.style.background = ''; }, 2000);
+      }
+    }, 500);
+  }, 300);
+}
+
+function requestNotificationPermission() {
+  if ('Notification' in window) {
+    Notification.requestPermission().then(permission => {
+      if (permission === 'granted') {
+        showToast('✅ Notifikasi diaktifkan!');
+        const banner = document.getElementById('notification-banner');
+        if (banner) banner.style.display = 'none';
+        localStorage.setItem('notificationPermission', 'granted');
+        scheduleDailyNotification();
+      } else {
+        showToast('❌ Izin notifikasi ditolak');
+      }
+    });
+  } else {
+    showToast('⚠️ Browser tidak mendukung notifikasi');
+  }
+}
+
+function scheduleDailyNotification() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  setInterval(() => {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    if (hours === 8 && minutes === 0) {
+      const lastNotification = localStorage.getItem('lastDailyNotification');
+      const today = now.toDateString();
+      if (lastNotification !== today) {
+        sendDailyNotification();
+        localStorage.setItem('lastDailyNotification', today);
+      }
+    }
+  }, 60000);
+}
+
+function sendDailyNotification() {
+  const verse = getDailyVerse();
+  if (!verse) return;
+  const notification = new Notification('📖 Ayat Harian', {
+    body: `${verse.textId.substring(0, 100)}... — ${verse.bookName} ${verse.chapter}:${verse.verse}`,
+    icon: './icon-512.png',
+    badge: './icon-192.png',
+    tag: 'daily-verse',
+    requireInteraction: false
+  });
+  notification.onclick = () => {
+    window.focus();
+    readDailyVerseFull();
+  };
+}
+
+function checkNotificationPermission() {
+  if ('Notification' in window) {
+    const permission = localStorage.getItem('notificationPermission');
+    if (permission !== 'granted' && Notification.permission === 'default') {
+      setTimeout(() => {
+        const banner = document.getElementById('notification-banner');
+        if (banner) banner.style.display = 'flex';
+      }, 3000);
+    } else if (permission === 'granted') {
+      scheduleDailyNotification();
+    }
+  }
+}
+
+// ============ FLOATING NAV UPDATE ============
 function updateFloatingNav() {
   if (!currentBook) return;
   let bookDisplayName = '';
@@ -827,6 +992,7 @@ function updateFloatingNav() {
   if (nextBtn) { const nextBook = getNextBook(); nextBtn.disabled = (currentChapter >= currentBook.chapters && !nextBook); }
 }
 
+// ============ BOOK PICKER MODAL ============
 let currentPickerTab = 'old';
 let pickerMode = 'chapters';
 let pickerSelectedBook = null;
@@ -961,6 +1127,7 @@ function selectChapterFromPicker(chapterNum) {
   updateFloatingNav();
 }
 
+// ============ AUDIO CHAPTER (TTS) ============
 async function playChapterAudio() {
   if (!currentChapterData) { showToast('Memuat data pasal...'); return; }
   const verseNums = Object.keys(currentChapterData).sort((a, b) => parseInt(a) - parseInt(b));
@@ -983,36 +1150,8 @@ async function playChapterAudio() {
   } else { showToast('Browser tidak mendukung audio'); }
 }
 
-function renderBeranda() { renderBerandaDailyVerse(); renderBerandaStats(); renderBerandaPlan(); }
-
-function renderBerandaDailyVerse() {
-  const container = document.getElementById('beranda-daily-verse');
-  if (!container) return;
-  if (!showDailyVerse || !booksData) { container.innerHTML = ''; return; }
-  const today = new Date();
-  const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
-  const popularVerses = [
-    { bookId: 'john', ch: 3, v: 16 }, { bookId: 'psalms', ch: 23, v: 1 }, { bookId: 'philippians', ch: 4, v: 13 },
-    { bookId: 'proverbs', ch: 3, v: 5 }, { bookId: 'romans', ch: 8, v: 28 }, { bookId: 'isaiah', ch: 40, v: 31 },
-    { bookId: 'jeremiah', ch: 29, v: 11 }, { bookId: 'matthew', ch: 6, v: 33 }, { bookId: 'genesis', ch: 1, v: 1 }, { bookId: 'revelation', ch: 21, v: 4 }
-  ];
-  const pick = popularVerses[dayOfYear % popularVerses.length];
-  const allBooks = [...booksData.old_testament, ...booksData.new_testament];
-  const book = allBooks.find(b => b.id === pick.bookId);
-  if (!book) return;
-  const bookData = bibleData.find(b => b.id === pick.bookId);
-  if (!bookData) return;
-  const chapterData = bookData.chapters.find(c => c.number === pick.ch);
-  const verse = chapterData && chapterData.verses.find(v => v.number === pick.v);
-  if (!verse) return;
-  const ref = `${book.name_id} ${pick.ch}:${pick.v}`;
-  container.innerHTML = `
-    <div class="beranda-daily-card">
-      <div class="beranda-daily-label">✨ Ayat Hari Ini</div>
-      <div class="beranda-daily-text">"${verse.id}"</div>
-      <div class="beranda-daily-ref">— ${ref}</div>
-    </div>`;
-    }
+// ============ BERANDA FUNCTIONS ============
+function renderBeranda() { renderBerandaStats(); renderBerandaPlan(); }
 
 function renderBerandaStats() {
   document.getElementById('stat-bookmarks').innerText = bookmarks.length;
@@ -1050,7 +1189,6 @@ function renderBerandaPlan() {
   }).join('');
 }
 
-// ✅ FIX
 function quickOpen(bookId, chapter) {
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.id === bookId);
@@ -1060,7 +1198,7 @@ function quickOpen(bookId, chapter) {
   }
 }
 
-let loadingOverlayTimeout = null;
+// ============ LOADING UTILITIES ============
 function showLoading(text = 'Memuat...', delay = 300) {
   const overlay = document.getElementById('loading-overlay');
   const textEl = document.getElementById('loading-text');
@@ -1082,12 +1220,14 @@ function showSkeletonBooks(containerId, count = 10) { const container = document
 function showSkeletonChapters(containerId, count = 20) { const container = document.getElementById(containerId); if (!container) return; container.innerHTML = Array(count).fill(0).map(() => `<div class="skeleton skeleton-chapter"></div>`).join(''); }
 function showSkeletonVerses(containerId, count = 5) { const container = document.getElementById(containerId); if (!container) return; container.innerHTML = Array(count).fill(0).map(() => `<div class="skeleton skeleton-verse"></div>`).join(''); }
 
+// ============ COPY REKENING ============
 function copyRekening() {
   const rekening = '7955456866';
   if (navigator.clipboard) { navigator.clipboard.writeText(rekening).then(() => { showToast('✅ Nomor rekening disalin!'); }).catch(() => { fallbackCopy(rekening); }); } else { fallbackCopy(rekening); }
 }
 function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('✅ Nomor rekening disalin!'); }
 
+// ============ PWA INSTALL PROMPT ============
 let deferredPrompt = null;
 const pwaBanner = document.getElementById('pwa-install-banner');
 
@@ -1132,240 +1272,7 @@ if (isStandalone() || localStorage.getItem('pwaBannerDismissed') === 'true') { i
 
 window.addEventListener('appinstalled', () => { localStorage.setItem('pwaInstalled', 'true'); console.log('✅ PWA ter-install!'); closePwaBanner(); });
 
-  // ============ AYAT HARIAN ============
-let currentDailyVerse = null;
-let dailyVerseLiked = false;
-
-// Generate random seed dari tanggal
-function getDailySeed() {
-  const today = new Date();
-  return today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
-}
-
-// Random number generator dengan seed
-function seededRandom(seed) {
-  let x = Math.sin(seed++) * 10000;
-  return x - Math.floor(x);
-}
-
-// Ambil ayat harian dari database
-function getDailyVerse() {
-  if (!bibleData || bibleData.length === 0) return null;
-  
-  const seed = getDailySeed();
-  const allVerses = [];
-  
-  // Kumpulkan semua ayat dari semua kitab
-  bibleData.forEach(book => {
-    book.chapters.forEach(chapter => {
-      chapter.verses.forEach(verse => {
-        if (verse.id && verse.tp) {
-          allVerses.push({
-            bookId: book.id,
-            bookName: book.name_id,
-            bookNameTp: book.name_tp,
-            chapter: chapter.number,
-            verse: verse.number,
-            textId: verse.id,
-            textTp: verse.tp
-          });
-        }
-      });
-    });
-  });
-  
-  // Pilih ayat berdasarkan seed
-  const randomIndex = Math.floor(seededRandom(seed) * allVerses.length);
-  return allVerses[randomIndex];
-}
-
-// Render card ayat harian
-function renderDailyVerse() {
-  const verse = getDailyVerse();
-  if (!verse) return;
-  
-  currentDailyVerse = verse;
-  
-  // Update tanggal
-  const today = new Date();
-  const options = { day: 'numeric', month: 'long', year: 'numeric' };
-  document.getElementById('daily-verse-date').innerText = today.toLocaleDateString('id-ID', options);
-  
-  // Update teks
-  document.getElementById('daily-verse-text-id').innerText = `"${verse.textId}"`;
-  document.getElementById('daily-verse-text-tp').innerText = `"${verse.textTp}"`;
-  document.getElementById('daily-verse-ref').innerText = `— ${verse.bookName} ${verse.chapter}:${verse.verse}`;
-  
-  // Check if liked
-  const likedVerses = JSON.parse(localStorage.getItem('likedDailyVerses') || '[]');
-  const verseKey = `${verse.bookId}_${verse.chapter}_${verse.verse}`;
-  dailyVerseLiked = likedVerses.includes(verseKey);
-  updateLikeButton();
-}
-
-// Toggle like
-function toggleDailyVerseLike() {
-  if (!currentDailyVerse) return;
-  
-  const verseKey = `${currentDailyVerse.bookId}_${currentDailyVerse.chapter}_${currentDailyVerse.verse}`;
-  const likedVerses = JSON.parse(localStorage.getItem('likedDailyVerses') || '[]');
-  
-  if (dailyVerseLiked) {
-    const index = likedVerses.indexOf(verseKey);
-    if (index > -1) likedVerses.splice(index, 1);
-    dailyVerseLiked = false;
-  } else {
-    likedVerses.push(verseKey);
-    dailyVerseLiked = true;
-  }
-  
-  localStorage.setItem('likedDailyVerses', JSON.stringify(likedVerses));
-  updateLikeButton();
-}
-
-// Update tombol like
-function updateLikeButton() {
-  const icon = document.getElementById('daily-verse-like-icon');
-  const text = document.getElementById('daily-verse-like-text');
-  const btn = document.getElementById('daily-verse-like-btn');
-  
-  if (dailyVerseLiked) {
-    icon.innerText = '❤️';
-    text.innerText = 'Disukai';
-    btn.classList.add('liked');
-  } else {
-    icon.innerText = '🤍';
-    text.innerText = 'Suka';
-    btn.classList.remove('liked');
-  }
-}
-
-// Share ayat harian
-function shareDailyVerse() {
-  if (!currentDailyVerse) return;
-  
-  const shareText = `📖 ${currentDailyVerse.textId}\n\n🗣️ ${currentDailyVerse.textTp}\n\n— ${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}\n\nDari Aplikasi Alkitab ID & Tok Pisin`;
-  
-  if (navigator.share) {
-    navigator.share({
-      title: 'Ayat Harian',
-      text: shareText,
-      url: window.location.href
-    }).catch(err => console.log('Share canceled'));
-  } else {
-    // Fallback: copy to clipboard
-    navigator.clipboard.writeText(shareText).then(() => {
-      showToast('✅ Ayat disalin ke clipboard!');
-    }).catch(() => {
-      showToast('❌ Gagal menyalin');
-    });
-  }
-}
-
-// Baca selengkapnya - navigate ke kitab
-function readDailyVerseFull() {
-  if (!currentDailyVerse) return;
-  
-  // Navigate ke kitab dan pasal
-  openBook(currentDailyVerse.bookId, currentDailyVerse.bookName, 
-           bibleData.find(b => b.id === currentDailyVerse.bookId).chapters.length);
-  
-  setTimeout(() => {
-    openChapter(currentDailyVerse.chapter);
-    
-    // Scroll ke ayat setelah render
-    setTimeout(() => {
-      const targetRef = `${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}`;
-      const el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.style.transition = 'background 0.3s';
-        el.style.background = 'var(--accent-light)';
-        setTimeout(() => { el.style.background = ''; }, 2000);
-      }
-    }, 500);
-  }, 300);
-}
-
-// Request notification permission
-function requestNotificationPermission() {
-  if ('Notification' in window) {
-    Notification.requestPermission().then(permission => {
-      if (permission === 'granted') {
-        showToast('✅ Notifikasi diaktifkan!');
-        document.getElementById('notification-banner').style.display = 'none';
-        localStorage.setItem('notificationPermission', 'granted');
-        
-        // Schedule daily notification
-        scheduleDailyNotification();
-      } else {
-        showToast('❌ Izin notifikasi ditolak');
-      }
-    });
-  } else {
-    showToast('⚠️ Browser tidak mendukung notifikasi');
-  }
-}
-
-// Schedule daily notification
-function scheduleDailyNotification() {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  
-  // Cek setiap jam apakah sudah waktu notifikasi (8 pagi)
-  setInterval(() => {
-    const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    
-    // Kirim notifikasi jam 8 pagi
-    if (hours === 8 && minutes === 0) {
-      const lastNotification = localStorage.getItem('lastDailyNotification');
-      const today = now.toDateString();
-      
-      if (lastNotification !== today) {
-        sendDailyNotification();
-        localStorage.setItem('lastDailyNotification', today);
-      }
-    }
-  }, 60000); // Cek setiap menit
-}
-
-// Send daily notification
-function sendDailyNotification() {
-  const verse = getDailyVerse();
-  if (!verse) return;
-  
-  const notification = new Notification('📖 Ayat Harian', {
-    body: `${verse.textId.substring(0, 100)}... — ${verse.bookName} ${verse.chapter}:${verse.verse}`,
-    icon: './icon-512.png',
-    badge: './icon-192.png',
-    tag: 'daily-verse',
-    requireInteraction: false
-  });
-  
-  notification.onclick = () => {
-    window.focus();
-    readDailyVerseFull();
-  };
-}
-
-// Check notification permission on load
-function checkNotificationPermission() {
-  if ('Notification' in window) {
-    const permission = localStorage.getItem('notificationPermission');
-    
-    if (permission !== 'granted' && Notification.permission === 'default') {
-      // Tampilkan banner setelah 3 detik
-      setTimeout(() => {
-        document.getElementById('notification-banner').style.display = 'flex';
-      }, 3000);
-    } else if (permission === 'granted') {
-      scheduleDailyNotification();
-    }
-  }
-  }
-  
-  // ============ INIT ============ 
+// ============ INIT ============
 async function init() {
   try {
     updateSplashProgress(10, 'Memulai aplikasi...');
@@ -1396,8 +1303,8 @@ async function init() {
     updateSplashProgress(75, 'Menyiapkan tampilan...');
     renderBooks('old');
     renderBeranda();
-    renderDailyVerse(); // ✅ TAMBAHKAN INI
-    checkNotificationPermission(); // ✅ TAMBAHKAN INI
+    renderDailyVerseCard(); // ✅ Render card ayat harian di beranda
+    checkNotificationPermission();
     setupContextMenu();
     
     updateSplashProgress(90, 'Hampir selesai...');
@@ -1415,17 +1322,17 @@ async function init() {
   }
 }
 
-let canExit = false;
-let exitTimer = null;
+// ============ DOUBLE BACK TO EXIT ============
 window.addEventListener('popstate', (e) => {
   const currentView = document.querySelector('.view.active');
   const viewId = currentView ? currentView.id : 'view-beranda';
   const isRoot = ['view-beranda', 'view-home'].includes(viewId);
   if (!isRoot) { goBack(); history.pushState({ trap: true }, '', location.href); canExit = false; clearTimeout(exitTimer); return; }
-  if (canExit) { clearTimeout(exitTimer); canExit = false; history.go(-1); window.close(); } 
+  if (canExit) { clearTimeout(exitTimer); canExit = false; history.go(-1); window.close(); }
   else { canExit = true; showToast('⚠️ Tekan tombol back sekali lagi untuk keluar'); history.pushState({ trap: true }, '', location.href); exitTimer = setTimeout(() => { canExit = false; }, 2500); }
 });
 
+// ============ CONTEXT MENU ============
 function setupContextMenu() {
   let touchStartTime = 0; let touchStartPos = { x: 0, y: 0 }; let touchMoved = false;
   document.addEventListener('contextmenu', (e) => { const verse = e.target.closest('.verse'); if (verse) { e.preventDefault(); showContextMenu(e.clientX, e.clientY, verse); } });
@@ -1469,6 +1376,7 @@ function ctxAction(action) {
   }
 }
 
+// ============ AUDIO (TTS) ============
 function playVerseAudio(verse) {
   if (!('speechSynthesis' in window)) { showToast('Browser tidak mendukung audio'); return; }
   stopAudio();
@@ -1488,30 +1396,20 @@ function playVerseAudio(verse) {
 function stopAudio() { if ('speechSynthesis' in window) speechSynthesis.cancel(); document.getElementById('audio-indicator').classList.remove('show'); }
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 
-function renderDailyVerse() {
+// ============ DAILY VERSE (View Home - untuk tab Kitab) ============
+function renderDailyVerseHome() {
   const container = document.getElementById('daily-verse-container');
+  if (!container) return;
   if (!showDailyVerse || !booksData) { container.innerHTML = ''; return; }
-  const today = new Date();
-  const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
-  const popularVerses = [
-    { bookId: 'john', ch: 3, v: 16 }, { bookId: 'psalms', ch: 23, v: 1 }, { bookId: 'philippians', ch: 4, v: 13 },
-    { bookId: 'proverbs', ch: 3, v: 5 }, { bookId: 'romans', ch: 8, v: 28 }, { bookId: 'isaiah', ch: 40, v: 31 },
-    { bookId: 'jeremiah', ch: 29, v: 11 }, { bookId: 'matthew', ch: 6, v: 33 }, { bookId: 'genesis', ch: 1, v: 1 }, { bookId: 'revelation', ch: 21, v: 4 }
-  ];
-  const pick = popularVerses[dayOfYear % popularVerses.length];
-  const allBooks = [...booksData.old_testament, ...booksData.new_testament];
-  const book = allBooks.find(b => b.id === pick.bookId);
-  if (!book) return;
-  const bookData = bibleData.find(b => b.id === pick.bookId);
-  if (!bookData) return;
-  const chapterData = bookData.chapters.find(c => c.number === pick.ch);
-  const verse = chapterData && chapterData.verses.find(v => v.number === pick.v);
+  const verse = getDailyVerse();
   if (!verse) return;
-  const ref = `${book.name_id} ${pick.ch}:${pick.v}`;
-  container.innerHTML = `<div class="daily-verse-card"><div class="daily-verse-label">✨ Ayat Hari Ini</div><div class="daily-verse-text">"${verse.id}"</div><div class="daily-verse-ref">— ${ref}</div><button onclick="goToBookmark('${pick.bookId}', ${pick.ch})">Baca Selengkapnya →</button></div>`;
+  const ref = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
+  container.innerHTML = `<div class="daily-verse-card" style="background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; padding: 18px; border-radius: 14px; margin-bottom: 15px; box-shadow: 0 4px 12px var(--shadow-strong); position: relative; overflow: hidden;"><div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 8px; font-weight: 600;">✨ Ayat Hari Ini</div><div style="font-size: 15px; line-height: 1.5; margin-bottom: 10px; font-style: italic;">"${verse.textId}"</div><div style="font-weight: 700; font-size: 13px; text-align: right;">— ${ref}</div><button onclick="readDailyVerseFull()" style="background: rgba(255, 255, 255, 0.25); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; margin-top: 10px; cursor: pointer; font-weight: 600;">Baca Selengkapnya →</button></div>`;
 }
-function toggleDailyVerse() { showDailyVerse = document.getElementById('daily-verse-toggle').checked; localStorage.setItem('showDailyVerse', showDailyVerse); renderDailyVerse(); }
 
+function toggleDailyVerse() { showDailyVerse = document.getElementById('daily-verse-toggle').checked; localStorage.setItem('showDailyVerse', showDailyVerse); if (document.getElementById('view-home').classList.contains('active')) renderDailyVerseHome(); }
+
+// ============ TABS & BOOKS ============
 function switchTab(tab, el) { currentTestament = tab; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderBooks(tab); }
 function renderBooks(testament) {
   if (!bibleData || bibleData.length === 0) return;
@@ -1527,6 +1425,7 @@ function renderBooks(testament) {
 }
 function jumpToChapter() { const input = document.getElementById('jump-input'); const num = parseInt(input.value); if (num && num >= 1 && num <= currentBook.chapters) { openChapter(num); input.value = ''; } else { showToast('Pasal tidak valid'); } }
 
+// ============ OPEN CHAPTER ============
 function openChapter(num) {
   currentChapter = num;
   if (!currentBook || !currentBook.data) { console.error('❌ currentBook.data tidak ada!'); return; }
@@ -1545,6 +1444,7 @@ function openChapter(num) {
   }, 150);
 }
 
+// ============ RENDER VERSES ============
 function renderVerses(verses) {
   const container = document.getElementById('verses-container');
   const bookId = currentBook.id;
@@ -1616,34 +1516,83 @@ function renderVerses(verses) {
   }
 }
 
+// ============ LANGUAGE ============
 function setLang(lang, btn) { currentLang = lang; document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); if (currentChapterData) renderVerses(currentChapterData); updateFloatingNav(); }
 
+// ============ NAVIGATION ============
 function changeChapter(delta) {
   let newChapter = currentChapter + delta;
-  if (newChapter > currentBook.chapters) { const nextBook = getNextBook(); if (nextBook) { openBook(nextBook.id, nextBook.name_id, nextBook.chapters.length); setTimeout(() => openChapter(1), 100); } else { showToast('Anda sudah di kitab terakhir'); } }
-  else if (newChapter < 1) { const prevBook = getPrevBook(); if (prevBook) { openBook(prevBook.id, prevBook.name_id, prevBook.chapters.length); setTimeout(() => openChapter(prevBook.chapters.length), 100); } else { showToast('Anda sudah di kitab pertama'); } }
-  else { openChapter(newChapter); }
+  if (newChapter > currentBook.chapters) {
+    const nextBook = getNextBook();
+    if (nextBook) {
+      openBook(nextBook.id, nextBook.name_id, nextBook.chapters.length);
+      setTimeout(() => openChapter(1), 100);
+    } else {
+      showToast('Anda sudah di kitab terakhir');
+    }
+  } else if (newChapter < 1) {
+    const prevBook = getPrevBook();
+    if (prevBook) {
+      openBook(prevBook.id, prevBook.name_id, prevBook.chapters.length);
+      setTimeout(() => openChapter(prevBook.chapters.length), 100);
+    } else {
+      showToast('Anda sudah di kitab pertama');
+    }
+  } else {
+    openChapter(newChapter);
+  }
 }
-function getNextBook() { if (!currentBook || !bibleData) return null; const currentIndex = bibleData.findIndex(b => b.id === currentBook.id); if (currentIndex === -1 || currentIndex >= bibleData.length - 1) return null; return bibleData[currentIndex + 1]; }
-function getPrevBook() { if (!currentBook || !bibleData) return null; const currentIndex = bibleData.findIndex(b => b.id === currentBook.id); if (currentIndex <= 0) return null; return bibleData[currentIndex - 1]; }
 
-function showToast(message) { const oldToast = document.getElementById('toast-notification'); if (oldToast) oldToast.remove(); const toast = document.createElement('div'); toast.id = 'toast-notification'; toast.innerText = message; toast.style.cssText = `position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; padding: 12px 24px; border-radius: 25px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px var(--shadow-strong); z-index: 9999; animation: fadeInOut 2.5s ease-in-out;`; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2500); }
+function getNextBook() {
+  if (!currentBook || !bibleData) return null;
+  const currentIndex = bibleData.findIndex(b => b.id === currentBook.id);
+  if (currentIndex === -1 || currentIndex >= bibleData.length - 1) return null;
+  return bibleData[currentIndex + 1];
+}
+
+function getPrevBook() {
+  if (!currentBook || !bibleData) return null;
+  const currentIndex = bibleData.findIndex(b => b.id === currentBook.id);
+  if (currentIndex <= 0) return null;
+  return bibleData[currentIndex - 1];
+}
+
+function showToast(message) {
+  const oldToast = document.getElementById('toast-notification');
+  if (oldToast) oldToast.remove();
+  const toast = document.createElement('div');
+  toast.id = 'toast-notification';
+  toast.innerText = message;
+  toast.style.cssText = `position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; padding: 12px 24px; border-radius: 25px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px var(--shadow-strong); z-index: 9999; animation: fadeInOut 2.5s ease-in-out;`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
 
 function toggleBookmark(ref, idText, tpText, bookName, chapter) {
   const idx = bookmarks.findIndex(b => b.ref === ref);
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.name_id === bookName);
   const bookId = book ? book.id : (currentBook ? currentBook.id : '');
-  if (idx >= 0) { bookmarks.splice(idx, 1); showToast('Markah dihapus'); } else { bookmarks.push({ ref, id: idText, tp: tpText, bookId, chapter }); showToast('⭐ Ayat ditandai'); }
+  if (idx >= 0) {
+    bookmarks.splice(idx, 1);
+    showToast('Markah dihapus');
+  } else {
+    bookmarks.push({ ref, id: idText, tp: tpText, bookId, chapter });
+    showToast('⭐ Ayat ditandai');
+  }
   localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
   if (currentChapterData) renderVerses(currentChapterData);
 }
+
 function renderBookmarks() {
   const container = document.getElementById('bookmarks-list');
-  if (bookmarks.length === 0) { container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔖</div><p>Belum ada ayat yang ditandai</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat untuk menandai</p></div>`; return; }
+  if (bookmarks.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔖</div><p>Belum ada ayat yang ditandai</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat untuk menandai</p></div>`;
+    return;
+  }
   container.innerHTML = bookmarks.map(b => `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter})"><div class="bookmark-ref">📖 ${b.ref}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`).join('');
 }
-// ✅ FIX
+
 async function goToBookmark(bookId, chapter) {
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.id === bookId);
@@ -1652,24 +1601,75 @@ async function goToBookmark(bookId, chapter) {
     setTimeout(() => openChapter(chapter), 300);
   }
 }
-  
+
 let currentNoteRef = null;
-function openNoteModal(ref) { currentNoteRef = ref; document.getElementById('note-modal-ref').innerText = ref; document.getElementById('note-textarea').value = notes[ref] || ''; document.getElementById('note-delete-btn').style.display = notes[ref] ? 'inline-block' : 'none'; document.getElementById('note-modal').classList.add('show'); }
-function closeNoteModal() { document.getElementById('note-modal').classList.remove('show'); currentNoteRef = null; }
-function saveNote() { const text = document.getElementById('note-textarea').value.trim(); if (text) { notes[currentNoteRef] = text; showToast('📝 Catatan disimpan'); } else { delete notes[currentNoteRef]; showToast('Catatan dihapus'); } localStorage.setItem('notes', JSON.stringify(notes)); closeNoteModal(); if (currentChapterData) renderVerses(currentChapterData); }
-function deleteNote() { if (confirm('Hapus catatan ini?')) { delete notes[currentNoteRef]; localStorage.setItem('notes', JSON.stringify(notes)); closeNoteModal(); if (currentChapterData) renderVerses(currentChapterData); showToast('Catatan dihapus'); } }
+function openNoteModal(ref) {
+  currentNoteRef = ref;
+  document.getElementById('note-modal-ref').innerText = ref;
+  document.getElementById('note-textarea').value = notes[ref] || '';
+  document.getElementById('note-delete-btn').style.display = notes[ref] ? 'inline-block' : 'none';
+  document.getElementById('note-modal').classList.add('show');
+}
+function closeNoteModal() {
+  document.getElementById('note-modal').classList.remove('show');
+  currentNoteRef = null;
+}
+function saveNote() {
+  const text = document.getElementById('note-textarea').value.trim();
+  if (text) {
+    notes[currentNoteRef] = text;
+    showToast('📝 Catatan disimpan');
+  } else {
+    delete notes[currentNoteRef];
+    showToast('Catatan dihapus');
+  }
+  localStorage.setItem('notes', JSON.stringify(notes));
+  closeNoteModal();
+  if (currentChapterData) renderVerses(currentChapterData);
+}
+function deleteNote() {
+  if (confirm('Hapus catatan ini?')) {
+    delete notes[currentNoteRef];
+    localStorage.setItem('notes', JSON.stringify(notes));
+    closeNoteModal();
+    if (currentChapterData) renderVerses(currentChapterData);
+    showToast('Catatan dihapus');
+  }
+}
 function renderNotes() {
   const container = document.getElementById('notes-list');
   const noteKeys = Object.keys(notes);
-  if (noteKeys.length === 0) { container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📝</div><p>Belum ada catatan</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat → "Tambah Catatan"</p></div>`; return; }
-  container.innerHTML = noteKeys.map(ref => { const [bookChapter, verse] = ref.split(':'); const bookName = bookChapter.split(' ').slice(0, -1).join(' '); const allBooks = [...booksData.old_testament, ...booksData.new_testament]; const book = allBooks.find(b => b.name_id === bookName); const bookId = book ? book.id : ''; const chapter = parseInt(bookChapter.split(' ').pop()); return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter})"><div class="note-ref">📖 ${ref}</div><div class="note-content">${notes[ref]}</div></div>`; }).join('');
+  if (noteKeys.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📝</div><p>Belum ada catatan</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat → "Tambah Catatan"</p></div>`;
+    return;
+  }
+  container.innerHTML = noteKeys.map(ref => {
+    const [bookChapter, verse] = ref.split(':');
+    const bookName = bookChapter.split(' ').slice(0, -1).join(' ');
+    const allBooks = [...booksData.old_testament, ...booksData.new_testament];
+    const book = allBooks.find(b => b.name_id === bookName);
+    const bookId = book ? book.id : '';
+    const chapter = parseInt(bookChapter.split(' ').pop());
+    return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter})"><div class="note-ref">📖 ${ref}</div><div class="note-content">${notes[ref]}</div></div>`;
+  }).join('');
 }
 
-function setPlan(days) { readingPlan = { days, startDate: new Date().toISOString().split('T')[0] }; planProgress = {}; localStorage.setItem('readingPlan', JSON.stringify(readingPlan)); localStorage.setItem('planProgress', JSON.stringify(planProgress)); showToast(`📅 Rencana ${days} hari dimulai!`); renderPlanProgress(); document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active-plan')); event.currentTarget.classList.add('active-plan'); }
-
+function setPlan(days) {
+  readingPlan = { days, startDate: new Date().toISOString().split('T')[0] };
+  planProgress = {};
+  localStorage.setItem('readingPlan', JSON.stringify(readingPlan));
+  localStorage.setItem('planProgress', JSON.stringify(planProgress));
+  showToast(`📅 Rencana ${days} hari dimulai!`);
+  renderPlanProgress();
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active-plan'));
+  event.currentTarget.classList.add('active-plan');
+}
 function renderPlanProgress() {
   const container = document.getElementById('plan-progress-container');
-  if (!readingPlan) { container.innerHTML = '<div class="empty-state"><p>Pilih rencana baca di atas untuk memulai</p></div>'; return; }
+  if (!readingPlan) {
+    container.innerHTML = '<div class="empty-state"><p>Pilih rencana baca di atas untuk memulai</p></div>';
+    return;
+  }
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const totalChapters = allBooks.reduce((sum, b) => sum + b.chapters, 0);
   const chaptersPerDay = Math.ceil(totalChapters / readingPlan.days);
@@ -1680,25 +1680,52 @@ function renderPlanProgress() {
   const startChapter = (currentDay - 1) * chaptersPerDay + 1;
   const todayReadings = [];
   let accumulated = 0;
-  for (const book of allBooks) { for (let ch = 1; ch <= book.chapters; ch++) { accumulated++; if (accumulated >= startChapter && accumulated < startChapter + chaptersPerDay) todayReadings.push({ bookId: book.id, bookName: book.name_id, chapter: ch, globalIdx: accumulated }); if (accumulated >= startChapter + chaptersPerDay) break; } if (accumulated >= startChapter + chaptersPerDay) break; }
+  for (const book of allBooks) {
+    for (let ch = 1; ch <= book.chapters; ch++) {
+      accumulated++;
+      if (accumulated >= startChapter && accumulated < startChapter + chaptersPerDay) todayReadings.push({ bookId: book.id, bookName: book.name_id, chapter: ch, globalIdx: accumulated });
+      if (accumulated >= startChapter + chaptersPerDay) break;
+    }
+    if (accumulated >= startChapter + chaptersPerDay) break;
+  }
   const progress = Math.min(100, Math.round((daysElapsed / readingPlan.days) * 100));
   container.innerHTML = `<div class="plan-progress"><div class="plan-progress-header"><strong>📖 Hari ke-${currentDay} dari ${readingPlan.days}</strong><span style="color: var(--text-muted); font-size: 13px;">${progress}%</span></div><div class="plan-progress-bar"><div class="plan-progress-fill" style="width: ${progress}%"></div></div><div class="plan-today-reading"><div class="plan-today-label">Bacaan Hari Ini</div>${todayReadings.map(r => { const key = `${r.bookId}_${r.chapter}`; const done = planProgress[key]; return `<div class="plan-reading-item ${done ? 'done' : ''}"><span class="reading-ref">${r.bookName} ${r.chapter}</span><button onclick="markReadingDone('${key}', '${r.bookId}', ${r.chapter})">${done ? '✓' : 'Baca'}</button></div>`; }).join('')}</div></div>`;
   document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active-plan'));
 }
-async function markReadingDone(key, bookId, chapter) { planProgress[key] = !planProgress[key]; localStorage.setItem('planProgress', JSON.stringify(planProgress)); renderPlanProgress(); if (planProgress[key]) { await goToBookmark(bookId, chapter); } }
+async function markReadingDone(key, bookId, chapter) {
+  planProgress[key] = !planProgress[key];
+  localStorage.setItem('planProgress', JSON.stringify(planProgress));
+  renderPlanProgress();
+  if (planProgress[key]) {
+    await goToBookmark(bookId, chapter);
+  }
+}
 
 let searchTimeout;
 let searchLang = 'all';
-function setSearchLang(lang, btn) { searchLang = lang; document.querySelectorAll('.search-lang-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); const input = document.getElementById('search-input'); if (input.value.trim().length >= 3) doSearch(); }
+function setSearchLang(lang, btn) {
+  searchLang = lang;
+  document.querySelectorAll('.search-lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const input = document.getElementById('search-input');
+  if (input.value.trim().length >= 3) doSearch();
+}
 function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-function highlightText(text, query) { if (!query) return text; const regex = new RegExp(`(${escapeRegex(query)})`, 'gi'); return text.replace(regex, '<span class="highlight">$1</span>'); }
-
+function highlightText(text, query) {
+  if (!query) return text;
+  const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+  return text.replace(regex, '<span class="highlight">$1</span>');
+}
 async function doSearch() {
   clearTimeout(searchTimeout);
   const query = document.getElementById('search-input').value.trim();
   const container = document.getElementById('search-results');
   const statsEl = document.getElementById('search-stats');
-  if (query.length < 1) { container.innerHTML = '<div class="loading">Ketik minimal 1 huruf untuk mencari...</div>'; if (statsEl) statsEl.innerText = ''; return; }
+  if (query.length < 1) {
+    container.innerHTML = '<div class="loading">Ketik minimal 1 huruf untuk mencari...</div>';
+    if (statsEl) statsEl.innerText = '';
+    return;
+  }
   container.innerHTML = '<div class="loading">🔍 Mencari ayat...</div>';
   const results = [];
   const lowerQuery = query.toLowerCase();
@@ -1711,9 +1738,15 @@ async function doSearch() {
           const textTp = (verse.tp || '');
           let match = false;
           let displayText = '';
-          if (searchLang === 'id' || searchLang === 'all') { if (textId.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textId, escapedQuery); } }
-          if (!match && (searchLang === 'tp' || searchLang === 'all')) { if (textTp.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textTp, escapedQuery); } }
-          if (match) { results.push({ bookId: book.id, bookName: book.name_id, chapter: chapter.number, verseNum: verse.number, text: displayText, ref: `${book.name_id} ${chapter.number}:${verse.number}` }); }
+          if (searchLang === 'id' || searchLang === 'all') {
+            if (textId.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textId, escapedQuery); }
+          }
+          if (!match && (searchLang === 'tp' || searchLang === 'all')) {
+            if (textTp.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textTp, escapedQuery); }
+          }
+          if (match) {
+            results.push({ bookId: book.id, bookName: book.name_id, chapter: chapter.number, verseNum: verse.number, text: displayText, ref: `${book.name_id} ${chapter.number}:${verse.number}` });
+          }
         });
       });
     });
@@ -1725,14 +1758,11 @@ async function doSearch() {
     hideLoading();
   }, 500);
 }
-
 async function goToVerse(bookId, chapter, verseNum) {
   const bookData = bibleData.find(b => b.id === bookId);
   if (!bookData) return;
-  // Buka kitab & pasal
   openBook(bookId, bookData.name_id, bookData.chapters.length);
   openChapter(chapter);
-  // Scroll otomatis ke ayat + highlight
   setTimeout(() => {
     const targetRef = `${bookData.name_id} ${chapter}:${verseNum}`;
     const el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
@@ -1745,7 +1775,6 @@ async function goToVerse(bookId, chapter, verseNum) {
   }, 500);
 }
 
-// ============ COPY & SHARE ============
 function copyVerse(ref, text) {
   const fullText = `${ref}\n${text}`;
   if (navigator.clipboard) {
@@ -1760,7 +1789,6 @@ function copyVerse(ref, text) {
     showToast('📋 Disalin');
   }
 }
-
 function shareVerse(ref, text) {
   const fullText = `${ref}\n${text}\n— Alkitab ID & Tok Pisin`;
   if (navigator.share) {
@@ -1771,29 +1799,22 @@ function shareVerse(ref, text) {
   }
 }
 
-// ============ SETTINGS ============
 function toggleDarkMode() {
   isDarkMode = !isDarkMode;
   document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : '');
   localStorage.setItem('darkMode', isDarkMode);
 }
-
 function changeFontSize(delta) {
   fontSize = Math.max(12, Math.min(24, fontSize + delta));
   document.documentElement.style.setProperty('--font-size', fontSize + 'px');
   document.getElementById('font-size-label').innerText = fontSize;
   localStorage.setItem('fontSize', fontSize);
 }
-
 function renderColorPicker() {
   const colors = ['blue', 'green', 'red', 'purple', 'orange', 'teal', 'sepia'];
   const picker = document.getElementById('color-picker');
-  picker.innerHTML = colors.map(c => `
-    <div class="color-dot ${c === colorTheme ? 'active' : ''}"
-         data-color="${c}" onclick="setColorTheme('${c}')"></div>
-  `).join('');
+  picker.innerHTML = colors.map(c => `<div class="color-dot ${c === colorTheme ? 'active' : ''}" data-color="${c}" onclick="setColorTheme('${c}')"></div>`).join('');
 }
-
 function setColorTheme(color) {
   colorTheme = color;
   document.documentElement.setAttribute('data-color', color);
@@ -1801,7 +1822,6 @@ function setColorTheme(color) {
   renderColorPicker();
 }
 
-// ============ VIEW MANAGEMENT ============
 function showView(id) {
   const floatingNav = document.querySelector('.floating-nav');
   if (floatingNav) floatingNav.classList.remove('at-bottom');
@@ -1847,14 +1867,12 @@ function showView(id) {
   else if (isReading || isChapters) document.querySelectorAll('.nav-item')[0].classList.add('active');
 }
 
-// ============ TOGGLE SEARCH & SETTINGS ============
 function toggleSearch() {
   const currentView = document.querySelector('.view.active');
   const currentViewId = currentView ? currentView.id : 'view-home';
   if (currentViewId === 'view-search') showView(previousViewBeforeSearch);
   else { previousViewBeforeSearch = currentViewId; showView('view-search'); }
 }
-
 function toggleSettings() {
   const currentView = document.querySelector('.view.active');
   const currentViewId = currentView ? currentView.id : 'view-home';
@@ -1862,7 +1880,6 @@ function toggleSettings() {
   else { previousViewBeforeSettings = currentViewId; showView('view-settings'); }
 }
 
-// ============ NAVIGASI BOTTOM NAVBAR (TOGGLE) ============
 let previousViewBeforeNav = 'view-home';
 function navTo(viewId, el) {
   const currentView = document.querySelector('.view.active');
@@ -1875,7 +1892,6 @@ function navTo(viewId, el) {
   }
 }
 
-// ============ AUTO-HIDE BOTTOM NAV ============
 let lastScrollY = 0;
 let isBottomNavHidden = false;
 function handleScrollForBottomNav() {
@@ -1911,7 +1927,6 @@ function handleScrollForBottomNav() {
 }
 window.addEventListener('scroll', handleScrollForBottomNav, { passive: true });
 
-// ============ GO BACK ============
 function goBack() {
   const currentView = document.querySelector('.view.active');
   if (!currentView) return;
@@ -1929,7 +1944,6 @@ function goBack() {
   else if (currentViewId === 'view-search') toggleSearch();
 }
 
-// ============ HEADING SCALE ============
 let headingScale = parseFloat(localStorage.getItem('headingScale') || '1');
 function changeHeadingScale(delta) {
   headingScale = Math.max(0.8, Math.min(1.6, +(headingScale + delta).toFixed(1)));
@@ -1942,13 +1956,11 @@ document.documentElement.style.setProperty('--heading-scale', headingScale);
 const headingLabel = document.getElementById('heading-scale-label');
 if (headingLabel) headingLabel.innerText = headingScale.toFixed(1) + 'x';
 
-// ============ CLEAR CACHE ============
 function clearChapterCache() {
   chapterCache = {};
   showToast('🗑️ Cache dibersihkan');
 }
 
-// ============ START ============
 init();
 </script>
 
