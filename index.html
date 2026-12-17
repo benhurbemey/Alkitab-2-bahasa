@@ -745,6 +745,12 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 <div class="toast" id="toast"></div>
 
 <script>
+
+  window.onerror = function(msg, url, line) {
+  alert('⚠️ Error: ' + msg + ' (baris ' + line + ')');
+};
+
+  
 // ============ STATE ============
 let bibleData = [];
 let booksData = null;
@@ -767,16 +773,7 @@ let isLongPress = false;
 let chapterCache = {};
 let previousViewBeforeSettings = 'view-home';
 let previousViewBeforeSearch = 'view-home';
-let previousViewBeforeNav = 'view-home';
-let lastScrollY = 0;
-let isBottomNavHidden = false;
-let headingScale = parseFloat(localStorage.getItem('headingScale') || '1');
-let searchTimeout;
-let searchLang = 'all';
-let currentNoteRef = null;
-let canExit = false;
-let exitTimer = null;
-let loadingOverlayTimeout = null;
+
 
 // ============ AYAT HARIAN (RANDOM DARI DATABASE) ============
 let currentDailyVerse = null;
