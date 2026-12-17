@@ -1404,7 +1404,11 @@ function renderDailyVerseHome() {
   container.innerHTML = `<div class="daily-verse-card" style="background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; padding: 18px; border-radius: 14px; margin-bottom: 15px; box-shadow: 0 4px 12px var(--shadow-strong); position: relative; overflow: hidden;"><div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 8px; font-weight: 600;">✨ Ayat Hari Ini</div><div style="font-size: 15px; line-height: 1.5; margin-bottom: 10px; font-style: italic;">"${verse.textId}"</div><div style="font-weight: 700; font-size: 13px; text-align: right;">— ${ref}</div><button onclick="readDailyVerseFull()" style="background: rgba(255, 255, 255, 0.25); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; margin-top: 10px; cursor: pointer; font-weight: 600;">Baca Selengkapnya →</button></div>`;
 }
 
-function toggleDailyVerse() { showDailyVerse = document.getElementById('daily-verse-toggle').checked; localStorage.setItem('showDailyVerse', showDailyVerse); if (document.getElementById('view-home').classList.contains('active')) renderDailyVerseHome(); }
+function toggleDailyVerse() { 
+  showDailyVerse = document.getElementById('daily-verse-toggle').checked; 
+  localStorage.setItem('showDailyVerse', showDailyVerse); 
+  if (document.getElementById('view-home').classList.contains('active')) renderDailyVerseHome(); 
+}
 
 // ============ TABS & BOOKS ============
 function switchTab(tab, el) { currentTestament = tab; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderBooks(tab); }
@@ -1835,7 +1839,7 @@ function showView(id) {
   document.getElementById('back-btn').style.display = isMain ? 'none' : 'block';
   if (id === 'view-home') {
     document.getElementById('app-title').innerText = 'Alkitab';
-    if (showDailyVerse) renderDailyVerse();
+    if (showDailyVerse) renderDailyVerseHome();
   }
   else if (id === 'view-search') document.getElementById('app-title').innerText = 'Pencarian';
   else if (id === 'view-bookmarks') { document.getElementById('app-title').innerText = 'Markah'; renderBookmarks(); }
