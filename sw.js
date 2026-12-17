@@ -1,5 +1,4 @@
-// ⬆️ NAikkan versi setiap kali boss update konten!
-const CACHE_NAME = 'alkitab-id-tp-v2';
+const CACHE_NAME = 'alkitab-id-tp-v3';
 
 const urlsToCache = [
   './',
@@ -24,7 +23,6 @@ self.addEventListener('activate', event => {
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames.map(cacheName => {
-          // 🗑️ Hapus SEMUA cache lama (v1, dst) saat versi baru aktif
           if (cacheName !== CACHE_NAME) {
             console.log('🗑️ Hapus cache lama:', cacheName);
             return caches.delete(cacheName);
@@ -40,7 +38,6 @@ self.addEventListener('fetch', event => {
     caches.match(event.request)
       .then(cached => {
         if (cached) {
-          // 🔄 Fetch diam-diam di background agar update berikutnya cepat
           fetch(event.request).then(network => {
             if (network && network.status === 200) {
               const clone = network.clone();
@@ -51,5 +48,22 @@ self.addEventListener('fetch', event => {
         }
         return fetch(event.request);
       })
+  );
+});
+
+// Handle notification click
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window' }).then(clientList => {
+      for (let client of clientList) {
+        if (client.url.includes('index.html') && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow('./');
+      }
+    })
   );
 });
