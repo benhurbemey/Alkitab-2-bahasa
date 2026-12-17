@@ -803,8 +803,13 @@ function renderBerandaDailyVerse() {
   const verse = chapterData && chapterData.verses.find(v => v.number === pick.v);
   if (!verse) return;
   const ref = `${book.name_id} ${pick.ch}:${pick.v}`;
-  container.innerHTML = `<div class="beranda-daily-card"><div class="beranda-daily-label">✨ Ayat Hari Ini</div><div class="beranda-daily-text">"${verse.id}"</div><div class="beranda-daily-ref">— ${ref}</div></div>`;
-}
+  container.innerHTML = `
+    <div class="beranda-daily-card">
+      <div class="beranda-daily-label">✨ Ayat Hari Ini</div>
+      <div class="beranda-daily-text">"${verse.id}"</div>
+      <div class="beranda-daily-ref">— ${ref}</div>
+    </div>`;
+    }
 
 function renderBerandaStats() {
   document.getElementById('stat-bookmarks').innerText = bookmarks.length;
