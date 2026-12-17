@@ -1197,8 +1197,16 @@ function renderBookmarks() {
   if (bookmarks.length === 0) { container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔖</div><p>Belum ada ayat yang ditandai</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat untuk menandai</p></div>`; return; }
   container.innerHTML = bookmarks.map(b => `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter})"><div class="bookmark-ref">📖 ${b.ref}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`).join('');
 }
-async function goToBookmark(bookId, chapter) { const allBooks = [...booksData.old_testament, ...booksData.new_testament]; const book = allBooks.find(b => b.id === bookId); if (book) { await openBook(bookId, book.name_id, book.chapters); await openChapter(chapter); } }
-
+// ✅ FIX
+async function goToBookmark(bookId, chapter) {
+  const allBooks = [...booksData.old_testament, ...booksData.new_testament];
+  const book = allBooks.find(b => b.id === bookId);
+  if (book) {
+    openBook(bookId, book.name_id, book.chapters.length);
+    setTimeout(() => openChapter(chapter), 300);
+  }
+}
+  
 let currentNoteRef = null;
 function openNoteModal(ref) { currentNoteRef = ref; document.getElementById('note-modal-ref').innerText = ref; document.getElementById('note-textarea').value = notes[ref] || ''; document.getElementById('note-delete-btn').style.display = notes[ref] ? 'inline-block' : 'none'; document.getElementById('note-modal').classList.add('show'); }
 function closeNoteModal() { document.getElementById('note-modal').classList.remove('show'); currentNoteRef = null; }
