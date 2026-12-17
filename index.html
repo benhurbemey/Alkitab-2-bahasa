@@ -840,10 +840,14 @@ function renderBerandaPlan() {
   }).join('');
 }
 
+// ✅ FIX
 function quickOpen(bookId, chapter) {
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.id === bookId);
-  if (book) { openBook(bookId, book.name_id, book.chapters.length); setTimeout(() => openChapter(chapter), 300); }
+  if (book) {
+    openBook(bookId, book.name_id, book.chapters.length);
+    setTimeout(() => openChapter(chapter), 300);
+  }
 }
 
 let loadingOverlayTimeout = null;
