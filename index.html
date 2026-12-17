@@ -333,6 +333,171 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .verse, .verse-content, .verse-text, .verse-id-text, .verse-tp-text { touch-action: manipulation !important; }
 .verse-content, .verse-text, .verse-id-text, .verse-tp-text, .verse-flow-text { -webkit-touch-callout: none !important; }
 .verse:active { background: var(--bg-tertiary) !important; transition: background 0.2s; }
+
+  /* ============ AYAT HARIAN CARD ============ */
+.daily-verse-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 20px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+.daily-verse-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-10%, -10%); }
+}
+
+.daily-verse-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.daily-verse-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.daily-verse-date {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.daily-verse-content {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 20px;
+}
+
+.daily-verse-text-id {
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 500;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.daily-verse-text-tp {
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: 0.9;
+  font-style: italic;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+.daily-verse-ref {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 12px;
+  opacity: 0.95;
+}
+
+.daily-verse-actions {
+  display: flex;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.daily-verse-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.daily-verse-btn.primary {
+  background: white;
+  color: #667eea;
+}
+
+.daily-verse-btn.secondary {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.daily-verse-btn:active {
+  transform: scale(0.95);
+}
+
+.daily-verse-btn.liked {
+  background: rgba(255, 107, 107, 0.3);
+}
+
+/* Notifikasi permission banner */
+.notification-banner {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+}
+
+.notification-banner-icon {
+  font-size: 32px;
+}
+
+.notification-banner-content {
+  flex: 1;
+}
+
+.notification-banner-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.notification-banner-text {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.notification-banner-btn {
+  background: white;
+  color: #f5576c;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 </style>
 </head>
 <body>
@@ -372,7 +537,45 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   </div>
 </div>
 
+  <!-- VIEW: BERANDA -->
 <div id="view-beranda" class="view active">
+  
+  <!-- 🔔 NOTIFICATION PERMISSION BANNER -->
+  <div class="notification-banner" id="notification-banner" style="display:none;">
+    <div class="notification-banner-icon">🔔</div>
+    <div class="notification-banner-content">
+      <div class="notification-banner-title">Aktifkan Notifikasi Harian</div>
+      <div class="notification-banner-text">Dapatkan ayat harian setiap pagi</div>
+    </div>
+    <button class="notification-banner-btn" onclick="requestNotificationPermission()">Aktifkan</button>
+  </div>
+
+  <!-- 📖 AYAT HARIAN CARD -->
+  <div class="daily-verse-card" id="daily-verse-card">
+    <div class="daily-verse-header">
+      <div class="daily-verse-label">✨ Ayat Hari Ini</div>
+      <div class="daily-verse-date" id="daily-verse-date"></div>
+    </div>
+    <div class="daily-verse-content">
+      <div class="daily-verse-text-id" id="daily-verse-text-id">Memuat...</div>
+      <div class="daily-verse-text-tp" id="daily-verse-text-tp"></div>
+      <div class="daily-verse-ref" id="daily-verse-ref"></div>
+    </div>
+    <div class="daily-verse-actions">
+      <button class="daily-verse-btn secondary" id="daily-verse-like-btn" onclick="toggleDailyVerseLike()">
+        <span id="daily-verse-like-icon">🤍</span>
+        <span id="daily-verse-like-text">Suka</span>
+      </button>
+      <button class="daily-verse-btn secondary" onclick="shareDailyVerse()">
+        <span>📤</span>
+        <span>Bagikan</span>
+      </button>
+      </button>
+    </div>
+        <span>Baca Selengkapnya</span>
+    ...
+        <span>📖</span>
+  
   <div class="beranda-section">
     <h3 class="beranda-title">📊 Statistik Anda</h3>
     <div class="stats-grid">
@@ -929,6 +1132,240 @@ if (isStandalone() || localStorage.getItem('pwaBannerDismissed') === 'true') { i
 
 window.addEventListener('appinstalled', () => { localStorage.setItem('pwaInstalled', 'true'); console.log('✅ PWA ter-install!'); closePwaBanner(); });
 
+  // ============ AYAT HARIAN ============
+let currentDailyVerse = null;
+let dailyVerseLiked = false;
+
+// Generate random seed dari tanggal
+function getDailySeed() {
+  const today = new Date();
+  return today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+}
+
+// Random number generator dengan seed
+function seededRandom(seed) {
+  let x = Math.sin(seed++) * 10000;
+  return x - Math.floor(x);
+}
+
+// Ambil ayat harian dari database
+function getDailyVerse() {
+  if (!bibleData || bibleData.length === 0) return null;
+  
+  const seed = getDailySeed();
+  const allVerses = [];
+  
+  // Kumpulkan semua ayat dari semua kitab
+  bibleData.forEach(book => {
+    book.chapters.forEach(chapter => {
+      chapter.verses.forEach(verse => {
+        if (verse.id && verse.tp) {
+          allVerses.push({
+            bookId: book.id,
+            bookName: book.name_id,
+            bookNameTp: book.name_tp,
+            chapter: chapter.number,
+            verse: verse.number,
+            textId: verse.id,
+            textTp: verse.tp
+          });
+        }
+      });
+    });
+  });
+  
+  // Pilih ayat berdasarkan seed
+  const randomIndex = Math.floor(seededRandom(seed) * allVerses.length);
+  return allVerses[randomIndex];
+}
+
+// Render card ayat harian
+function renderDailyVerse() {
+  const verse = getDailyVerse();
+  if (!verse) return;
+  
+  currentDailyVerse = verse;
+  
+  // Update tanggal
+  const today = new Date();
+  const options = { day: 'numeric', month: 'long', year: 'numeric' };
+  document.getElementById('daily-verse-date').innerText = today.toLocaleDateString('id-ID', options);
+  
+  // Update teks
+  document.getElementById('daily-verse-text-id').innerText = `"${verse.textId}"`;
+  document.getElementById('daily-verse-text-tp').innerText = `"${verse.textTp}"`;
+  document.getElementById('daily-verse-ref').innerText = `— ${verse.bookName} ${verse.chapter}:${verse.verse}`;
+  
+  // Check if liked
+  const likedVerses = JSON.parse(localStorage.getItem('likedDailyVerses') || '[]');
+  const verseKey = `${verse.bookId}_${verse.chapter}_${verse.verse}`;
+  dailyVerseLiked = likedVerses.includes(verseKey);
+  updateLikeButton();
+}
+
+// Toggle like
+function toggleDailyVerseLike() {
+  if (!currentDailyVerse) return;
+  
+  const verseKey = `${currentDailyVerse.bookId}_${currentDailyVerse.chapter}_${currentDailyVerse.verse}`;
+  const likedVerses = JSON.parse(localStorage.getItem('likedDailyVerses') || '[]');
+  
+  if (dailyVerseLiked) {
+    const index = likedVerses.indexOf(verseKey);
+    if (index > -1) likedVerses.splice(index, 1);
+    dailyVerseLiked = false;
+  } else {
+    likedVerses.push(verseKey);
+    dailyVerseLiked = true;
+  }
+  
+  localStorage.setItem('likedDailyVerses', JSON.stringify(likedVerses));
+  updateLikeButton();
+}
+
+// Update tombol like
+function updateLikeButton() {
+  const icon = document.getElementById('daily-verse-like-icon');
+  const text = document.getElementById('daily-verse-like-text');
+  const btn = document.getElementById('daily-verse-like-btn');
+  
+  if (dailyVerseLiked) {
+    icon.innerText = '❤️';
+    text.innerText = 'Disukai';
+    btn.classList.add('liked');
+  } else {
+    icon.innerText = '🤍';
+    text.innerText = 'Suka';
+    btn.classList.remove('liked');
+  }
+}
+
+// Share ayat harian
+function shareDailyVerse() {
+  if (!currentDailyVerse) return;
+  
+  const shareText = `📖 ${currentDailyVerse.textId}\n\n🗣️ ${currentDailyVerse.textTp}\n\n— ${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}\n\nDari Aplikasi Alkitab ID & Tok Pisin`;
+  
+  if (navigator.share) {
+    navigator.share({
+      title: 'Ayat Harian',
+      text: shareText,
+      url: window.location.href
+    }).catch(err => console.log('Share canceled'));
+  } else {
+    // Fallback: copy to clipboard
+    navigator.clipboard.writeText(shareText).then(() => {
+      showToast('✅ Ayat disalin ke clipboard!');
+    }).catch(() => {
+      showToast('❌ Gagal menyalin');
+    });
+  }
+}
+
+// Baca selengkapnya - navigate ke kitab
+function readDailyVerseFull() {
+  if (!currentDailyVerse) return;
+  
+  // Navigate ke kitab dan pasal
+  openBook(currentDailyVerse.bookId, currentDailyVerse.bookName, 
+           bibleData.find(b => b.id === currentDailyVerse.bookId).chapters.length);
+  
+  setTimeout(() => {
+    openChapter(currentDailyVerse.chapter);
+    
+    // Scroll ke ayat setelah render
+    setTimeout(() => {
+      const targetRef = `${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}`;
+      const el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.transition = 'background 0.3s';
+        el.style.background = 'var(--accent-light)';
+        setTimeout(() => { el.style.background = ''; }, 2000);
+      }
+    }, 500);
+  }, 300);
+}
+
+// Request notification permission
+function requestNotificationPermission() {
+  if ('Notification' in window) {
+    Notification.requestPermission().then(permission => {
+      if (permission === 'granted') {
+        showToast('✅ Notifikasi diaktifkan!');
+        document.getElementById('notification-banner').style.display = 'none';
+        localStorage.setItem('notificationPermission', 'granted');
+        
+        // Schedule daily notification
+        scheduleDailyNotification();
+      } else {
+        showToast('❌ Izin notifikasi ditolak');
+      }
+    });
+  } else {
+    showToast('⚠️ Browser tidak mendukung notifikasi');
+  }
+}
+
+// Schedule daily notification
+function scheduleDailyNotification() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  
+  // Cek setiap jam apakah sudah waktu notifikasi (8 pagi)
+  setInterval(() => {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    
+    // Kirim notifikasi jam 8 pagi
+    if (hours === 8 && minutes === 0) {
+      const lastNotification = localStorage.getItem('lastDailyNotification');
+      const today = now.toDateString();
+      
+      if (lastNotification !== today) {
+        sendDailyNotification();
+        localStorage.setItem('lastDailyNotification', today);
+      }
+    }
+  }, 60000); // Cek setiap menit
+}
+
+// Send daily notification
+function sendDailyNotification() {
+  const verse = getDailyVerse();
+  if (!verse) return;
+  
+  const notification = new Notification('📖 Ayat Harian', {
+    body: `${verse.textId.substring(0, 100)}... — ${verse.bookName} ${verse.chapter}:${verse.verse}`,
+    icon: './icon-512.png',
+    badge: './icon-192.png',
+    tag: 'daily-verse',
+    requireInteraction: false
+  });
+  
+  notification.onclick = () => {
+    window.focus();
+    readDailyVerseFull();
+  };
+}
+
+// Check notification permission on load
+function checkNotificationPermission() {
+  if ('Notification' in window) {
+    const permission = localStorage.getItem('notificationPermission');
+    
+    if (permission !== 'granted' && Notification.permission === 'default') {
+      // Tampilkan banner setelah 3 detik
+      setTimeout(() => {
+        document.getElementById('notification-banner').style.display = 'flex';
+      }, 3000);
+    } else if (permission === 'granted') {
+      scheduleDailyNotification();
+    }
+  }
+  }
+  
+  // ============ INIT ============ 
 async function init() {
   try {
     updateSplashProgress(10, 'Memulai aplikasi...');
@@ -959,6 +1396,8 @@ async function init() {
     updateSplashProgress(75, 'Menyiapkan tampilan...');
     renderBooks('old');
     renderBeranda();
+    renderDailyVerse(); // ✅ TAMBAHKAN INI
+    checkNotificationPermission(); // ✅ TAMBAHKAN INI
     setupContextMenu();
     
     updateSplashProgress(90, 'Hampir selesai...');
