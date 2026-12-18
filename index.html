@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alkitab ID & Tok Pisin</title>
 <link rel="manifest" href="./manifest.json">
+<script src="./devotions.js"></script>
 <meta name="theme-color" content="#1e3a8a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -471,6 +472,23 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   background: rgba(255,255,255,0.15); border-radius: 10px;
   padding: 12px; border-left: 3px solid rgba(255,255,255,0.6);
 }
+
+  #daily-devotion-text {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+  font-size: 14px;
+  line-height: 1.5;
+  font-style: italic;
+  animation: fadeIn 0.5s ease-out;
+}
+#daily-devotion-text small {
+  opacity: 0.8;
+  font-style: normal;
+  display: block;
+  margin-top: 6px;
+  font-weight: 600;
+}
   
 </style>
 </head>
@@ -845,25 +863,48 @@ function getDailyVerse() {
 
 function renderDailyVerseCard() {
   const verse = getDailyVerse();
+  const devotion = getDailyDevotion(); // ✅ Ambil renungan dari devotions.js
+  
   if (!verse) return;
   currentDailyVerse = verse;
+  
+  // Update tanggal
   const today = new Date();
   const options = { day: 'numeric', month: 'long', year: 'numeric' };
   const dateEl = document.getElementById('daily-verse-date');
   if (dateEl) dateEl.innerText = today.toLocaleDateString('id-ID', options);
+  
+  // Update teks ayat
   const textIdEl = document.getElementById('daily-verse-text-id');
   if (textIdEl) textIdEl.innerText = `"${verse.textId}"`;
+  
   const textTpEl = document.getElementById('daily-verse-text-tp');
   if (textTpEl) textTpEl.innerText = `"${verse.textTp}"`;
+  
   const refEl = document.getElementById('daily-verse-ref');
   if (refEl) refEl.innerText = `— ${verse.bookName} ${verse.chapter}:${verse.verse}`;
+  
+  // ✅ Tambahkan renungan di bawah ayat
   const cardEl = document.getElementById('daily-verse-card');
-  if (cardEl) cardEl.style.display = 'block';
+  if (cardEl) {
+    // Cek apakah sudah ada elemen renungan
+    let devotionEl = document.getElementById('daily-devotion-text');
+    if (!devotionEl) {
+      devotionEl = document.createElement('div');
+      devotionEl.id = 'daily-devotion-text';
+      devotionEl.style.cssText = 'margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 14px; line-height: 1.5; font-style: italic;';
+      cardEl.querySelector('.daily-verse-content').appendChild(devotionEl);
+    }
+    devotionEl.innerHTML = `✦ ${devotion.q} <br><small style="opacity:0.8; font-style:normal;">— ${devotion.r}</small>`;
+    cardEl.style.display = 'block';
+  }
+  
+  // Check if liked
   const likedVerses = JSON.parse(localStorage.getItem('likedDailyVerses') || '[]');
   const verseKey = `${verse.bookId}_${verse.chapter}_${verse.verse}`;
   dailyVerseLiked = likedVerses.includes(verseKey);
   updateLikeButton();
-}
+    }
 
 function toggleDailyVerseLike() {
   if (!currentDailyVerse) return;
