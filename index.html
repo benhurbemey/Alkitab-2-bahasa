@@ -447,6 +447,31 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   cursor: pointer;
   font-family: inherit;
 }
+
+  /* ============ 🌅 KARTU SAMBUTAN ============ */
+.greeting-card {
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 18px;
+  color: white;
+  box-shadow: 0 6px 20px var(--shadow-strong);
+  animation: fadeIn 0.4s ease-out;
+}
+.greeting-card.morning { background: linear-gradient(135deg, #f6a085 0%, #f76b1c 100%); }
+.greeting-card.noon    { background: linear-gradient(135deg, #4facfe 0%, #00c6fb 100%); }
+.greeting-card.evening { background: linear-gradient(135deg, #c471ed 0%, #f64f59 100%); }
+.greeting-card.night   { background: linear-gradient(135deg, #2b3a67 0%, #0f2027 100%); }
+.greeting-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.greeting-icon { font-size: 34px; }
+.greeting-title { font-size: 17px; font-weight: 800; }
+.greeting-name { font-size: 13px; opacity: 0.95; cursor: pointer; }
+.greeting-name:active { opacity: 0.7; }
+.greeting-quote {
+  font-size: 14px; line-height: 1.55; font-style: italic;
+  background: rgba(255,255,255,0.15); border-radius: 10px;
+  padding: 12px; border-left: 3px solid rgba(255,255,255,0.6);
+}
+  
 </style>
 </head>
 <body>
@@ -489,15 +514,17 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 <!-- VIEW: BERANDA -->
 <div id="view-beranda" class="view active">
   
-  <!-- 🔔 NOTIFICATION PERMISSION BANNER -->
-  <div class="notification-banner" id="notification-banner" style="display:none;">
-    <div class="notification-banner-icon">🔔</div>
-    <div class="notification-banner-content">
-      <div class="notification-banner-title">Aktifkan Notifikasi Harian</div>
-      <div class="notification-banner-text">Dapatkan ayat harian setiap pagi</div>
+  <!-- 🌅 KARTU SAMBUTAN -->
+<div class="greeting-card morning" id="greeting-card">
+  <div class="greeting-top">
+    <span class="greeting-icon" id="greeting-icon">🌅</span>
+    <div class="greeting-info">
+      <div class="greeting-title" id="greeting-title">Selamat Pagi</div>
+      <div class="greeting-name" id="greeting-name" onclick="editUserName()">Teman Alkitab ✏️</div>
     </div>
-    <button class="notification-banner-btn" onclick="requestNotificationPermission()">Aktifkan</button>
   </div>
+  <div class="greeting-quote" id="greeting-quote"></div>
+</div>
 
   <!-- 📖 AYAT HARIAN CARD (GRADIENT) -->
   <div class="daily-verse-card-gradient" id="daily-verse-card" style="display:none;">
@@ -1301,6 +1328,7 @@ async function init() {
     renderBooks('old');
     renderBeranda();
     renderDailyVerseCard(); // ✅ Render card ayat harian di beranda
+    renderGreeting(); // ✅ Render sambutan
     checkNotificationPermission();
     setupContextMenu();
     
