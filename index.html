@@ -1709,7 +1709,7 @@ function setSearchLang(lang, btn) {
   document.querySelectorAll('.search-lang-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   const input = document.getElementById('search-input');
-  if (input.value.trim().length >= 3) doSearch();
+  if (input.value.trim().length >= 1) doSearch();
 }
 function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function highlightText(text, query) {
