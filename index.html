@@ -2443,17 +2443,7 @@
       text-decoration-thickness: 1.5px;
     }
 
-    .verse-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.25);
-      z-index: 950;
-      display: none;
-    }
-
-    .verse-overlay.show {
-      display: block;
-    }
+    
 
     .verse-action-sheet {
       position: fixed;
@@ -2895,7 +2885,7 @@
   </div>
 
   <!-- 📋 VERSE ACTION SHEET -->
-  <div class="verse-overlay" id="verse-overlay" onclick="clearSelection()"></div>
+  
   <div class="verse-action-sheet" id="verse-action-sheet">
     <div class="vas-handle"></div>
     <span class="vas-ref" id="vas-ref"></span>
@@ -3650,7 +3640,21 @@ window.addEventListener('popstate', (e) => {
   const currentView = document.querySelector('.view.active');
   const viewId = currentView ? currentView.id : 'view-beranda';
   const isRoot = ['view-beranda', 'view-home'].includes(viewId);
-  if (!isRoot) { goBack(); history.pushState({ trap: true }, '', location.href); canExit = false; clearTimeout(exitTimer); return; }
+
+  if (!isRoot) {
+  // ✅ Back pertama: kalau ada seleksi aktif, lepas blok saja (jangan pindah halaman)
+  if (selectedVerses.size > 0) {
+    clearSelection();
+    history.pushState({ trap: true }, '', location.href);
+    return;
+  }
+  goBack();
+  history.pushState({ trap: true }, '', location.href);
+  canExit = false;
+  clearTimeout(exitTimer);
+  return;
+    }
+  
   if (canExit) { clearTimeout(exitTimer); canExit = false; history.go(-1); window.close(); }
   else { canExit = true; showToast('⚠️ Tekan tombol back sekali lagi untuk keluar'); history.pushState({ trap: true }, '', location.href); exitTimer = setTimeout(() => { canExit = false; }, 2500); }
 });
@@ -3666,11 +3670,17 @@ function setupVerseSelection() {
   c.addEventListener('click', (e) => {
     const el = e.target.closest('[data-vnum]');
     if (!el) return;
-    // abaikan kalau user sedang drag / seleksi teks
     const moved = Math.hypot(e.clientX - _pressPos.x, e.clientY - _pressPos.y);
     if (moved > 12) return;
     if (window.getSelection().toString()) return;
     toggleVerseSelect(parseInt(el.dataset.vnum));
+  });
+  // ✅ Tap di luar ayat & di luar sheet = tutup seleksi
+  document.addEventListener('click', (e) => {
+    if (selectedVerses.size === 0) return;
+    if (e.target.closest('[data-vnum]')) return;
+    if (e.target.closest('#verse-action-sheet')) return;
+    clearSelection();
   });
 }
 
@@ -3696,31 +3706,37 @@ function groupRuns(nums) {
   return runs;
 }
 
-function selectionRefLabel() {
-  if (!currentBook || selectedVerses.size === 0) return '';
-  const runs = groupRuns(selectedVerses);
-  const body = runs.map(r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`).join(', ');
-  return `${currentBook.name} ${currentChapter}:${body}`;
+// ✅ Helper nama kitab: LABEL ikut bahasa, KEY selalu ID (stabil)
+function getBookDisplayName() {
+  if (!currentBook) return '';
+  if (currentLang === 'tp') return currentBook.name_tp || currentBook.name;
+  if (currentLang === 'both') return currentBook.name_tp ? `${currentBook.name} | ${currentBook.name_tp}` : currentBook.name;
+  return currentBook.name;
 }
+function getBookIdName() { return currentBook ? currentBook.name : ''; }
+
+function buildRef(name, nums) {
+  const runs = groupRuns(nums);
+  const body = runs.map(r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`).join(', ');
+  return `${name} ${currentChapter}:${body}`;
+}
+function selectionRefLabel() { return buildRef(getBookDisplayName(), selectedVerses); } // untuk TAMPILAN
+function selectionRefKey()  { return buildRef(getBookIdName(),      selectedVerses); } // untuk KEY (bookmark/note)
 
 function updateActionSheet() {
   const sheet = document.getElementById('verse-action-sheet');
-  const overlay = document.getElementById('verse-overlay');
   const label = document.getElementById('vas-ref');
   if (selectedVerses.size === 0) {
     sheet.classList.remove('show');
-    overlay.classList.remove('show');
     return;
   }
   label.innerText = selectionRefLabel();
   sheet.classList.add('show');
-  overlay.classList.add('show');
-  // update tombol Tandai
   const btn = document.getElementById('vas-bookmark-btn');
-  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.ref === `${currentBook.name} ${currentChapter}:${n}`));
+  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.ref === `${getBookIdName()} ${currentChapter}:${n}`));
   btn.classList.toggle('vas-done', allMarked);
   document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
-}
+    }
 
 function clearSelection() {
   selectedVerses.clear();
@@ -3732,7 +3748,7 @@ function getSelectedVerseData() {
   const nums = [...selectedVerses].sort((a, b) => a - b);
   return nums.map(n => {
     const v = currentChapterData[n];
-    return v ? { num: n, id: v.id, tp: v.tp, ref: `${currentBook.name} ${currentChapter}:${n}` } : null;
+    return v ? { num: n, id: v.id, tp: v.tp, ref: `${getBookIdName()} ${currentChapter}:${n}` } : null;
   }).filter(Boolean);
 }
 
@@ -3775,9 +3791,8 @@ function selBookmark() {
 function selNote() {
   const data = getSelectedVerseData();
   if (!data.length) return;
-  const ref = data.length === 1 ? data[0].ref : selectionRefLabel();
-  openNoteModal(ref);
-}
+  openNoteModal(selectionRefKey(), selectionRefLabel());
+  }
 
 // ============ AUDIO (TTS) ============
 function playVerseAudio(verse) {
@@ -4013,9 +4028,9 @@ async function goToBookmark(bookId, chapter) {
 }
 
 let currentNoteRef = null;
-function openNoteModal(ref) {
+function openNoteModal(ref, displayRef) {
   currentNoteRef = ref;
-  document.getElementById('note-modal-ref').innerText = ref;
+  document.getElementById('note-modal-ref').innerText = displayRef || ref;
   document.getElementById('note-textarea').value = notes[ref] || '';
   document.getElementById('note-delete-btn').style.display = notes[ref] ? 'inline-block' : 'none';
   document.getElementById('note-modal').classList.add('show');
