@@ -83,55 +83,13 @@
       border: 1px solid #3a4260 !important;
     }
 
-    [data-theme="dark"][data-color="blue"] {
-      --accent: #4a6fa5;
-      --accent-light: #6b8fc7;
-      --accent-rgb: 74, 111, 165;
-    }
-
-    [data-theme="dark"][data-color="green"] {
-      --accent: #4a8b6e;
-      --accent-light: #6ba88e;
-      --accent-rgb: 74, 139, 110;
-    }
-
-    [data-theme="dark"][data-color="red"] {
-      --accent: #a54a4a;
-      --accent-light: #c76b6b;
-      --accent-rgb: 165, 74, 74;
-    }
-
-    [data-theme="dark"][data-color="purple"] {
-      --accent: #7a5fa5;
-      --accent-light: #9a7fc7;
-      --accent-rgb: 122, 95, 165;
-    }
-
-    [data-theme="dark"][data-color="orange"] {
-      --accent: #a56a4a;
-      --accent-light: #c78a6b;
-      --accent-rgb: 165, 106, 74;
-    }
-
-    [data-theme="dark"][data-color="teal"] {
-      --accent: #4a8b8b;
-      --accent-light: #6ba8a8;
-      --accent-rgb: 74, 139, 139;
-    }
-
-    [data-theme="dark"][data-color="sepia"] {
-      --bg-primary: #2a2520;
-      --bg-secondary: #352f28;
-      --bg-tertiary: #403a32;
-      --text-primary: #e8dcc8;
-      --text-secondary: #c8b898;
-      --text-muted: #988868;
-      --verse-bg: #352f28;
-      --accent: #a08860;
-      --accent-light: #c0a880;
-      --accent-rgb: 160, 136, 96;
-      --border: #4a4238;
-    }
+    [data-theme="dark"][data-color="blue"] { --accent: #5d8fd6; --accent-light: #7fa8e8; --accent-rgb: 93, 143, 214; }
+    [data-theme="dark"][data-color="green"] { --accent: #45b787; --accent-light: #6fd0a5; --accent-rgb: 69, 183, 135; }
+    [data-theme="dark"][data-color="red"] { --accent: #e05252; --accent-light: #f07a7a; --accent-rgb: 224, 82, 82; }
+    [data-theme="dark"][data-color="purple"] { --accent: #9b7fd4; --accent-light: #b39ae0; --accent-rgb: 155, 127, 212; }
+    [data-theme="dark"][data-color="orange"] { --accent: #e07a4a; --accent-light: #f09a6b; --accent-rgb: 224, 122, 74; }
+    [data-theme="dark"][data-color="teal"] { --accent: #3fb5b5; --accent-light: #6fd0d0; --accent-rgb: 63, 181, 181; }
+    [data-theme="dark"][data-color="sepia"] { --bg-primary: #2a2520; --bg-secondary: #352f28; --bg-tertiary: #403a32; --text-primary: #f0e6d2; --text-secondary: #d8c8a8; --text-muted: #b0a080; --verse-bg: #352f28; --accent: #c9a86a; --accent-light: #e0c088; --accent-rgb: 201, 168, 106; --border: #4a4238; }
 
     * {
       box-sizing: border-box;
@@ -1451,6 +1409,16 @@
     .color-dot[data-color="sepia"] {
       background: #8b6f47;
     }
+    /* Titik warna versi cerah untuk mode gelap */
+[data-theme="dark"] .color-dot[data-color="blue"] { background: #5d8fd6; }
+[data-theme="dark"] .color-dot[data-color="green"] { background: #45b787; }
+[data-theme="dark"] .color-dot[data-color="red"] { background: #e05252; }
+[data-theme="dark"] .color-dot[data-color="purple"] { background: #9b7fd4; }
+[data-theme="dark"] .color-dot[data-color="orange"] { background: #e07a4a; }
+[data-theme="dark"] .color-dot[data-color="teal"] { background: #3fb5b5; }
+[data-theme="dark"] .color-dot[data-color="sepia"] { background: #c9a86a; }
+
+    [data-theme="dark"] .color-dot.active { border-color: #e2e8f0; }
 
     .bookmark-item,
     .note-item {
