@@ -481,6 +481,51 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   background: rgba(255,255,255,0.15); border-radius: 10px;
   padding: 12px; border-left: 3px solid rgba(255,255,255,0.6);
 }
+
+  /* ============ VERSE SELECTION & ACTION SHEET ============ */
+.verse, .verse-flow-text { cursor: pointer; }
+.verse.verse-selected { background: rgba(var(--accent-rgb), 0.10) !important; }
+.verse-flow-text.verse-selected {
+  background: rgba(var(--accent-rgb), 0.14);
+  border-radius: 3px;
+}
+.verse.verse-selected .verse-text,
+.verse-flow-text.verse-selected {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+.verse-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 950; display: none; }
+.verse-overlay.show { display: block; }
+.verse-action-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 960;
+  background: var(--bg-secondary);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -6px 24px var(--shadow-strong);
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+  transform: translateY(110%);
+  transition: transform 0.28s cubic-bezier(.2,.8,.2,1);
+}
+.verse-action-sheet.show { transform: translateY(0); }
+.vas-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 4px auto 12px; }
+.vas-ref {
+  display: block; width: max-content; max-width: 100%; margin: 0 auto 16px;
+  padding: 6px 16px; border-radius: 20px;
+  background: var(--bg-tertiary); color: var(--text-primary);
+  font-size: 14px; font-weight: 700; text-align: center;
+}
+.vas-actions { display: flex; gap: 10px; }
+.vas-btn {
+  flex: 1; border: none; background: var(--bg-tertiary); color: var(--text-primary);
+  border-radius: 12px; padding: 12px 6px; font-size: 12px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+  font-family: inherit; transition: transform .15s, background .2s;
+}
+.vas-btn:active { transform: scale(.95); }
+.vas-btn .vas-ico { font-size: 22px; }
+.vas-btn.vas-done { background: rgba(16,185,129,0.15); color: var(--success); }
   
 </style>
 </head>
@@ -749,15 +794,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   <button class="nav-item" onclick="navTo('view-notes', this)"><span class="nav-item-icon">📝</span><span class="nav-item-label">Catatan</span></button>
 </div>
 
-<div class="context-menu" id="context-menu">
-  <button class="context-menu-item" onclick="ctxAction('play')"><span class="icon">🔊</span><span>Dengarkan</span></button>
-  <button class="context-menu-item" onclick="ctxAction('bookmark')"><span class="icon">⭐</span><span id="ctx-bookmark-label">Tandai</span></button>
-  <div class="context-menu-divider"></div>
-  <button class="context-menu-item" onclick="ctxAction('copy')"><span class="icon">📋</span><span>Salin</span></button>
-  <button class="context-menu-item" onclick="ctxAction('share')"><span class="icon">📤</span><span>Bagikan</span></button>
-  <div class="context-menu-divider"></div>
-  <button class="context-menu-item" onclick="ctxAction('note')"><span class="icon">📝</span><span id="ctx-note-label">Tambah Catatan</span></button>
-</div>
+
 
 <div class="modal-overlay" id="note-modal">
   <div class="modal">
@@ -772,9 +809,17 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   </div>
 </div>
 
-<div class="audio-indicator" id="audio-indicator">
-  <span>🔊 Sedang memutar...</span>
-  <button onclick="stopAudio()">⏹</button>
+<!-- 📋 VERSE ACTION SHEET -->
+<div class="verse-overlay" id="verse-overlay" onclick="clearSelection()"></div>
+<div class="verse-action-sheet" id="verse-action-sheet">
+  <div class="vas-handle"></div>
+  <span class="vas-ref" id="vas-ref"></span>
+  <div class="vas-actions">
+    <button class="vas-btn" id="vas-bookmark-btn" onclick="selBookmark()"><span class="vas-ico">🔖</span><span id="vas-bookmark-label">Tandai</span></button>
+    <button class="vas-btn" onclick="selNote()"><span class="vas-ico">📝</span><span>Catatan</span></button>
+    <button class="vas-btn" onclick="selShare()"><span class="vas-ico">📤</span><span>Bagikan</span></button>
+    <button class="vas-btn" onclick="selCopy()"><span class="vas-ico">📋</span><span>Salin</span></button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1497,7 +1542,7 @@ async function init() {
     renderDailyVerseCard(); // ✅ Render card ayat harian di beranda
     renderGreeting(); // ✅ Render sambutan
     checkNotificationPermission();
-    setupContextMenu();
+    setupVerseSelection();
     
     updateSplashProgress(90, 'Hampir selesai...');
     await new Promise(resolve => setTimeout(resolve, 300));
@@ -1524,48 +1569,128 @@ window.addEventListener('popstate', (e) => {
   else { canExit = true; showToast('⚠️ Tekan tombol back sekali lagi untuk keluar'); history.pushState({ trap: true }, '', location.href); exitTimer = setTimeout(() => { canExit = false; }, 2500); }
 });
 
-// ============ CONTEXT MENU ============
-function setupContextMenu() {
-  let touchStartTime = 0; let touchStartPos = { x: 0, y: 0 }; let touchMoved = false;
-  document.addEventListener('contextmenu', (e) => { const verse = e.target.closest('.verse'); if (verse) { e.preventDefault(); showContextMenu(e.clientX, e.clientY, verse); } });
-  document.addEventListener('touchstart', (e) => { const verse = e.target.closest('.verse'); if (verse) { touchMoved = false; touchStartTime = Date.now(); touchStartPos = { x: e.touches[0].clientX, y: e.touches[0].clientY }; isLongPress = false; longPressTimer = setTimeout(() => { isLongPress = true; showContextMenu(touchStartPos.x, touchStartPos.y, verse); if (navigator.vibrate) navigator.vibrate(50); }, 800); } }, { passive: true });
-  document.addEventListener('touchmove', (e) => { const touch = e.touches[0]; const dx = Math.abs(touch.clientX - touchStartPos.x); const dy = Math.abs(touch.clientY - touchStartPos.y); if (dx > 15 || dy > 15) { touchMoved = true; clearTimeout(longPressTimer); } }, { passive: true });
-  document.addEventListener('touchend', () => { clearTimeout(longPressTimer); const touchDuration = Date.now() - touchStartTime; if (touchDuration < 800 || touchMoved) isLongPress = false; setTimeout(() => { isLongPress = false; }, 200); }, { passive: true });
-  document.addEventListener('touchcancel', () => { clearTimeout(longPressTimer); isLongPress = false; });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.context-menu')) hideContextMenu(); });
-  document.addEventListener('selectstart', (e) => { if (isLongPress) e.preventDefault(); });
+// ============ VERSE SELECTION (TAP) & ACTION SHEET ============
+let selectedVerses = new Set();
+let _pressPos = { x: 0, y: 0 };
+
+function setupVerseSelection() {
+  const c = document.getElementById('verses-container');
+  if (!c) return;
+  c.addEventListener('pointerdown', (e) => { _pressPos = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  c.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-vnum]');
+    if (!el) return;
+    // abaikan kalau user sedang drag / seleksi teks
+    const moved = Math.hypot(e.clientX - _pressPos.x, e.clientY - _pressPos.y);
+    if (moved > 12) return;
+    if (window.getSelection().toString()) return;
+    toggleVerseSelect(parseInt(el.dataset.vnum));
+  });
 }
 
-function showContextMenu(x, y, verseEl) {
-  contextTarget = verseEl.dataset.ref;
-  const menu = document.getElementById('context-menu');
-  const isBookmarked = bookmarks.some(b => b.ref === contextTarget);
-  document.getElementById('ctx-bookmark-label').innerText = isBookmarked ? 'Hapus Markah' : 'Tandai';
-  const hasNote = notes[contextTarget];
-  document.getElementById('ctx-note-label').innerText = hasNote ? 'Edit Catatan' : 'Tambah Catatan';
-  const menuWidth = 200; const menuHeight = 280;
-  let posX = x; let posY = y;
-  if (x + menuWidth > window.innerWidth) posX = window.innerWidth - menuWidth - 10;
-  if (y + menuHeight > window.innerHeight) posY = window.innerHeight - menuHeight - 10;
-  if (posX < 10) posX = 10; if (posY < 10) posY = 10;
-  menu.style.left = posX + 'px'; menu.style.top = posY + 'px'; menu.classList.add('show');
+function toggleVerseSelect(num) {
+  if (selectedVerses.has(num)) selectedVerses.delete(num);
+  else selectedVerses.add(num);
+  // refresh class tanpa re-render penuh
+  document.querySelectorAll('#verses-container [data-vnum]').forEach(el => {
+    el.classList.toggle('verse-selected', selectedVerses.has(parseInt(el.dataset.vnum)));
+  });
+  updateActionSheet();
 }
-function hideContextMenu() { document.getElementById('context-menu').classList.remove('show'); }
 
-function ctxAction(action) {
-  hideContextMenu();
-  if (!contextTarget) return;
-  const [bookNameChapter, verseNum] = contextTarget.split(':');
-  const bookName = bookNameChapter.split(' ').slice(0, -1).join(' ');
-  const chapter = parseInt(bookNameChapter.split(' ').pop());
-  const verse = currentChapterData[verseNum];
-  switch(action) {
-    case 'play': playVerseAudio(verse); break;
-    case 'bookmark': toggleBookmark(contextTarget, verse.id, verse.tp, bookName, chapter); break;
-    case 'copy': copyVerse(contextTarget, verse.id); break;
-    case 'share': shareVerse(contextTarget, verse.id); break;
-    case 'note': openNoteModal(contextTarget); break;
+function groupRuns(nums) {
+  const a = [...nums].sort((x, y) => x - y);
+  const runs = [];
+  let s = a[0], p = a[0];
+  for (let i = 1; i < a.length; i++) {
+    if (a[i] === p + 1) { p = a[i]; }
+    else { runs.push([s, p]); s = p = a[i]; }
   }
+  runs.push([s, p]);
+  return runs;
+}
+
+function selectionRefLabel() {
+  if (!currentBook || selectedVerses.size === 0) return '';
+  const runs = groupRuns(selectedVerses);
+  const body = runs.map(r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`).join(', ');
+  return `${currentBook.name} ${currentChapter}:${body}`;
+}
+
+function updateActionSheet() {
+  const sheet = document.getElementById('verse-action-sheet');
+  const overlay = document.getElementById('verse-overlay');
+  const label = document.getElementById('vas-ref');
+  if (selectedVerses.size === 0) {
+    sheet.classList.remove('show');
+    overlay.classList.remove('show');
+    return;
+  }
+  label.innerText = selectionRefLabel();
+  sheet.classList.add('show');
+  overlay.classList.add('show');
+  // update tombol Tandai
+  const btn = document.getElementById('vas-bookmark-btn');
+  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.ref === `${currentBook.name} ${currentChapter}:${n}`));
+  btn.classList.toggle('vas-done', allMarked);
+  document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
+}
+
+function clearSelection() {
+  selectedVerses.clear();
+  document.querySelectorAll('#verses-container .verse-selected').forEach(el => el.classList.remove('verse-selected'));
+  updateActionSheet();
+}
+
+function getSelectedVerseData() {
+  const nums = [...selectedVerses].sort((a, b) => a - b);
+  return nums.map(n => {
+    const v = currentChapterData[n];
+    return v ? { num: n, id: v.id, tp: v.tp, ref: `${currentBook.name} ${currentChapter}:${n}` } : null;
+  }).filter(Boolean);
+}
+
+function selCopy() {
+  const data = getSelectedVerseData();
+  if (!data.length) return;
+  const text = data.map(v => `${v.num}. ${v.id}`).join('\n') + `\n\n— ${selectionRefLabel()}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { showToast('📋 Disalin'); clearSelection(); });
+  else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('📋 Disalin'); clearSelection(); }
+}
+
+function selShare() {
+  const data = getSelectedVerseData();
+  if (!data.length) return;
+  const text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n') + `\n\n— ${selectionRefLabel()}\nDari Aplikasi Alkitab ID & Tok Pisin`;
+  if (navigator.share) navigator.share({ title: selectionRefLabel(), text });
+  else selCopy();
+}
+
+function selBookmark() {
+  const data = getSelectedVerseData();
+  let added = 0;
+  data.forEach(v => {
+    if (!bookmarks.some(b => b.ref === v.ref)) {
+      bookmarks.push({ ref: v.ref, id: v.id, tp: v.tp, bookId: currentBook.id, chapter: currentChapter });
+      added++;
+    }
+  });
+  localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+  showToast(added > 0 ? `⭐ ${added} ayat ditandai` : 'Markah dihapus');
+  updateActionSheet();
+  if (added === 0) { // toggle-off: hapus semua terpilih
+    data.forEach(v => { const i = bookmarks.findIndex(b => b.ref === v.ref); if (i > -1) bookmarks.splice(i, 1); });
+    localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+    showToast('Markah dihapus');
+    updateActionSheet();
+  }
+}
+
+function selNote() {
+  const data = getSelectedVerseData();
+  if (!data.length) return;
+  const ref = data.length === 1 ? data[0].ref : selectionRefLabel();
+  openNoteModal(ref);
 }
 
 // ============ AUDIO (TTS) ============
@@ -1624,6 +1749,7 @@ function jumpToChapter() { const input = document.getElementById('jump-input'); 
 // ============ OPEN CHAPTER ============
 function openChapter(num) {
   currentChapter = num;
+  clearSelection();
   if (!currentBook || !currentBook.data) { console.error('❌ currentBook.data tidak ada!'); return; }
   showLoading('Memuat pasal ' + num + '...');
   showSkeletonVerses('verses-container', 5);
@@ -1691,8 +1817,7 @@ function renderVerses(verses) {
       if (pericope) html += buildPericopeHTML(pericope);
       const ref = `${currentBook.name} ${currentChapter}:${v.number}`;
       const isBookmarked = bookmarks.some(b => b.ref === ref);
-      const hasNote = notes[ref];
-      html += `<div class="verse ${isBookmarked ? 'bookmarked' : ''} ${hasNote ? 'has-note' : ''}" data-ref="${ref}"><div class="verse-number">${v.number}</div><div class="verse-content"><div class="verse-text verse-id-text show">${v.id || ''}</div><div class="verse-text verse-tp-text show">${v.tp || ''}</div>${hasNote ? `<div class="verse-note-indicator">📝 Ada catatan</div>` : ''}</div></div>`;
+      html += `<div class="verse ${isBookmarked ? 'bookmarked' : ''} ${hasNote ? 'has-note' : ''} ${selectedVerses.has(v.number) ? 'verse-selected' : ''}" data-ref="${ref}" data-vnum="${v.number}">`
     });
     container.innerHTML = html;
   } else {
@@ -1705,9 +1830,10 @@ function renderVerses(verses) {
       midThemes.forEach(mt => { if (mt.verse_start === v.number && !shownMidThemes.has(mt.verse_start)) { html += buildMidThemeHTML(mt); shownMidThemes.add(mt.verse_start); } });
       const pericope = pericopes.find(p => p.start === v.number && shouldShowPericope(p));
       if (pericope) html += buildPericopeHTML(pericope);
-      if (isFirstVerse) { html += `<span class="verse-drop-cap">${currentChapter}</span><span class="verse-flow-text">${text}</span> `; isFirstVerse = false; }
-      else { html += `<span class="verse-sup-num">${v.number}</span><span class="verse-flow-text">${text}</span> `; }
-    });
+      const selCls = selectedVerses.has(v.number) ? ' verse-selected' : '';
+      if (isFirstVerse) { html += `<span class="verse-drop-cap">${currentChapter}</span><span class="verse-flow-text${selCls}" data-vnum="${v.number}">${text}</span> `; isFirstVerse = false; }
+      else { html += `<span class="verse-sup-num">${v.number}</span><span class="verse-flow-text${selCls}" data-vnum="${v.number}">${text}</span> `; }
+        });
     container.innerHTML = `<div class="verse-flow-container">${html}</div>`;
   }
 }
@@ -2068,6 +2194,7 @@ function setColorTheme(color) {
 }
 
 function showView(id) {
+  if (id !== 'view-reading') clearSelection();
   const floatingNav = document.querySelector('.floating-nav');
   if (floatingNav) floatingNav.classList.remove('at-bottom');
   const bottomNav = document.querySelector('.bottom-nav');
