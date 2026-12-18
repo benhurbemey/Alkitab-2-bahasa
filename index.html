@@ -1717,20 +1717,24 @@ function highlightText(text, query) {
   const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
   return text.replace(regex, '<span class="highlight">$1</span>');
 }
-async function doSearch() {
+
+  async function doSearch() {
   clearTimeout(searchTimeout);
   const query = document.getElementById('search-input').value.trim();
   const container = document.getElementById('search-results');
   const statsEl = document.getElementById('search-stats');
+  
   if (query.length < 1) {
     container.innerHTML = '<div class="loading">Ketik minimal 1 huruf untuk mencari...</div>';
     if (statsEl) statsEl.innerText = '';
     return;
   }
+  
   container.innerHTML = '<div class="loading">🔍 Mencari ayat...</div>';
   const results = [];
   const lowerQuery = query.toLowerCase();
   const escapedQuery = escapeRegex(query);
+  
   searchTimeout = setTimeout(() => {
     bibleData.forEach(book => {
       book.chapters.forEach(chapter => {
@@ -1739,26 +1743,71 @@ async function doSearch() {
           const textTp = (verse.tp || '');
           let match = false;
           let displayText = '';
+          let matchedLang = 'id';
+          
+          // Cek bahasa Indonesia dulu
           if (searchLang === 'id' || searchLang === 'all') {
-            if (textId.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textId, escapedQuery); }
+            if (textId.toLowerCase().includes(lowerQuery)) { 
+              match = true; 
+              displayText = highlightText(textId, escapedQuery);
+              matchedLang = 'id';
+            }
           }
+          
+          // Kalau belum match, cek Tok Pisin
           if (!match && (searchLang === 'tp' || searchLang === 'all')) {
-            if (textTp.toLowerCase().includes(lowerQuery)) { match = true; displayText = highlightText(textTp, escapedQuery); }
+            if (textTp.toLowerCase().includes(lowerQuery)) { 
+              match = true; 
+              displayText = highlightText(textTp, escapedQuery);
+              matchedLang = 'tp';
+            }
           }
+          
           if (match) {
-            results.push({ bookId: book.id, bookName: book.name_id, chapter: chapter.number, verseNum: verse.number, text: displayText, ref: `${book.name_id} ${chapter.number}:${verse.number}` });
+            // ✅ FIX: Nama kitab disesuaikan dengan bahasa yang match
+            let bookNameDisplay = book.name_id;
+            if (matchedLang === 'tp') {
+              bookNameDisplay = book.name_tp || book.name_id;
+            }
+            
+            results.push({
+              bookId: book.id, 
+              bookName: book.name_id,
+              bookNameTp: book.name_tp,
+              bookNameDisplay: bookNameDisplay,
+              chapter: chapter.number,
+              verseNum: verse.number, 
+              text: displayText,
+              ref: `${bookNameDisplay} ${chapter.number}:${verse.number}`,
+              matchedLang: matchedLang
+            });
           }
         });
       });
     });
+    
     if (statsEl) statsEl.innerText = results.length > 0 ? `✅ Ditemukan ${results.length} ayat` : '';
-    if (results.length === 0) { container.innerHTML = '<div class="loading">😕 Tidak ada ayat yang ditemukan.</div>'; hideLoading(); return; }
+    if (results.length === 0) { 
+      container.innerHTML = '<div class="loading">😕 Tidak ada ayat yang ditemukan.</div>'; 
+      hideLoading(); 
+      return; 
+    }
+    
     const limited = results.slice(0, 50);
-    container.innerHTML = limited.map(r => `<div class="search-result-item" onclick="goToVerse('${r.bookId}', ${r.chapter}, ${r.verseNum})"><div class="search-ref">📖 ${r.ref}</div><div class="search-text">${r.text}</div></div>`).join('');
-    if (results.length > 50) { container.innerHTML += `<div class="loading" style="margin-top:10px;">⚠️ Menampilkan 50 dari ${results.length} hasil. Persempit kata kunci Anda.</div>`; }
+    container.innerHTML = limited.map(r => `
+      <div class="search-result-item" onclick="goToVerse('${r.bookId}', ${r.chapter}, ${r.verseNum})">
+        <div class="search-ref">📖 ${r.ref}</div>
+        <div class="search-text">${r.text}</div>
+      </div>
+    `).join('');
+    
+    if (results.length > 50) { 
+      container.innerHTML += `<div class="loading" style="margin-top:10px;">⚠️ Menampilkan 50 dari ${results.length} hasil. Persempit kata kunci Anda.</div>`; 
+    }
     hideLoading();
   }, 500);
-}
+  }
+
 async function goToVerse(bookId, chapter, verseNum) {
   const bookData = bibleData.find(b => b.id === bookId);
   if (!bookData) return;
