@@ -672,6 +672,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   </div>
   <div class="settings-panel">
     <h3>🔔 Notifikasi</h3>
+    <div class="setting-row"><span class="setting-label">🔔 Notifikasi Ayat Harian (08.00)</span><button class="font-btn" onclick="requestNotificationPermission()" style="width:auto; padding:0 12px;">Aktifkan</button></div>
     <div class="setting-row"><span class="setting-label">📜 Ayat Harian di Beranda</span><label class="switch"><input type="checkbox" id="daily-verse-toggle" onchange="toggleDailyVerse()" checked><span class="slider"></span></label></div>
   </div>
   <div class="settings-panel">
@@ -2040,6 +2041,7 @@ function clearChapterCache() {
 }
 
 init();
+  setInterval(renderGreeting, 60000); // cek tiap menit, ganti ucapan saat ganti waktu
 </script>
 
 <!-- Register Service Worker -->
