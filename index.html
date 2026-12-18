@@ -825,6 +825,141 @@ let previousViewBeforeSearch = 'view-home';
 let currentDailyVerse = null;
 let dailyVerseLiked = false;
 
+
+
+  // ============ 🌅 SAMBUTAN + RENUNGAN HARIAN (AI-GENERATED) ============
+const DAILY_QUOTES = [
+"Tuhan tidak pernah terlambat; waktu-Nya selalu tepat. (Pkh 3:11)",
+"Iman bukan berarti tanpa takut, tapi tetap melangkah bersama Tuhan.",
+"Doa mengubah keadaan, karena doa mengubah hati kita terlebih dahulu.",
+"Di lembah kelam, gada-Nya tetap menuntun. (Mzm 23:4)",
+"Kekuatanmu hari ini berasal dari kasih setia-Nya kemarin. (Rat 3:23)",
+"Bersukacitalah dalam Tuhan, sumber kekuatanmu. (Neh 8:10)",
+"Serahkan bebanmu kepada-Nya; Dia peduli. (1Ptr 5:7)",
+"Tuhan mendengar bahkan doa yang tak terucap. (Rm 8:26)",
+"Kesabaran adalah iman yang menolak menyerah.",
+"Firman-Nya pelita bagi kakimu. (Mzm 119:105)",
+"Kasih Tuhan lebih tinggi dari segala masalahmu.",
+"Hari ini adalah karunia; syukuri sebelum meminta esok.",
+"Saat lututmu menyentuh lantai, hatimu menyentuh surga.",
+"Tuhan menyiapkan jalan di padang gurun. (Yes 43:19)",
+"Kerendahan hati membuka pintu yang kesombongan tutup.",
+"Pengampunan membebaskan dua jiwa: yang salah dan yang tersakiti.",
+"Janji Tuhan tidak pernah kedaluwarsa.",
+"Damai sejahtera-Nya bukan berarti tanpa badai. (Yoh 16:33)",
+"Sekecil apa pun benih iman, mampu memindahkan gunung.",
+"Tuhan menguatkan yang lelah. (Yes 40:31)",
+"Hidup yang diubahkan adalah khotbah paling jujur.",
+"Iman melihat yang tak terlihat, memegang yang tak tersentuh.",
+"Bersyukur saat gelap, maka terang terasa lebih manis.",
+"Tuhan tidak memanggil yang mampu, Dia mampu membuat yang dipanggil. (2Kor 12:9)",
+"Kata-katamu bisa menjadi berkat bagi orang lain hari ini.",
+"Waktu Tuhan adalah waktu terbaik, meski tak kita pahami.",
+"Salib membuktikan kasih-Nya lebih besar dari dosamu.",
+"Setiap pagi adalah undangan baru untuk percaya. (Mzm 30:6)",
+"Kekuatan sejati lahir dari hati yang berserah.",
+"Tuhan menulis lurus lewat garis hidup yang bengkok.",
+"Doa orang benar sangat kuasanya. (Yak 5:16)",
+"Jangan takut; Dia yang memulai akan menyelesaikan. (Flp 1:6)",
+"Kasih tidak mencari dirinya sendiri. (1Kor 13:5)",
+"Hari esok adalah milik Tuhan; hari ini milik iman.",
+"Beban terasa ringan saat dipikul bersama Yesus. (Mat 11:28)",
+"Tuhan dekat pada yang patah hati. (Mzm 34:18)",
+"Syukur mengubah apa yang ada menjadi cukup.",
+"Iman bukan perasaan, tapi keputusan untuk taat.",
+"Firman-Nya hidup dan tajam. (Ibr 4:12)",
+"Kemenanganmu lahir dari ketaatan kecil hari ini.",
+"Tuhan memberi nyanyian baru di tengah malam. (Mzm 42:9)",
+"Jangan biarkan masa lalu mencuri panggilanmu.",
+"Kasih karunia cukup untuk hari ini saja. (Mat 6:34)",
+"Saat kamu lemah, di situ kuasa-Nya sempurna.",
+"Doa adalah napas jiwa yang percaya.",
+"Tuhan menuntun yang tersesat pulang. (Luk 15:20)",
+"Hati yang tenang adalah bukti iman yang tumbuh.",
+"Berkat Tuhan mengalir lewat tangan yang memberi.",
+"Kesetiaan kecil hari ini membangun mahkota besar esok.",
+"Tuhan tidak pernah meninggalkanmu. (Ibr 13:5)",
+"Cahaya imammu layak dilihat dunia. (Mat 5:16)",
+"Air mata yang ditabur akan dituai dalam sorak. (Mzm 126:5)",
+"Rencana-Nya lebih indah dari ketakutanmu. (Yer 29:11)",
+"Berserah bukan menyerah; itu percaya pada Ahlinya.",
+"Tuhan menyembuhkan yang remuk redam. (Mzm 147:3)",
+"Setiap ujian adalah undangan untuk bertumbuh.",
+"Kasih Tuhan bertahan lebih lama dari kesalahanku.",
+"Iman yang sejati bekerja lewat kasih. (Gal 5:6)",
+"Hari ini Tuhan memanggil: ikutlah Aku.",
+"Damai-Nya menjaga hati dan pikiranmu. (Flp 4:7)",
+"Tuhan membuka jalan yang tak terlihat mata.",
+"Syukur adalah kunci pintu berkat.",
+"Jangan takut, sebab Aku menyertai engkau. (Yes 41:10)",
+"Kekuatanmu ada dalam tenang dan percaya. (Yes 30:15)",
+"Doa yang tulus selalu mendapat jawaban terbaik.",
+"Tuhan mengubah duka menjadi tari. (Mzm 30:12)",
+"Hidup singkat; buatlah berarti untuk Kerajaan.",
+"Cahaya salib menembus kegelapan terpekat.",
+"Tuhan memberi kekuatan kepada yang letih. (Yes 40:29)",
+"Iman mempercayai janji sebelum melihat bukti.",
+"Kasih-Nya lebih dalam dari lautan, lebih tinggi dari langit.",
+"Serahkan jalanmu kepada Tuhan, percayalah. (Mzm 37:5)",
+"Hari ini anugerah; jangan sia-siakan.",
+"Tuhan mendengar seruan orang-orang-Nya. (Mzm 145:18)",
+"Ketaatan kecil membuka mukjizat besar.",
+"Dalam kelemahan kita, kuasa-Nya menjadi nyata.",
+"Tuhan memulihkan tahun-tahun yang hilang. (Yl 2:25)",
+"Bersukacitalah selalu dalam Tuhan. (Flp 4:4)",
+"Iman adalah dasar dari segala yang diharapkan. (Ibr 11:1)",
+"Tuhan adalah gembalaku, takkan kekurangan. (Mzm 23:1)",
+"Kasih karunia-Nya cukup bagimu. (2Kor 12:9)",
+"Doa mengubah hati, hati mengubah hidup.",
+"Tuhan menyertai sampai akhir zaman. (Mat 28:20)",
+"Hiduplah sebagai terang di tengah gelap.",
+"Pengharapan kepada Tuhan tidak pernah mengecewakan.",
+"Setiap langkahmu ditopang kasih setia-Nya.",
+"Iman yang besar lahir dari hati yang percaya.",
+"Tuhan menuntunmu ke air yang tenang. (Mzm 23:2)",
+"Bersyukurlah dalam segala hal. (1Tes 5:18)",
+"Kasih Tuhan baru setiap pagi. (Rat 3:22-23)",
+"Kuatkanlah dan teguhkanlah hatimu. (1Kor 16:13)",
+"Doa adalah senjata orang percaya.",
+"Tuhan dekat bagi yang mencari-Nya. (Yer 29:13)",
+"Dalam badai, Yesus tetap berkuasa.",
+"Imanmu adalah kemenangan atas dunia. (1Yoh 5:4)",
+"Tuhan menulis namamu di telapak tangan-Nya. (Yes 49:16)",
+"Hari ini percayalah; esok lihatlah kemuliaan-Nya."
+];
+
+function getTimeGreeting() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 11) return { t: 'Selamat Pagi', i: '🌅', c: 'morning' };
+  if (h >= 11 && h < 15) return { t: 'Selamat Siang', i: '☀️', c: 'noon' };
+  if (h >= 15 && h < 18) return { t: 'Selamat Sore', i: '🌇', c: 'evening' };
+  return { t: 'Selamat Malam', i: '🌙', c: 'night' };
+}
+
+function renderGreeting() {
+  const card = document.getElementById('greeting-card');
+  if (!card) return;
+  const g = getTimeGreeting();
+  card.className = 'greeting-card ' + g.c;
+  document.getElementById('greeting-icon').innerText = g.i;
+  document.getElementById('greeting-title').innerText = g.t;
+  const name = localStorage.getItem('userName') || 'Teman Alkitab';
+  document.getElementById('greeting-name').innerText = name + ' ✏️';
+  const quote = DAILY_QUOTES[getDailySeed() % DAILY_QUOTES.length];
+  document.getElementById('greeting-quote').innerText = '✦ ' + quote;
+}
+
+function editUserName() {
+  const n = prompt('Siapa nama panggilanmu?', localStorage.getItem('userName') || '');
+  if (n !== null) {
+    localStorage.setItem('userName', n.trim() || 'Teman Alkitab');
+    renderGreeting();
+    showToast('✅ Nama tersimpan');
+  }
+}
+
+  
+
 function getDailySeed() {
   const today = new Date();
   return today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
