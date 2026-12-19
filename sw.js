@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alkitab-id-tp-v12';
+const CACHE_NAME = 'alkitab-id-tp-v13';
 
 const urlsToCache = [
   './',
