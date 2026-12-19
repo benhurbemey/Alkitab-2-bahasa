@@ -3872,7 +3872,9 @@ function selBookmark() {
 function selNote() {
   const data = getSelectedVerseData();
   if (!data.length) return;
-  openNoteModal(selectionRefKey(), selectionRefLabel());
+  // ✅ Pakai selectionRefLabel() saja (sudah ada)
+  const ref = data.length === 1 ? data[0].ref : selectionRefLabel();
+  openNoteModal(ref);
   }
 
 // ============ AUDIO (TTS) ============
