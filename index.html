@@ -2531,7 +2531,7 @@
 .verse-info-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 10px 0;
   border-bottom: 1px solid rgba(255,255,255,0.2);
 }
@@ -2541,12 +2541,13 @@
   font-size: 13px;
   font-weight: 600;
   opacity: 0.9;
-  min-width: 90px;
-}
-.verse-info-version {
-  font-size: 15px;
+  min-width: 72px;   /* ✅ dari 90px → 72px, beri ruang untuk teks versi */
+  }
+  .verse-info-version {
+  font-size: 14px;   /* ✅ dari 15px → 14px */
   font-weight: 800;
   flex: 1;
+  white-space: nowrap; /* ✅ PAKSA 1 baris, tidak wrap */
 }
 .verse-info-note {
   font-size: 11px;
