@@ -2496,6 +2496,68 @@
     .verse-text.hide {
       display: none;
     }
+
+    /* ============ 📖 CARD INFO VERSI TERJEMAHAN ============ */
+.verse-info-card {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 15px var(--shadow-strong);
+  position: relative;
+  overflow: hidden;
+}
+.verse-info-card::before {
+  content: '📖';
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 80px;
+  opacity: 0.15;
+}
+.verse-info-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.9;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+.verse-info-list {
+  position: relative;
+  z-index: 1;
+}
+.verse-info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+.verse-info-item:last-child { border-bottom: none; }
+.verse-info-flag { font-size: 22px; }
+.verse-info-lang {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.9;
+  min-width: 90px;
+}
+.verse-info-version {
+  font-size: 15px;
+  font-weight: 800;
+  flex: 1;
+}
+.verse-info-note {
+  font-size: 11px;
+  opacity: 0.8;
+  margin-top: 12px;
+  font-style: italic;
+  position: relative;
+  z-index: 1;
+}
+
+    
   </style>
 </head>
 
@@ -2613,8 +2675,9 @@
   </div>
 
   <!-- VIEW: HOME -->
-  <div id="view-home" class="view">
-    <div id="daily-verse-container"></div>
+<div id="view-home" class="view">
+<!-- 📖 INFO VERSI TERJEMAHAN -->
+<div id="daily-verse-container"></div>
     <div class="tabs">
       <div class="tab active" onclick="switchTab('old', this)">Old Testament</div>
       <div class="tab" onclick="switchTab('new', this)">New Testament</div>
@@ -2743,9 +2806,7 @@
       <div class="setting-row"><span class="setting-label">🔔 Notifikasi Ayat Harian (08.00)</span><button
           class="font-btn" onclick="requestNotificationPermission()"
           style="width:auto; padding:0 12px;">Aktifkan</button></div>
-      <div class="setting-row"><span class="setting-label">📜 Ayat Harian di Beranda</span><label class="switch"><input
-            type="checkbox" id="daily-verse-toggle" onchange="toggleDailyVerse()" checked><span
-            class="slider"></span></label></div>
+          <div class="setting-row"><span class="setting-label">📖 Ayat Harian</span><span style="color: var(--text-muted); font-size:13px;">Hanya di Beranda</span></div>
     </div>
     <div class="settings-panel">
       <h3>ℹ️ Tentang</h3>
@@ -3838,12 +3899,25 @@ if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 function renderDailyVerseHome() {
   const container = document.getElementById('daily-verse-container');
   if (!container) return;
-  if (!showDailyVerse || !booksData) { container.innerHTML = ''; return; }
-  const verse = getDailyVerse();
-  if (!verse) return;
-  const ref = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
-  container.innerHTML = `<div class="daily-verse-card" style="background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; padding: 18px; border-radius: 14px; margin-bottom: 15px; box-shadow: 0 4px 12px var(--shadow-strong); position: relative; overflow: hidden;"><div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 8px; font-weight: 600;">✨ Ayat Hari Ini</div><div style="font-size: 15px; line-height: 1.5; margin-bottom: 10px; font-style: italic;">"${verse.textId}"</div><div style="font-weight: 700; font-size: 13px; text-align: right;">— ${ref}</div><button onclick="readDailyVerseFull()" style="background: rgba(255, 255, 255, 0.25); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; margin-top: 10px; cursor: pointer; font-weight: 600;">Baca Selengkapnya →</button></div>`;
-}
+  container.innerHTML = `
+    <div class="verse-info-card">
+      <div class="verse-info-title">📖 Database Bible Version</div>
+      <div class="verse-info-list">
+        <div class="verse-info-item">
+          <span class="verse-info-flag">🇮🇩</span>
+          <span class="verse-info-lang">Indonesia</span>
+          <span class="verse-info-version">Terjemahan Baru (TB)</span>
+        </div>
+        <div class="verse-info-item">
+          <span class="verse-info-flag">🇵🇬</span>
+          <span class="verse-info-lang">Tok Pisin</span>
+          <span class="verse-info-version">King James Version (KJV)</span>
+        </div>
+      </div>
+      <div class="verse-info-note">✦ Aplikasi Alkitab bilingual pertama Indonesia – Tok Pisin</div>
+    </div>
+  `;
+                               }
 
 function toggleDailyVerse() { 
   showDailyVerse = document.getElementById('daily-verse-toggle').checked; 
@@ -4333,7 +4407,7 @@ function showView(id) {
   document.getElementById('back-btn').style.display = isMain ? 'none' : 'block';
   if (id === 'view-home') {
     document.getElementById('app-title').innerText = 'Alkitab';
-    if (showDailyVerse) renderDailyVerseHome();
+    renderDailyVerseHome();
   }
   else if (id === 'view-search') document.getElementById('app-title').innerText = 'Pencarian';
   else if (id === 'view-bookmarks') { document.getElementById('app-title').innerText = 'Markah'; renderBookmarks(); }
