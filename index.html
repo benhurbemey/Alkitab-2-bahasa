@@ -3688,8 +3688,29 @@ function buildRef(name, nums) {
   const body = runs.map(r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`).join(', ');
   return `${name} ${currentChapter}:${body}`;
 }
-function selectionRefLabel() { return buildRef(getBookDisplayName(), selectedVerses); } // untuk TAMPILAN
-function selectionRefKey()  { return buildRef(getBookIdName(),      selectedVerses); } // untuk KEY (bookmark/note)
+
+function selectionRefLabel() {
+  if (!currentBook || selectedVerses.size === 0) return '';
+  const runs = groupRuns(selectedVerses);
+  const body = runs.map(r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`).join(', ');
+  return `${getBookDisplayName()} ${currentChapter}:${body}`;
+}
+
+function updateActionSheet() {
+  const sheet = document.getElementById('verse-action-sheet');
+  const label = document.getElementById('vas-ref');
+  if (selectedVerses.size === 0) {
+    sheet.classList.remove('show');
+    return;
+  }
+  label.innerText = selectionRefLabel();
+  sheet.classList.add('show');
+  // ✅ FIX: pakai getBookIdName() (stabil) untuk cek bookmark
+  const btn = document.getElementById('vas-bookmark-btn');
+  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.ref === `${getBookIdName()} ${currentChapter}:${n}`));
+  btn.classList.toggle('vas-done', allMarked);
+  document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
+    }
 
 function updateActionSheet() {
   const sheet = document.getElementById('verse-action-sheet');
@@ -3715,25 +3736,56 @@ function clearSelection() {
 function getSelectedVerseData() {
   const nums = [...selectedVerses].sort((a, b) => a - b);
   return nums.map(n => {
-    const v = currentChapterData[n];
-    return v ? { num: n, id: v.id, tp: v.tp, ref: `${getBookIdName()} ${currentChapter}:${n}` } : null;
+    // ✅ FIX: cari ayat berdasarkan number, bukan index array
+    const v = currentChapterData.find(verse => verse.number === n);
+    return v ? { num: n, id: v.id, tp: v.tp, ref: `${currentBook.name} ${currentChapter}:${n}` } : null;
   }).filter(Boolean);
 }
 
 function selCopy() {
   const data = getSelectedVerseData();
   if (!data.length) return;
-  const text = data.map(v => `${v.num}. ${v.id}`).join('\n') + `\n\n— ${selectionRefLabel()}`;
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { showToast('📋 Disalin'); clearSelection(); });
-  else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('📋 Disalin'); clearSelection(); }
+  
+  // ✅ FIX: teks sesuai mode bahasa
+  let text;
+  if (currentLang === 'tp') {
+    text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
+  } else if (currentLang === 'both') {
+    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+  } else {
+    text = data.map(v => `${v.num}. ${v.id}`).join('\n');
+  }
+  text += `\n\n— ${selectionRefLabel()}`;
+  
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => { showToast('📋 Disalin'); clearSelection(); });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    showToast('📋 Disalin'); clearSelection();
+  }
 }
 
 function selShare() {
   const data = getSelectedVerseData();
   if (!data.length) return;
-  const text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n') + `\n\n— ${selectionRefLabel()}\nDari Aplikasi Alkitab ID & Tok Pisin`;
-  if (navigator.share) navigator.share({ title: selectionRefLabel(), text });
-  else selCopy();
+  
+  // ✅ FIX: teks sesuai mode bahasa
+  let text;
+  if (currentLang === 'tp') {
+    text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
+  } else if (currentLang === 'both') {
+    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+  } else {
+    text = data.map(v => `${v.num}. ${v.id}`).join('\n');
+  }
+  text += `\n\n— ${selectionRefLabel()}\nDari Aplikasi Alkitab ID & Tok Pisin`;
+  
+  if (navigator.share) {
+    navigator.share({ title: selectionRefLabel(), text });
+  } else {
+    selCopy();
+  }
 }
 
 function selBookmark() {
