@@ -1920,7 +1920,7 @@
   align-items: center;
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
-  gap: 10px;
+  gap: 8px;
 }
 .donate-intl-row:last-child { border-bottom: none; }
 .donate-intl-label {
@@ -1929,14 +1929,15 @@
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  min-width: 110px;
+  min-width: 85px;
 }
 .donate-intl-value {
   font-size: 12px;
   font-weight: 700;
   color: var(--text-primary);
   text-align: right;
-  word-break: break-all;
+  word-break: normal;
+  overflow-wrap: break-word;   /* ganti baris break-all dengan 2 baris ini */
 }
 .donate-swift {
   font-family: 'Courier New', monospace;
