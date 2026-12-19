@@ -1886,6 +1886,100 @@
       transform: scale(0.98);
     }
 
+    /* ============ DONASI CARD HEADER ============ */
+.donate-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--border);
+}
+.donate-flag { font-size: 28px; }
+.donate-card-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* ============ DONASI INTERNASIONAL ============ */
+.donate-card-intl {
+  border: 2px solid var(--accent);
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%);
+}
+.donate-intl-info {
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.donate-intl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+.donate-intl-row:last-child { border-bottom: none; }
+.donate-intl-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 110px;
+}
+.donate-intl-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: right;
+  word-break: break-all;
+}
+.donate-swift {
+  font-family: 'Courier New', monospace;
+  font-size: 15px !important;
+  color: var(--accent) !important;
+  letter-spacing: 1px;
+  cursor: pointer;
+  padding: 4px 8px;
+  background: var(--bg-tertiary);
+  border-radius: 6px;
+}
+.donate-account-intl {
+  font-family: 'Courier New', monospace;
+  font-size: 15px !important;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+.donate-intl-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.donate-intl-buttons .donate-copy-btn { flex: 1; font-size: 12px; padding: 10px 8px; }
+.donate-copy-btn-secondary {
+  background: var(--bg-tertiary) !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+}
+.donate-copy-btn-secondary:active {
+  background: var(--accent) !important;
+  color: white !important;
+}
+.donate-intl-note {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background: rgba(255, 193, 7, 0.08);
+  border-left: 3px solid var(--warning);
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+.donate-intl-note strong { color: var(--text-primary); }
+
     .about-donate-note {
       margin-top: 12px;
       padding: 10px;
@@ -2861,21 +2955,64 @@
         <p class="about-text">Dikembangkan oleh <strong>Benhur D. J. Bemey</strong><br><span
             class="about-small">Sebagai pelayanan untuk kemuliaan Tuhan</span></p>
       </div>
+
       <div class="about-section about-donate-section">
-        <h3 class="about-section-title">💝 Dukung Pelayanan Ini</h3>
-        <p class="about-text">Aplikasi ini <strong>100% GRATIS</strong> dan bebas digunakan. Jika aplikasi ini
-          memberkati Anda, Anda dapat mendukung pengembangan & pemeliharaan melalui donasi sukarela ke:</p>
-        <div class="donate-card">
-          <div class="donate-bank">
-            <div class="donate-bank-name">🏦 Bank BCA</div>
-            <div class="donate-account-number" onclick="copyRekening()">7955 456 866</div>
-            <div class="donate-account-name">a.n. Benhur D. J. Bemey</div>
-          </div>
-          <button class="donate-copy-btn" onclick="copyRekening()">📋 Salin No. Rekening</button>
-        </div>
-        <p class="about-small about-donate-note">* Setiap donasi akan digunakan untuk:<br>• Pemeliharaan server &
-          domain<br>• Pengembangan fitur baru<br>• Pengembangan aplikasi alkitab bahasa Pidgin Solomon & Vanuatu
-          (Bislama)<br>• Dan pengembangan berbagai aplikasi pembelajaran bahasa Pidgin lainnya.</p>
+  <h3 class="about-section-title">💝 Dukung Pelayanan Ini</h3>
+  <p class="about-text">Aplikasi ini <strong>100% GRATIS</strong> dan bebas digunakan. Jika aplikasi ini memberkati Anda, Anda dapat mendukung pengembangan & pemeliharaan melalui donasi sukarela.</p>
+
+  <!-- 🇮🇩 DONASI LOKAL (INDONESIA) -->
+  <div class="donate-card">
+    <div class="donate-card-header">
+      <span class="donate-flag">🇮🇩</span>
+      <span class="donate-card-title">Donasi dari Indonesia</span>
+    </div>
+    <div class="donate-bank">
+      <div class="donate-bank-name">🏦 Bank BCA</div>
+      <div class="donate-account-number" onclick="copyRekening()">7955 456 866</div>
+      <div class="donate-account-name">a.n. Benhur D. Bemey</div>
+    </div>
+    <button class="donate-copy-btn" onclick="copyRekening()">📋 Salin No. Rekening</button>
+  </div>
+
+  <!-- 🌏 DONASI INTERNASIONAL -->
+  <div class="donate-card donate-card-intl">
+    <div class="donate-card-header">
+      <span class="donate-flag">🌏</span>
+      <span class="donate-card-title">Donasi Internasional (PNG, dll)</span>
+    </div>
+    <div class="donate-intl-info">
+      <div class="donate-intl-row">
+        <span class="donate-intl-label">Bank Name</span>
+        <span class="donate-intl-value">PT Bank Central Asia Tbk</span>
+      </div>
+      <div class="donate-intl-row">
+        <span class="donate-intl-label">SWIFT / BIC Code</span>
+        <span class="donate-intl-value donate-s Swift" onclick="copySwift()">CENAIDJA</span>
+      </div>
+      <div class="donate-intl-row">
+        <span class="donate-intl-label">Account Name</span>
+        <span class="donate-intl-value">Benhur D. J. Bemey</span>
+      </div>
+      <div class="donate-intl-row">
+        <span class="donate-intl-label">Account Number</span>
+        <span class="donate-intl-value donate-account-intl" onclick="copyRekening()">7955 456 866</span>
+      </div>
+    </div>
+    <div class="donate-intl-buttons">
+      <button class="donate-copy-btn donate-copy-btn-secondary" onclick="copySwift()">📋 Salin SWIFT Code</button>
+      <button class="donate-copy-btn" onclick="copyRekening()">📋 Salin No. Rekening</button>
+    </div>
+    <div class="donate-intl-note">
+      <strong>📌 Catatan untuk donatur internasional:</strong><br>
+      • Transfer via <strong>SWIFT</strong> dari bank Anda (BSP, Kina Bank, Westpac PNG, ANZ, dll)<br>
+      • Mata uang transfer: <strong>IDR</strong> (atau USD/PGK — bank akan konversi otomatis)<br>
+      • Estimasi waktu: <strong>1–3 hari kerja</strong><br>
+      • Biaya admin SWIFT ditanggung pengirim<br>
+      • Setelah transfer, silakan kirim bukti ke email di bawah 👇
+    </div>
+  </div>
+
+  <p class="about-small about-donate-note">* Setiap donasi akan digunakan untuk:<br>• Pemeliharaan server & domain<br>• Pengembangan fitur baru<br>• Pengembangan aplikasi alkitab bahasa Pidgin Solomon & Vanuatu (Bislama)<br>• Dan pengembangan berbagai aplikasi pembelajaran bahasa Pidgin lainnya.</p>
       </div>
       
       <div class="about-section">
@@ -3576,6 +3713,10 @@ function showSkeletonVerses(containerId, count = 5) { const container = document
 function copyRekening() {
   const rekening = '7955456866';
   if (navigator.clipboard) { navigator.clipboard.writeText(rekening).then(() => { showToast('✅ Nomor rekening disalin!'); }).catch(() => { fallbackCopy(rekening); }); } else { fallbackCopy(rekening); }
+}
+function copySwift() {
+  const swift = 'CENAIDJA';
+  if (navigator.clipboard) { navigator.clipboard.writeText(swift).then(() => { showToast('✅ SWIFT Code disalin!'); }).catch(() => { fallbackCopy(swift); }); } else { fallbackCopy(swift); }
 }
 function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('✅ Nomor rekening disalin!'); }
 
