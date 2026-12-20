@@ -4490,8 +4490,9 @@ function highlightText(text, query) {
 async function goToVerse(bookId, chapter, verseNum) {
   const bookData = bibleData.find(b => b.id === bookId);
   if (!bookData) return;
-  openBook(bookId, bookData.name_id, bookData.chapters.length);
-  openChapter(chapter);
+  // ✅ FIX: skip loading di openBook(), biarkan openChapter() yang handle
+  openBook(bookId, bookData.name_id, bookData.chapters.length, true);
+  setTimeout(() => openChapter(chapter), 250);
   setTimeout(() => {
     const targetRef = `${bookData.name_id} ${chapter}:${verseNum}`;
     const el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
@@ -4499,9 +4500,9 @@ async function goToVerse(bookId, chapter, verseNum) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.style.transition = 'background 0.3s';
       el.style.background = 'var(--accent-light)';
-      setTimeout(() => { el.style.background = ''; }, 1500);
+      setTimeout(() => { el.style.background = ''; }, 2000);
     }
-  }, 500);
+  }, 600);
 }
 
 function copyVerse(ref, text) {
