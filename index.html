@@ -3879,6 +3879,13 @@ async function init() {
     renderBeranda();
     renderDailyVerseCard(); // ✅ Render card ayat harian di beranda
     renderGreeting(); // ✅ Render sambutan
+    if (isCapacitor()) {
+        try {
+          window.Capacitor.Plugins.LocalNotifications.addListener('localNotificationActionPerformed', () => {
+            showView('view-beranda');
+          });
+        } catch (e) {}
+    }
     checkNotificationPermission();
     setupVerseSelection();
     
@@ -4211,6 +4218,7 @@ function openChapter(num) {
   if (!chapterData) { document.getElementById('verses-container').innerHTML = '<div class="loading">Pasal tidak ditemukan</div>'; updateFloatingNav(); hideLoading(); return; }
   setTimeout(() => {
     currentChapterData = chapterData.verses;
+    localStorage.setItem('lastRead', JSON.stringify({ bookId: currentBook.id, chapter: num, time: Date.now() }));
     renderVerses(currentChapterData);
     updateFloatingNav();
     window.scrollTo(0, 0);
