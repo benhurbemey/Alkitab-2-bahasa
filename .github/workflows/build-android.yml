@@ -67,6 +67,29 @@ jobs:
       - name: Add Android platform
         run: npx cap add android || echo "Android platform already exists"
 
+      - name: Prepare icon assets from icon-512.png
+        run: |
+          mkdir -p assets
+          if [ ! -f assets/icon.png ]; then
+            if [ -f icon-512.png ]; then
+              cp icon-512.png assets/icon.png
+              echo "✅ icon-512.png -> assets/icon.png"
+            else
+              echo "⚠️ icon-512.png tidak ditemukan, pakai default"
+            fi
+          fi
+          if [ ! -f assets/splash.png ] && [ -f assets/icon.png ]; then
+            cp assets/icon.png assets/splash.png
+          fi
+
+      - name: Generate Android icons & splash
+        run: |
+          if [ -f assets/icon.png ]; then
+            npx @capacitor/assets generate --android || echo "⚠️ generate gagal, lanjut dengan default"
+          else
+            echo "⚠️ tidak ada icon.png, pakai default"
+          fi
+
       - name: Sync web to Android
         run: npx cap sync android
 
