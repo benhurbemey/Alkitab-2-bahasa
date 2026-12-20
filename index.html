@@ -3390,13 +3390,52 @@ function readDailyVerseFull() {
   }, 300);
 }
 
-function requestNotificationPermission() {
+// ============ NOTIFICATIONS (Capacitor Local + Web Fallback) ============
+function isCapacitor() {
+  return !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications);
+}
+
+// Helper: ayat harian untuk tanggal tertentu (untuk jadwal notifikasi 7 hari ke depan)
+function getDailyVerseForDate(date) {
+  if (!bibleData || bibleData.length === 0) return null;
+  const seed = getDailySeed(date);
+  const allVerses = [];
+  bibleData.forEach(book => {
+    book.chapters.forEach(chapter => {
+      chapter.verses.forEach(verse => {
+        if (verse.id && verse.tp) {
+          allVerses.push({ bookId: book.id, bookName: book.name_id, chapter: chapter.number, verse: verse.number, textId: verse.id, textTp: verse.tp });
+        }
+      });
+    });
+  });
+  if (allVerses.length === 0) return null;
+  const randomIndex = Math.floor(seededRandom(seed) * allVerses.length);
+  return allVerses[randomIndex];
+}
+
+async function requestNotificationPermission() {
+  if (isCapacitor()) {
+    const LN = window.Capacitor.Plugins.LocalNotifications;
+    try {
+      const perm = await LN.requestPermissions();
+      if (perm.display === 'granted') {
+        await LN.createChannel({ id: 'daily-verse', name: 'Ayat Harian', description: 'Renungan ayat setiap pagi', importance: 4, visibility: 1 });
+        await LN.createChannel({ id: 'reminder', name: 'Pengingat Bacaan', description: 'Pengingat melanjutkan bacaan & rencana', importance: 4, visibility: 1 });
+        localStorage.setItem('notificationPermission', 'granted');
+        showToast('✅ Notifikasi diaktifkan!');
+        await scheduleAllNotifications();
+      } else {
+        showToast('❌ Izin notifikasi ditolak');
+      }
+    } catch (e) { showToast('❌ Gagal mengaktifkan notifikasi'); }
+    return;
+  }
+  // ---- Web / PWA fallback ----
   if ('Notification' in window) {
     Notification.requestPermission().then(permission => {
       if (permission === 'granted') {
         showToast('✅ Notifikasi diaktifkan!');
-        const banner = document.getElementById('notification-banner');
-        if (banner) banner.style.display = 'none';
         localStorage.setItem('notificationPermission', 'granted');
         scheduleDailyNotification();
       } else {
@@ -3408,13 +3447,63 @@ function requestNotificationPermission() {
   }
 }
 
+// Jadwalkan SEMUA notifikasi (dipanggil tiap app dibuka → reminder otomatis di-reset)
+async function scheduleAllNotifications() {
+  if (!isCapacitor()) return;
+  const LN = window.Capacitor.Plugins.LocalNotifications;
+  try {
+    // 1) AYAT HARIAN → 7 hari ke depan, jam 08.00
+    for (let d = 1; d <= 7; d++) {
+      const target = new Date();
+      target.setDate(target.getDate() + d);
+      target.setHours(8, 0, 0, 0);
+      const verse = getDailyVerseForDate(target);
+      if (!verse) continue;
+      await LN.schedule({ notifications: [{
+        id: 1000 + d,
+        title: '📖 Ayat Harian',
+        body: `"${verse.textId.substring(0, 140)}" — ${verse.bookName} ${verse.chapter}:${verse.verse}`,
+        channelId: 'daily-verse',
+        schedule: { at: target, repeats: false, allowWhileIdle: true }
+      }]});
+    }
+
+    // 2) PENGINGAT INAKTIVITAS → 24 jam dari sekarang (dibatalkan & dijadwalkan ulang tiap buka app)
+    await LN.cancel({ notifications: [{ id: 2001 }, { id: 2002 }] });
+    const in24h = new Date(Date.now() + 24 * 3600 * 1000);
+
+    const lastRead = JSON.parse(localStorage.getItem('lastRead') || 'null');
+    if (lastRead && bibleData.length) {
+      const book = bibleData.find(b => b.id === lastRead.bookId);
+      let body = 'Waktunya kembali membaca Firman Tuhan 📖';
+      if (book) {
+        const nextCh = lastRead.chapter >= book.chapters.length ? 1 : lastRead.chapter + 1;
+        body = `Lanjutkan bacaan Anda: ${book.name_id} ${nextCh}`;
+      }
+      await LN.schedule({ notifications: [{
+        id: 2001, title: '📖 Lanjutkan Bacaan', body,
+        channelId: 'reminder',
+        schedule: { at: in24h, allowWhileIdle: true }
+      }]});
+    }
+
+    if (readingPlan) {
+      await LN.schedule({ notifications: [{
+        id: 2002, title: '📅 Rencana Baca Menunggu',
+        body: 'Jangan lewatkan target bacaan hari ini dalam rencana Anda 💪',
+        channelId: 'reminder',
+        schedule: { at: in24h, allowWhileIdle: true }
+      }]});
+    }
+  } catch (e) { console.warn('Notifikasi gagal dijadwalkan:', e); }
+}
+
+// Web fallback lama (tetap untuk PWA)
 function scheduleDailyNotification() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   setInterval(() => {
     const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    if (hours === 8 && minutes === 0) {
+    if (now.getHours() === 8 && now.getMinutes() === 0) {
       const lastNotification = localStorage.getItem('lastDailyNotification');
       const today = now.toDateString();
       if (lastNotification !== today) {
@@ -3431,25 +3520,16 @@ function sendDailyNotification() {
   const notification = new Notification('📖 Ayat Harian', {
     body: `${verse.textId.substring(0, 100)}... — ${verse.bookName} ${verse.chapter}:${verse.verse}`,
     icon: './icon-512.png',
-    badge: './icon-192.png',
-    tag: 'daily-verse',
-    requireInteraction: false
+    tag: 'daily-verse'
   });
-  notification.onclick = () => {
-    window.focus();
-    readDailyVerseFull();
-  };
+  notification.onclick = () => { window.focus(); readDailyVerseFull(); };
 }
 
 function checkNotificationPermission() {
-  if ('Notification' in window) {
-    const permission = localStorage.getItem('notificationPermission');
-    if (permission !== 'granted' && Notification.permission === 'default') {
-      setTimeout(() => {
-        const banner = document.getElementById('notification-banner');
-        if (banner) banner.style.display = 'flex';
-      }, 3000);
-    } else if (permission === 'granted') {
+  if (localStorage.getItem('notificationPermission') === 'granted') {
+    if (isCapacitor()) {
+      scheduleAllNotifications();
+    } else if ('Notification' in window && Notification.permission === 'granted') {
       scheduleDailyNotification();
     }
   }
