@@ -1,7 +1,7 @@
 {
   "name": "bible-id-tp",
   "version": "1.0.0",
-  "description": "Alkitab Indonesia & Tok Pisin - Android App",
+  "description": "Bible Indonesia & Tok Pisin - Android App",
   "dependencies": {
     "@capacitor/android": "^6.0.0",
     "@capacitor/core": "^6.0.0"
