@@ -1,26 +1,12 @@
-import type { CapacitorConfig } from '@capacitor/cli';
-
-const config: CapacitorConfig = {
-  appId: 'com.benhur.alkitabidtp',
-  appName: 'Bible ID-TP',
-  webDir: '.',  // ← PENTING: titik karena file HTML di root
-  server: {
-    androidScheme: 'https',
-    cleartext: true
+{
+  "appId": "com.benhur.alkitabidtp",
+  "appName": "Alkitab ID-TP",
+  "webDir": "www",
+  "backgroundColor": "#1e3a8a",
+  "android": {
+    "allowMixedContent": true
   },
-  android: {
-    allowMixedContent: true,
-    backgroundColor: '#1e3a8a',
-    webContentsDebuggingEnabled: false
-  },
-  plugins: {
-    SplashScreen: {
-      launchShowDuration: 2000,
-      backgroundColor: '#1e3a8a',
-      showSpinner: true,
-      spinnerColor: '#ffffff'
-    }
+  "server": {
+    "androidScheme": "https"
   }
-};
-
-export default config;
+}
