@@ -1,6 +1,6 @@
 {
   "name": "Alkitab Indonesia & Tok Pisin",
-  "short_name": "Alkitab ID-TP",
+  "short_name": "Bible ID-TP",
   "description": "Aplikasi Alkitab bilingual pertama dalam bahasa Indonesia dan Tok Pisin. Membaca Firman Tuhan dalam 2 bahasa dengan fitur markah, catatan, dan rencana baca harian.",
   "start_url": "./index.html",
   "display": "standalone",
