@@ -3487,15 +3487,20 @@ let currentPickerTab = 'old';
 let pickerMode = 'chapters';
 let pickerSelectedBook = null;
 
-function openBook(bookId, bookName, totalChapters) {
+function openBook(bookId, bookName, totalChapters, skipLoading = false) {
   const bookData = bibleData.find(b => b.id === bookId);
   if (!bookData) { console.error('❌ Kitab tidak ditemukan:', bookId); alert('Kitab tidak ditemukan: ' + bookId); return; }
-  showLoading('Membuka ' + bookName + '...');
+  
+  if (!skipLoading) {
+    showLoading('Membuka ' + bookName + '...');
+  }
+  
   currentBook = { id: bookId, name: bookName, name_tp: bookData.name_tp, chapters: totalChapters, data: bookData };
   currentChapter = 1;
   const backBtn = document.getElementById('back-btn');
   if (backBtn) backBtn.style.display = 'block';
   showSkeletonChapters('chapter-grid', Math.min(totalChapters, 20));
+  
   setTimeout(() => {
     const grid = document.getElementById('chapter-grid');
     if (grid) {
@@ -3504,9 +3509,9 @@ function openBook(bookId, bookName, totalChapters) {
     }
     updateFloatingNav();
     showView('view-chapters');
-    hideLoading();
+    if (!skipLoading) hideLoading();
   }, 200);
-}
+    }
 
 function openBookPicker() {
   const modal = document.getElementById('book-picker-modal');
@@ -4199,23 +4204,24 @@ function changeChapter(delta) {
   if (newChapter > currentBook.chapters) {
     const nextBook = getNextBook();
     if (nextBook) {
-      openBook(nextBook.id, nextBook.name_id, nextBook.chapters.length);
-      setTimeout(() => openChapter(1), 100);
+      // ✅ FIX: skip loading di openBook(), biarkan openChapter() yang handle
+      openBook(nextBook.id, nextBook.name_id, nextBook.chapters.length, true);
+      setTimeout(() => openChapter(1), 250);
     } else {
       showToast('Anda sudah di kitab terakhir');
     }
   } else if (newChapter < 1) {
     const prevBook = getPrevBook();
     if (prevBook) {
-      openBook(prevBook.id, prevBook.name_id, prevBook.chapters.length);
-      setTimeout(() => openChapter(prevBook.chapters.length), 100);
+      openBook(prevBook.id, prevBook.name_id, prevBook.chapters.length, true);
+      setTimeout(() => openChapter(prevBook.chapters.length), 250);
     } else {
       showToast('Anda sudah di kitab pertama');
     }
   } else {
     openChapter(newChapter);
   }
-}
+ }
 
 function getNextBook() {
   if (!currentBook || !bibleData) return null;
