@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alkitab ID & Tok Pisin</title>
+  <title>Bible Indonesia & Tok Pisin</title>
   <link rel="manifest" href="./manifest.json">
   <script src="./devotions.js"></script>
   <meta name="theme-color" content="#1e3a8a">
@@ -2688,7 +2688,7 @@
     <div class="pwa-install-content">
       <div class="pwa-install-icon">📖</div>
       <div class="pwa-install-text">
-        <strong>Install Alkitab ID-TP</strong>
+        <strong>Install Bible ID-TP</strong>
         <p>Tambahkan ke Home Screen untuk pengalaman terbaik</p>
       </div>
       <button class="pwa-install-btn" onclick="installPWA()">Install</button>
@@ -2828,7 +2828,7 @@
   <div id="view-search" class="view">
     <div class="search-bar">
       <span>🔍</span>
-      <input type="text" id="search-input" placeholder="Cari kata di Alkitab..." oninput="doSearch()">
+      <input type="text" id="search-input" placeholder="Cari kata di Bible..." oninput="doSearch()">
     </div>
     <div class="search-lang-filter">
       <button class="search-lang-btn active" data-lang="all" onclick="setSearchLang('all', this)">🌐 Semua</button>
@@ -2929,7 +2929,7 @@
       </div>
       <div class="about-section">
         <h3 class="about-section-title">📱 Tentang Aplikasi</h3>
-        <p class="about-text">Aplikasi Alkitab 2 bahasa (bilingual) pertama dalam bahasa <strong>Indonesia</strong> dan
+        <p class="about-text">Aplikasi Bible 2 bahasa (bilingual) pertama dalam bahasa <strong>Indonesia</strong> dan
           <strong>Tok Pisin</strong> (bahasa resmi Papua Nugini). Dirancang khusus untuk melayani umat Kristen di
           Indonesia, Papua Nugini, dan semua kalangan Asia - Pasifik.<br><br>
           Database terjemahan Indonesia pada aplikasi ini kami gunakan database terjemahan resmi dari <strong>Lembaga Alkitab Indonesia</strong> (<strong>LAI</strong>), 
@@ -2946,7 +2946,7 @@
           <div class="about-feature-item"><span class="about-feature-icon">📅</span><span
               class="about-feature-text">Rencana Baca Harian (30, 60, 90, atau 365 hari)</span></div>
           <div class="about-feature-item"><span class="about-feature-icon">🔍</span><span
-              class="about-feature-text">Pencarian Cepat di seluruh isi Alkitab</span></div>
+              class="about-feature-text">Pencarian Cepat di seluruh isi Bible</span></div>
           <div class="about-feature-item"><span class="about-feature-icon">🎨</span><span
               class="about-feature-text">Tema Gelap & 7 Pilihan Warna Custom</span></div>
         </div>
@@ -3252,7 +3252,7 @@ function renderGreeting() {
 function editUserName() {
   const n = prompt('Siapa nama panggilanmu?', localStorage.getItem('userName') || '');
   if (n !== null) {
-    localStorage.setItem('userName', n.trim() || 'Teman Alkitab');
+    localStorage.setItem('userName', n.trim() || 'Sahabat Bible');
     renderGreeting();
     showToast('✅ Nama tersimpan');
   }
@@ -3363,7 +3363,7 @@ function updateLikeButton() {
 
 function shareDailyVerse() {
   if (!currentDailyVerse) return;
-  const shareText = `📖 ${currentDailyVerse.textId}\n\n🗣️ ${currentDailyVerse.textTp}\n\n— ${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}\n\nDari Aplikasi Alkitab ID & Tok Pisin`;
+  const shareText = `📖 ${currentDailyVerse.textId}\n\n🗣️ ${currentDailyVerse.textTp}\n\n— ${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}\n\nDari Aplikasi Bible Indonesia - Tok Pisin`;
   if (navigator.share) {
     navigator.share({ title: 'Ayat Harian', text: shareText, url: window.location.href }).catch(err => console.log('Share canceled'));
   } else {
@@ -3520,7 +3520,7 @@ function openBookPicker() {
   pickerSelectedBook = null;
   const titleEl = document.getElementById('picker-modal-title');
   if (titleEl) {
-    const bookDisplayName = currentBook ? currentBook.name : 'Alkitab';
+    const bookDisplayName = currentBook ? currentBook.name : 'Bible';
     titleEl.innerText = `Pilih Pasal - ${bookDisplayName}`;
   }
   updatePickerBookName();
@@ -3784,11 +3784,11 @@ async function init() {
     if (dailyToggle) dailyToggle.checked = showDailyVerse;
     renderColorPicker();
     
-    updateSplashProgress(25, 'Memuat database Alkitab...');
+    updateSplashProgress(25, 'Memuat database Bible...');
     const resBible = await fetch('alkitab_bilingual.json');
-    if (!resBible.ok) throw new Error('Gagal memuat database Alkitab');
+    if (!resBible.ok) throw new Error('Gagal memuat database Bible');
     bibleData = await resBible.json();
-    console.log('✅ Alkitab dimuat:', bibleData.length, 'kitab');
+    console.log('✅ Bible dimuat:', bibleData.length, 'kitab');
     booksData = { old_testament: bibleData.filter(b => b.testament === 'PL'), new_testament: bibleData.filter(b => b.testament === 'PB') };
     
     updateSplashProgress(50, 'Memuat data perikop...');
@@ -3818,7 +3818,7 @@ async function init() {
   } catch (e) {
     console.error('❌ Error saat init:', e);
     updateSplashProgress(100, '❌ Gagal memuat data');
-    setTimeout(() => { alert('Gagal memuat data Alkitab. Periksa koneksi internet Anda.'); hideSplash(); }, 500);
+    setTimeout(() => { alert('Gagal memuat data Bible. Periksa koneksi internet Anda.'); hideSplash(); }, 500);
   }
 }
 
@@ -3998,7 +3998,7 @@ function selShare() {
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
-  text += `\n\n— ${selectionRefLabel()}\nDari Aplikasi Alkitab ID & Tok Pisin`;
+  text += `\n\n— ${selectionRefLabel()}\nDari Aplikasi Bible Indonesia - Tok Pisin`;
   
   if (navigator.share) {
     navigator.share({ title: selectionRefLabel(), text });
@@ -4074,7 +4074,7 @@ function renderDailyVerseHome() {
           <span class="verse-info-version">King James Version (KJV)</span>
         </div>
       </div>
-      <div class="verse-info-note">✦ Aplikasi Alkitab bilingual pertama Indonesia – Tok Pisin</div>
+      <div class="verse-info-note">✦ Aplikasi Bible bilingual pertama Indonesia – Tok Pisin</div>
     </div>
   `;
                                }
@@ -4519,7 +4519,7 @@ function copyVerse(ref, text) {
   }
 }
 function shareVerse(ref, text) {
-  const fullText = `${ref}\n${text}\n— Alkitab ID & Tok Pisin`;
+  const fullText = `${ref}\n${text}\n— Bible Indonesia - Tok Pisin`;
   if (navigator.share) {
     navigator.share({ title: ref, text: fullText });
   } else {
@@ -4567,7 +4567,7 @@ function showView(id) {
   const isChapters = (id === 'view-chapters');
   document.getElementById('back-btn').style.display = isMain ? 'none' : 'block';
   if (id === 'view-home') {
-    document.getElementById('app-title').innerText = 'Alkitab';
+    document.getElementById('app-title').innerText = 'Bible';
     renderDailyVerseHome();
   }
   else if (id === 'view-search') document.getElementById('app-title').innerText = 'Pencarian';
@@ -4667,7 +4667,7 @@ function goBack() {
   }
   else if (currentViewId === 'view-chapters') {
     showView('view-home');
-    document.getElementById('app-title').innerText = 'Alkitab';
+    document.getElementById('app-title').innerText = 'Bible';
   }
   else if (currentViewId === 'view-settings') toggleSettings();
   else if (currentViewId === 'view-about') showView('view-beranda');
