@@ -3107,6 +3107,7 @@ let isLongPress = false;
 let chapterCache = {};
 let previousViewBeforeSettings = 'view-home';
 let previousViewBeforeSearch = 'view-home';
+    let lastBackAt = 0;
 
 
 // ============ AYAT HARIAN (RANDOM DARI DATABASE) ============
@@ -3904,28 +3905,39 @@ async function init() {
   }
 }
 
-// ============ DOUBLE BACK TO EXIT ============
+// ============ BACK BUTTON HANDLING ============
 window.addEventListener('popstate', (e) => {
+  const now = Date.now();
   const currentView = document.querySelector('.view.active');
   const viewId = currentView ? currentView.id : 'view-beranda';
   const isRoot = ['view-beranda', 'view-home'].includes(viewId);
 
-  if (!isRoot) {
-  // ✅ Back pertama: kalau ada seleksi aktif, lepas blok saja (jangan pindah halaman)
+  // ✅ Back kedua dalam < 2 detik = keluar aplikasi (dari halaman mana pun)
+  if (now - lastBackAt < 2000) {
+    lastBackAt = 0;
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+      window.Capacitor.Plugins.App.exitApp();   // APK: keluar bersih
+    } else {
+      history.go(-1); window.close();           // Web/PWA fallback
+    }
+    return;
+  }
+  lastBackAt = now;
+
+  // ✅ Kalau sedang ada seleksi ayat aktif: back pertama = lepas blok saja
   if (selectedVerses.size > 0) {
     clearSelection();
     history.pushState({ trap: true }, '', location.href);
     return;
   }
-  goBack();
+
+  // ✅ Back pertama: mundur 1 halaman
+  if (!isRoot) {
+    goBack();
+  } else {
+    showToast('⚠️ Tekan back sekali lagi untuk keluar');
+  }
   history.pushState({ trap: true }, '', location.href);
-  canExit = false;
-  clearTimeout(exitTimer);
-  return;
-    }
-  
-  if (canExit) { clearTimeout(exitTimer); canExit = false; history.go(-1); window.close(); }
-  else { canExit = true; showToast('⚠️ Tekan tombol back sekali lagi untuk keluar'); history.pushState({ trap: true }, '', location.href); exitTimer = setTimeout(() => { canExit = false; }, 2500); }
 });
 
 // ============ VERSE SELECTION (TAP) & ACTION SHEET ============
