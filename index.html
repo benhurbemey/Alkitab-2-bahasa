@@ -3363,17 +3363,12 @@ function updateLikeButton() {
 
 function shareDailyVerse() {
   if (!currentDailyVerse) return;
-  const shareText = `📖 ${currentDailyVerse.textId}\n\n🗣️ ${currentDailyVerse.textTp}\n\n— ${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}\n\nDari Aplikasi Bible Indonesia - Tok Pisin`;
-  if (navigator.share) {
-    navigator.share({ title: 'Ayat Harian', text: shareText, url: window.location.href }).catch(err => console.log('Share canceled'));
-  } else {
-    navigator.clipboard.writeText(shareText).then(() => {
-      showToast('✅ Ayat disalin ke clipboard!');
-    }).catch(() => {
-      showToast('❌ Gagal menyalin');
-    });
-  }
-}
+  const v = currentDailyVerse;
+  const text = `📖 "${v.textId}"\n "${v.textTp}"\n— ${v.bookName} ${v.chapter}:${v.verse}\n\nDari Aplikasi Bible Indonesia - Tok Pisin`;
+  performShare(`${v.bookName} ${v.chapter}:${v.verse}`, text).then(ok => {
+    if (!ok) showToast('📋 Ayat disalin ke clipboard!');
+  });
+    }
 
 function readDailyVerseFull() {
   if (!currentDailyVerse) return;
@@ -4004,7 +3999,7 @@ function selCopy() {
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
@@ -4020,7 +4015,7 @@ function selShare() {
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
