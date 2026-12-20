@@ -1,59 +1,91 @@
-name: Build Android APK
+name: Build Android APK/AAB
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
-    paths:
-      - 'index.html'
-      - 'alkitab_bilingual.json'
-      - 'pericopes.json'
-      - 'package.json'
-      - 'capacitor.config.json'
-      - '.github/workflows/**'
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:  # Biar boss bisa trigger manual
 
 jobs:
-  build:
+  build-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
+      
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Prepare www folder
-        run: |
-          mkdir -p www
-          cp index.html www/
-          cp manifest.json www/
-          cp alkitab_bilingual.json www/
-          cp pericopes.json www/
-          [ -f icon-192.png ] && cp icon-192.png www/ || true
-          [ -f icon-512.png ] && cp icon-512.png www/ || true
-          [ -f instrumen_natal.aac ] && cp instrumen_natal.aac www/ || true
-          [ -f instrumen_natal.mp3 ] && cp instrumen_natal.mp3 www/ || true
-
-      - name: Install Capacitor
-        run: npm install
-
-      - name: Add Android platform
-        run: npx cap add android
-
-      - name: Sync web to Android
+          cache: 'npm'
+      
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34' 'build-tools;34.0.0' 'platform-tools'
+      
+      - name: Install npm dependencies
+        run: npm ci --no-audit --no-fund
+      
+      - name: Sync Capacitor
         run: npx cap sync android
-
+      
       - name: Build Debug APK
         run: |
           cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload APK
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+      
+      - name: Build Release APK (unsigned)
+        run: |
+          cd android
+          ./gradlew assembleRelease --no-daemon
+      
+      - name: Build AAB (Android App Bundle)
+        run: |
+          cd android
+          ./gradlew bundleRelease --no-daemon
+      
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Alkitab-ID-TP-Debug
+          name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 30
+      
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+      
+      - name: Build Summary
+        run: |
+          echo "## ✅ Build Selesai!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📦 File yang dihasilkan:" >> $GITHUB_STEP_SUMMARY
+          echo "- **Debug APK**: `app-debug.apk` (untuk testing)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Release APK**: `app-release-unsigned.apk` (perlu di-sign)" >> $GITHUB_STEP_SUMMARY
+          echo "- **AAB**: `app-release.aab` (untuk Play Store)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📱 Cara Install Debug APK:" >> $GITHUB_STEP_SUMMARY
+          echo "1. Download artifact dari tab 'Actions' → klik build ini" >> $GITHUB_STEP_SUMMARY
+          echo "2. Transfer ke HP Android" >> $GITHUB_STEP_SUMMARY
+          echo "3. Install (aktifkan 'Install from Unknown Sources')" >> $GITHUB_STEP_SUMMARY
