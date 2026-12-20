@@ -3970,7 +3970,7 @@ function selCopy() {
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
@@ -3994,7 +3994,7 @@ function selShare() {
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
