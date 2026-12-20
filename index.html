@@ -3961,50 +3961,74 @@ function getSelectedVerseData() {
   }).filter(Boolean);
 }
 
+// ============ SHARE HELPER (Capacitor native > Web API > clipboard) ============
+function copyToClipboard(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 Disalin ke clipboard'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    showToast('📋 Disalin ke clipboard');
+  }
+}
+
+async function performShare(title, text) {
+  // 1) Plugin native Capacitor (APK) → share sheet Android asli
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share) {
+    try {
+      await window.Capacitor.Plugins.Share.share({ title: title, text: text });
+      return true;
+    } catch (e) {
+      if (e && (e.code === 'USER_CANCELED' || e.code === 'cancelled')) return false;
+    }
+  }
+  // 2) Web Share API (PWA di browser)
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: title, text: text });
+      return true;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false;
+    }
+  }
+  // 3) Fallback: clipboard
+  copyToClipboard(text);
+  return false;
+}
+
 function selCopy() {
   const data = getSelectedVerseData();
   if (!data.length) return;
-  
-  // ✅ FIX: teks sesuai mode bahasa
   let text;
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
   text += `\n\n— ${selectionRefLabel()}`;
-  
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(text).then(() => { showToast('📋 Disalin'); clearSelection(); });
-  } else {
-    const ta = document.createElement('textarea');
-    ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-    showToast('📋 Disalin'); clearSelection();
-  }
+  copyToClipboard(text);
+  clearSelection();
 }
 
 function selShare() {
   const data = getSelectedVerseData();
   if (!data.length) return;
-  
-  // ✅ FIX: teks sesuai mode bahasa
   let text;
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
   text += `\n\n— ${selectionRefLabel()}\nDari Aplikasi Bible Indonesia - Tok Pisin`;
-  
-  if (navigator.share) {
-    navigator.share({ title: selectionRefLabel(), text });
-  } else {
-    selCopy();
-  }
+  performShare(selectionRefLabel(), text).then(ok => {
+    if (!ok) showToast('📋 Disalin ke clipboard');
+    clearSelection();
+  });
 }
 
 function selBookmark() {
