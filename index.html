@@ -4487,6 +4487,85 @@ function handleNavKitab(el) {
   navTo('view-home', el);
 }
 
+// ============ LAST READ POSITION ============
+function saveLastReadPosition(bookId, chapter) {
+  try {
+    localStorage.setItem('lastReadPosition', JSON.stringify({
+      bookId: bookId,
+      chapter: chapter,
+      time: Date.now()
+    }));
+  } catch (e) { console.warn('Gagal simpan posisi baca:', e); }
+}
+
+function tryRestoreLastRead() {
+  const pos = JSON.parse(localStorage.getItem('lastReadPosition') || 'null');
+  if (!pos) return false;
+  const bookData = bibleData.find(b => b.id === pos.bookId);
+  if (!bookData) return false;
+  openBook(pos.bookId, bookData.name_id, bookData.chapters.length, true);
+  setTimeout(() => openChapter(pos.chapter), 300);
+  return true;
+}
+
+// ============ NAVIGATION SOURCE TRACKING ============
+function restoreReadingState() {
+  if (savedReadingState) {
+    const bookData = bibleData.find(b => b.id === savedReadingState.bookId);
+    if (bookData) {
+      openBook(savedReadingState.bookId, bookData.name_id, bookData.chapters.length, true);
+      setTimeout(() => openChapter(savedReadingState.chapter), 250);
+    }
+    savedReadingState = null;
+  } else {
+    showView('view-beranda');
+  }
+  navSource = 'beranda';
+}
+
+// ============ BOOK PICKER INTERNAL BACK ============
+function handlePickerBack() {
+  if (pickerMode === 'books') {
+    pickerMode = 'chapters';
+    pickerSelectedBook = null;
+    const titleEl = document.getElementById('picker-modal-title');
+    if (titleEl) {
+      const bookDisplayName = currentBook ? currentBook.name : 'Bible';
+      titleEl.innerText = `Pilih Pasal - ${bookDisplayName}`;
+    }
+    const tabs = document.querySelectorAll('.sheet-tab');
+    if (tabs.length >= 2) {
+      tabs.forEach(t => t.classList.remove('active'));
+      const targetTab = currentPickerTab === 'old' ? tabs[0] : tabs[1];
+      if (targetTab) targetTab.classList.add('active');
+    }
+    renderPickerChapters();
+  } else {
+    closeBookPicker();
+  }
+}
+
+// ============ HANDLE START READING ============
+function handleStartReading() {
+  if (appJustStarted && tryRestoreLastRead()) {
+    appJustStarted = false;
+    return;
+  }
+  appJustStarted = false;
+  navSource = 'beranda';
+  navTo('view-home', document.querySelectorAll('.nav-item')[1]);
+}
+
+// ============ HANDLE NAV KITAB ============
+function handleNavKitab(el) {
+  if (appJustStarted && tryRestoreLastRead()) {
+    appJustStarted = false;
+    return;
+  }
+  appJustStarted = false;
+  navTo('view-home', el);
+}
+
 function showToast(message) {
   const oldToast = document.getElementById('toast-notification');
   if (oldToast) oldToast.remove();
@@ -4930,12 +5009,12 @@ function goBack() {
   }
   else if (currentViewId === 'view-chapters') {
     showView('view-home');
-    document.getElementById('app-title').innerText = 'Bible';
+    document.getElementById('app-title').innerText = 'Alkitab';
   }
   else if (currentViewId === 'view-settings') toggleSettings();
   else if (currentViewId === 'view-about') showView('view-beranda');
   else if (currentViewId === 'view-search') toggleSearch();
-}
+  }
 
 let headingScale = parseFloat(localStorage.getItem('headingScale') || '1');
 function changeHeadingScale(delta) {
