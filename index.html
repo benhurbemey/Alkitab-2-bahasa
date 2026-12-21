@@ -3109,6 +3109,10 @@ let previousViewBeforeSettings = 'view-home';
 let previousViewBeforeSearch = 'view-home';
 let lastBackAt = 0;
 
+// ============ UNIVERSAL BACK NAVIGATION STATE ============
+let navSource = 'beranda';           // 'beranda' | 'reading'
+let savedReadingState = null;        // {bookId, chapter} untuk restore
+let appJustStarted = true;           // true sampai user navigasi pertama
 
 // ============ AYAT HARIAN (RANDOM DARI DATABASE) ============
 let currentDailyVerse = null;
@@ -4354,6 +4358,88 @@ function getPrevBook() {
   const currentIndex = bibleData.findIndex(b => b.id === currentBook.id);
   if (currentIndex <= 0) return null;
   return bibleData[currentIndex - 1];
+}
+
+// ============ LAST READ POSITION ============
+function saveLastReadPosition(bookId, chapter) {
+  try {
+    localStorage.setItem('lastReadPosition', JSON.stringify({
+      bookId: bookId,
+      chapter: chapter,
+      time: Date.now()
+    }));
+  } catch (e) { console.warn('Gagal simpan posisi baca:', e); }
+}
+
+function tryRestoreLastRead() {
+  const pos = JSON.parse(localStorage.getItem('lastReadPosition') || 'null');
+  if (!pos) return false;
+  const bookData = bibleData.find(b => b.id === pos.bookId);
+  if (!bookData) return false;
+  openBook(pos.bookId, bookData.name_id, bookData.chapters.length, true);
+  setTimeout(() => openChapter(pos.chapter), 300);
+  return true;
+}
+
+// ============ NAVIGATION SOURCE TRACKING ============
+function restoreReadingState() {
+  if (savedReadingState) {
+    const bookData = bibleData.find(b => b.id === savedReadingState.bookId);
+    if (bookData) {
+      openBook(savedReadingState.bookId, bookData.name_id, bookData.chapters.length, true);
+      setTimeout(() => openChapter(savedReadingState.chapter), 250);
+    }
+    savedReadingState = null;
+  } else {
+    showView('view-beranda');
+  }
+  navSource = 'beranda';
+}
+
+// ============ BOOK PICKER INTERNAL BACK ============
+function handlePickerBack() {
+  if (pickerMode === 'books') {
+    // 📚 Pilih Kitab → 📖 Pilih Pasal
+    pickerMode = 'chapters';
+    pickerSelectedBook = null;
+    const titleEl = document.getElementById('picker-modal-title');
+    if (titleEl) {
+      const bookDisplayName = currentBook ? currentBook.name : 'Bible';
+      titleEl.innerText = `Pilih Pasal - ${bookDisplayName}`;
+    }
+    // Restore tab aktif
+    const tabs = document.querySelectorAll('.sheet-tab');
+    if (tabs.length >= 2) {
+      tabs.forEach(t => t.classList.remove('active'));
+      const targetTab = currentPickerTab === 'old' ? tabs[0] : tabs[1];
+      if (targetTab) targetTab.classList.add('active');
+    }
+    renderPickerChapters();
+  } else {
+    // 📖 Pilih Pasal → Tutup modal (kembali ke Halaman Baca)
+    closeBookPicker();
+  }
+}
+
+// ============ HANDLE START READING (dengan last-read restore) ============
+function handleStartReading() {
+  if (appJustStarted && tryRestoreLastRead()) {
+    appJustStarted = false;
+    return;
+  }
+  appJustStarted = false;
+  navSource = 'beranda';
+  navTo('view-home', document.querySelectorAll('.nav-item')[1]);
+}
+
+// ============ HANDLE NAV KITAB (dengan last-read restore) ============
+function handleNavKitab(el) {
+  if (appJustStarted && tryRestoreLastRead()) {
+    appJustStarted = false;
+    return;
+  }
+  appJustStarted = false;
+  navTo('view-home', el);
 }
 
 function showToast(message) {
