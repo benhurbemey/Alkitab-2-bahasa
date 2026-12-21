@@ -3106,6 +3106,9 @@ let chapterCache = {};
 let previousViewBeforeSettings = 'view-home';
 let previousViewBeforeSearch = 'view-home';
 let lastBackAt = 0;
+let navSource = 'beranda';
+let savedReadingState = null;
+let appJustStarted = true;
 
 // ============ UNIVERSAL BACK NAVIGATION STATE ============
 let navSource = 'beranda';           // 'beranda' | 'reading'
@@ -3918,10 +3921,11 @@ async function init() {
 //   Back: 📜 → 📖 → 📚 → 🚪 → 🚪🚪 (double-tap ≤1500ms = keluar gedung)
 //   Double-tap dari halaman MANA PUN = keluar aplikasi
 
+// ============ UNIVERSAL BACK BUTTON HANDLING ============
 window.addEventListener('popstate', (e) => {
   const now = Date.now();
   
-  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI (dari halaman mana pun)
+  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI
   if (now - lastBackAt < 1500) {
     lastBackAt = 0;
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
@@ -3941,7 +3945,7 @@ window.addEventListener('popstate', (e) => {
     return;
   }
   
-  // ✅ Prioritas 2: Handle book picker modal (navigasi internal)
+  // ✅ Prioritas 2: Handle book picker modal
   const pickerModal = document.getElementById('book-picker-modal');
   if (pickerModal && pickerModal.classList.contains('show')) {
     handlePickerBack();
@@ -3954,17 +3958,14 @@ window.addEventListener('popstate', (e) => {
   
   // 🏢 HIERARKI BACK UNIVERSAL
   if (viewId === 'view-reading') {
-    // 📜 Halaman Baca → 📖 Daftar Pasal
     showView('view-chapters');
     if (currentBook) document.getElementById('app-title').innerText = currentBook.name;
   } 
   else if (viewId === 'view-chapters') {
-    // 📖 Daftar Pasal → 📚 Daftar Kitab
     showView('view-home');
     document.getElementById('app-title').innerText = 'Bible';
   } 
   else if (viewId === 'view-home') {
-    // 📚 Daftar Kitab → 🚪 Beranda (atau restore reading jika dari reading)
     if (navSource === 'reading') {
       restoreReadingState();
     } else {
@@ -3973,12 +3974,9 @@ window.addEventListener('popstate', (e) => {
     }
   } 
   else if (viewId === 'view-beranda') {
-    // 🚪 Beranda → double-tap berikutnya akan keluar
-    // (tidak perlu toast, user cukup tap back sekali lagi dalam 1.5 detik)
+    // Double-tap berikutnya akan keluar
   } 
   else {
-    // ⚙️ Halaman lain (Settings, About, Bookmarks, Notes, Plan, Search)
-    // → 🚪 Beranda (atau restore reading jika dari reading)
     if (navSource === 'reading') {
       restoreReadingState();
     } else {
@@ -4875,7 +4873,6 @@ function navTo(viewId, el) {
   }
   
   if (currentViewId === viewId) {
-    // Toggle: klik button yang sama 2x = kembali ke halaman sebelumnya
     if (navSource === 'reading' && viewId !== 'view-beranda') {
       restoreReadingState();
     } else {
@@ -4883,10 +4880,9 @@ function navTo(viewId, el) {
     }
   } else {
     previousViewBeforeNav = currentViewId;
-    // ✅ HAPUS: jangan reset currentBook saat ke view-home
     showView(viewId);
   }
-}
+    }
 
 
 let lastScrollY = 0;
