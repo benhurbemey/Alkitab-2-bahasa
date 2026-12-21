@@ -2759,8 +2759,7 @@
     </div>
 
     <div class="beranda-section">
-      <button class="start-reading-btn" onclick="navTo('view-home', document.querySelectorAll('.nav-item')[1])">📖 Mulai
-        Membaca</button>
+      <button class="start-reading-btn" onclick="handleStartReading()">📖 Mulai Membaca</button>
     </div>
 
     <div class="beranda-section" style="text-align: center; padding: 0 20px;">
@@ -3036,8 +3035,7 @@
   <div class="bottom-nav">
     <button class="nav-item active" onclick="navTo('view-beranda', this)"><span class="nav-item-icon">🏠</span><span
         class="nav-item-label">Beranda</span></button>
-    <button class="nav-item" onclick="navTo('view-home', this)"><span class="nav-item-icon">📚</span><span
-        class="nav-item-label">Kitab</span></button>
+    <button class="nav-item" onclick="handleNavKitab(this)"><span class="nav-item-icon">📚</span><span class="nav-item-label">Kitab</span></button>
     <button class="nav-item" onclick="navTo('view-plan', this)"><span class="nav-item-icon">📅</span><span
         class="nav-item-label">Rencana</span></button>
     <button class="nav-item" onclick="navTo('view-bookmarks', this)"><span class="nav-item-icon">🔖</span><span
@@ -3899,6 +3897,7 @@ async function init() {
     updateSplashProgress(100, 'Siap!');
     
     history.pushState({ trap: true }, '', location.href);
+    appJustStarted = true;  // Reset flag saat app dimulai
     showView('view-beranda');
     
     setTimeout(() => { hideSplash(); console.log('✅ Aplikasi siap digunakan!'); }, 400);
@@ -3909,38 +3908,85 @@ async function init() {
   }
 }
 
-// ============ BACK BUTTON HANDLING ============
+// ============ UNIVERSAL BACK BUTTON HANDLING ============
+// 🏢 Analogi Gedung:
+//   🚪 Beranda (teras/pintu masuk)
+//   📚 Daftar Kitab
+//   📖 Daftar Pasal
+//   📜 Halaman Baca (ruang terdalam)
+//   
+//   Back: 📜 → 📖 → 📚 → 🚪 → 🚪🚪 (double-tap ≤1500ms = keluar gedung)
+//   Double-tap dari halaman MANA PUN = keluar aplikasi
+
 window.addEventListener('popstate', (e) => {
   const now = Date.now();
-  const currentView = document.querySelector('.view.active');
-  const viewId = currentView ? currentView.id : 'view-beranda';
-  const isRoot = ['view-beranda', 'view-home'].includes(viewId);
-
-  // ✅ Back kedua dalam < 2 detik = keluar aplikasi (dari halaman mana pun)
-  if (now - lastBackAt < 2000) {
+  
+  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI (dari halaman mana pun)
+  if (now - lastBackAt < 1500) {
     lastBackAt = 0;
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-      window.Capacitor.Plugins.App.exitApp();   // APK: keluar bersih
+      window.Capacitor.Plugins.App.exitApp();
     } else {
-      history.go(-1); window.close();           // Web/PWA fallback
+      history.go(-1);
+      window.close();
     }
     return;
   }
   lastBackAt = now;
-
-  // ✅ Kalau sedang ada seleksi ayat aktif: back pertama = lepas blok saja
+  
+  // ✅ Prioritas 1: Lepas seleksi ayat jika aktif
   if (selectedVerses.size > 0) {
     clearSelection();
     history.pushState({ trap: true }, '', location.href);
     return;
   }
-
-  // ✅ Back pertama: mundur 1 halaman
-  if (!isRoot) {
-    goBack();
-  } else {
-    showToast('⚠️ Tekan back sekali lagi untuk keluar');
+  
+  // ✅ Prioritas 2: Handle book picker modal (navigasi internal)
+  const pickerModal = document.getElementById('book-picker-modal');
+  if (pickerModal && pickerModal.classList.contains('show')) {
+    handlePickerBack();
+    history.pushState({ trap: true }, '', location.href);
+    return;
   }
+  
+  const currentView = document.querySelector('.view.active');
+  const viewId = currentView ? currentView.id : 'view-beranda';
+  
+  // 🏢 HIERARKI BACK UNIVERSAL
+  if (viewId === 'view-reading') {
+    // 📜 Halaman Baca → 📖 Daftar Pasal
+    showView('view-chapters');
+    if (currentBook) document.getElementById('app-title').innerText = currentBook.name;
+  } 
+  else if (viewId === 'view-chapters') {
+    // 📖 Daftar Pasal → 📚 Daftar Kitab
+    showView('view-home');
+    document.getElementById('app-title').innerText = 'Bible';
+  } 
+  else if (viewId === 'view-home') {
+    // 📚 Daftar Kitab → 🚪 Beranda (atau restore reading jika dari reading)
+    if (navSource === 'reading') {
+      restoreReadingState();
+    } else {
+      showView('view-beranda');
+      navSource = 'beranda';
+    }
+  } 
+  else if (viewId === 'view-beranda') {
+    // 🚪 Beranda → double-tap berikutnya akan keluar
+    // (tidak perlu toast, user cukup tap back sekali lagi dalam 1.5 detik)
+  } 
+  else {
+    // ⚙️ Halaman lain (Settings, About, Bookmarks, Notes, Plan, Search)
+    // → 🚪 Beranda (atau restore reading jika dari reading)
+    if (navSource === 'reading') {
+      restoreReadingState();
+    } else {
+      showView('view-beranda');
+      navSource = 'beranda';
+    }
+  }
+  
   history.pushState({ trap: true }, '', location.href);
 });
 
