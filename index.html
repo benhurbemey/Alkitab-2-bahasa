@@ -3370,11 +3370,15 @@ function updateLikeButton() {
 function shareDailyVerse() {
   if (!currentDailyVerse) return;
   const v = currentDailyVerse;
-  const text = `📖 "${v.textId}"\n "${v.textTp}"\n— ${v.bookName} ${v.chapter}:${v.verse}\n\nDari Aplikasi Bible Indonesia - Tok Pisin`;
+  const text = `📖 "${v.textId}"
+🗣️ "${v.textTp}"
+— ${v.bookName} ${v.chapter}:${v.verse}
+
+Dari Aplikasi Bible Indonesia - Tok Pisin`;
   performShare(`${v.bookName} ${v.chapter}:${v.verse}`, text).then(ok => {
     if (!ok) showToast('📋 Ayat disalin ke clipboard!');
   });
-    }
+}
 
 function readDailyVerseFull() {
   if (!currentDailyVerse) return;
@@ -4073,21 +4077,6 @@ function updateActionSheet() {
   document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
     }
 
-function updateActionSheet() {
-  const sheet = document.getElementById('verse-action-sheet');
-  const label = document.getElementById('vas-ref');
-  if (selectedVerses.size === 0) {
-    sheet.classList.remove('show');
-    return;
-  }
-  label.innerText = selectionRefLabel();
-  sheet.classList.add('show');
-  const btn = document.getElementById('vas-bookmark-btn');
-  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.ref === `${getBookIdName()} ${currentChapter}:${n}`));
-  btn.classList.toggle('vas-done', allMarked);
-  document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
-    }
-
 function clearSelection() {
   selectedVerses.clear();
   document.querySelectorAll('#verses-container .verse-selected').forEach(el => el.classList.remove('verse-selected'));
@@ -4146,7 +4135,7 @@ function selCopy() {
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
@@ -4162,7 +4151,7 @@ function selShare() {
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
