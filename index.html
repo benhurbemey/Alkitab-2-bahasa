@@ -4959,6 +4959,8 @@ function clearChapterCache() {
 }
 
 init();
+// Reset flag saat user berinteraksi pertama kali
+document.addEventListener('click', () => { if (appJustStarted) appJustStarted = false; }, { once: true });
   setInterval(renderGreeting, 60000); // cek tiap menit, ganti ucapan saat ganti waktu
 </script>
 
