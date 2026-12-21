@@ -4737,7 +4737,7 @@ function navTo(viewId, el) {
   if (currentViewId === viewId) showView(previousViewBeforeNav);
   else {
     previousViewBeforeNav = currentViewId;
-    if (viewId === 'view-home') { currentBook = null; currentChapter = 1; currentChapterData = null; }
+    // ✅ FIX: JANGAN reset currentBook — biarkan agar floating nav tetap berfungsi saat toggle Kitab
     showView(viewId);
   }
 }
