@@ -1654,6 +1654,43 @@
       opacity: 1;
     }
 
+    /* ============ FLOATING SCROLL-TO-TOP BUTTON ============ */
+    #scroll-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 90px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--shadow-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px);
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+      z-index: 950;
+    }
+    #scroll-top-btn.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    #scroll-top-btn:active {
+      transform: scale(0.92);
+      background: var(--accent-light);
+    }
+    [data-theme="dark"] #scroll-top-btn {
+      background: #5d8fd6;
+    }
+
     .loading {
       text-align: center;
       padding: 40px;
@@ -3087,6 +3124,7 @@
   </div>
 
   <div class="toast" id="toast"></div>
+  <button id="scroll-top-btn" onclick="scrollToTop()" aria-label="Kembali ke atas">↑</button>
 
   <script>
 /*
@@ -4481,6 +4519,23 @@ function handleNavKitab(el) {
   appJustStarted = false;
   navTo('view-home', el);
 }
+
+// ============ SCROLL TO TOP ============
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+const scrollTopBtn = document.getElementById('scroll-top-btn');
+let scrollTopTimer;
+window.addEventListener('scroll', () => {
+  clearTimeout(scrollTopTimer);
+  scrollTopTimer = setTimeout(() => {
+    if (window.scrollY > 400) {
+      scrollTopBtn.classList.add('show');
+    } else {
+      scrollTopBtn.classList.remove('show');
+    }
+  }, 80);
+}, { passive: true });
 
 function showToast(message) {
   const oldToast = document.getElementById('toast-notification');
