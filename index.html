@@ -3918,10 +3918,11 @@ async function init() {
 //   Back: 📜 → 📖 → 📚 → 🚪 → 🚪🚪 (double-tap ≤1500ms = keluar gedung)
 //   Double-tap dari halaman MANA PUN = keluar aplikasi
 
+// ============ UNIVERSAL BACK BUTTON HANDLING ============
 window.addEventListener('popstate', (e) => {
   const now = Date.now();
   
-  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI (dari halaman mana pun)
+  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI
   if (now - lastBackAt < 1500) {
     lastBackAt = 0;
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
@@ -3941,50 +3942,27 @@ window.addEventListener('popstate', (e) => {
     return;
   }
   
-  // ✅ Prioritas 2: Handle book picker modal (navigasi internal)
-  const pickerModal = document.getElementById('book-picker-modal');
-  if (pickerModal && pickerModal.classList.contains('show')) {
-    handlePickerBack();
-    history.pushState({ trap: true }, '', location.href);
-    return;
-  }
-  
   const currentView = document.querySelector('.view.active');
   const viewId = currentView ? currentView.id : 'view-beranda';
   
-  // 🏢 HIERARKI BACK UNIVERSAL
+  // 🏢 HIERARKI BACK
   if (viewId === 'view-reading') {
-    // 📜 Halaman Baca → 📖 Daftar Pasal
     showView('view-chapters');
     if (currentBook) document.getElementById('app-title').innerText = currentBook.name;
   } 
   else if (viewId === 'view-chapters') {
-    // 📖 Daftar Pasal → 📚 Daftar Kitab
     showView('view-home');
     document.getElementById('app-title').innerText = 'Bible';
   } 
   else if (viewId === 'view-home') {
-    // 📚 Daftar Kitab → 🚪 Beranda (atau restore reading jika dari reading)
-    if (navSource === 'reading') {
-      restoreReadingState();
-    } else {
-      showView('view-beranda');
-      navSource = 'beranda';
-    }
+    showView('view-beranda');
   } 
   else if (viewId === 'view-beranda') {
-    // 🚪 Beranda → double-tap berikutnya akan keluar
-    // (tidak perlu toast, user cukup tap back sekali lagi dalam 1.5 detik)
+    // Double-tap berikutnya akan keluar
   } 
   else {
-    // ⚙️ Halaman lain (Settings, About, Bookmarks, Notes, Plan, Search)
-    // → 🚪 Beranda (atau restore reading jika dari reading)
-    if (navSource === 'reading') {
-      restoreReadingState();
-    } else {
-      showView('view-beranda');
-      navSource = 'beranda';
-    }
+    // Halaman lain → Beranda
+    showView('view-beranda');
   }
   
   history.pushState({ trap: true }, '', location.href);
