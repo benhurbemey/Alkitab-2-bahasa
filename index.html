@@ -1345,27 +1345,38 @@ async function performShare(title, text) {
   copyToClipboard(text); return false;
 }
 
-// ✅ FIX: Newline pakai \n (TIDAK BOLEH ENTER DI DALAM TANDA KUTIP)
 function selCopy() {
   const data = getSelectedVerseData();
   if (!data.length) return;
   let text;
-  if (currentLang === 'tp') { text = data.map(v => `${v.num}. ${v.tp}`).join('\n'); } 
-  else if (currentLang === 'both') { text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n'); } 
-  else { text = data.map(v => `${v.num}. ${v.id}`).join('\n'); }
+  if (currentLang === 'tp') {
+    text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
+  } else if (currentLang === 'both') {
+    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+  } else {
+    text = data.map(v => `${v.num}. ${v.id}`).join('\n');
+  }
   text += `\n\n— ${selectionRefLabel()}`;
-  copyToClipboard(text); clearSelection();
+  copyToClipboard(text);
+  clearSelection();
 }
 
 function selShare() {
   const data = getSelectedVerseData();
   if (!data.length) return;
   let text;
-  if (currentLang === 'tp') { text = data.map(v => `${v.num}. ${v.tp}`).join('\n'); } 
-  else if (currentLang === 'both') { text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n'); } 
-  else { text = data.map(v => `${v.num}. ${v.id}`).join('\n'); }
+  if (currentLang === 'tp') {
+    text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
+  } else if (currentLang === 'both') {
+    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+  } else {
+    text = data.map(v => `${v.num}. ${v.id}`).join('\n');
+  }
   text += `\n\n— ${selectionRefLabel()}\nDari Aplikasi Bible Indonesia - Tok Pisin`;
-  performShare(selectionRefLabel(), text).then(ok => { if (!ok) showToast('📋 Disalin ke clipboard'); clearSelection(); });
+  performShare(selectionRefLabel(), text).then(ok => {
+    if (!ok) showToast('📋 Disalin ke clipboard');
+    clearSelection();
+  });
 }
 
 function selBookmark() {
