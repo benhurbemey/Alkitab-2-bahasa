@@ -4914,10 +4914,16 @@ function goBack() {
     showView('view-home');
     document.getElementById('app-title').innerText = 'Bible';
   }
+  else if (currentViewId === 'view-home') {
+    showView('view-beranda');
+  }
+  else if (currentViewId === 'view-bookmarks' || currentViewId === 'view-notes' || currentViewId === 'view-plan') {
+    showView('view-beranda');
+  }
   else if (currentViewId === 'view-settings') toggleSettings();
   else if (currentViewId === 'view-about') showView('view-beranda');
   else if (currentViewId === 'view-search') toggleSearch();
-}
+  }
 
 let headingScale = parseFloat(localStorage.getItem('headingScale') || '1');
 function changeHeadingScale(delta) {
