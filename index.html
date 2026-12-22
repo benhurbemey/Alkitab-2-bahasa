@@ -1699,10 +1699,23 @@ let previousViewBeforeNav = 'view-home';
 function navTo(viewId, el) {
   const currentView = document.querySelector('.view.active');
   const currentViewId = currentView ? currentView.id : 'view-beranda';
-  if (currentViewId === 'view-reading' && viewId !== 'view-reading') { navSource = 'reading'; savedReadingState = { bookId: currentBook.id, chapter: currentChapter }; }
-  if (currentViewId === viewId) { if (navSource === 'reading' && viewId !== 'view-beranda') { restoreReadingState(); } else { showView(previousViewBeforeNav); } } 
-  else { previousViewBeforeNav = currentViewId; showView(viewId); }
-}
+  // ✅ TRACKING: jika user di Halaman Baca lalu klik bottom nav, simpan state
+  if (currentViewId === 'view-reading' && viewId !== 'view-reading') {
+    navSource = 'reading';
+    savedReadingState = { bookId: currentBook.id, chapter: currentChapter };
+  }
+  if (currentViewId === viewId) {
+    if (navSource === 'reading' && viewId !== 'view-beranda') {
+      restoreReadingState();
+    } else {
+      showView(previousViewBeforeNav);
+    }
+  } else {
+    previousViewBeforeNav = currentViewId;
+    // ✅ HAPUS: jangan reset currentBook saat ke view-home
+    showView(viewId);
+  }
+  }
 
 let lastScrollY = 0; let isBottomNavHidden = false;
 function handleScrollForBottomNav() {
