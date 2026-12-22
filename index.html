@@ -1505,6 +1505,18 @@
       color: #000;
     }
 
+    /* ============ SOROT AYAT HASIL PENCARIAN (HIJAU) ============ */
+    .verse.verse-highlight,
+    .verse-flow-text.verse-highlight {
+      background: rgba(16, 185, 129, 0.30) !important;
+      border-radius: 4px;
+      transition: background 0.4s ease;
+    }
+    [data-theme="dark"] .verse.verse-highlight,
+    [data-theme="dark"] .verse-flow-text.verse-highlight {
+      background: rgba(16, 185, 129, 0.22) !important;
+    }
+
     .plan-cards {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -3382,12 +3394,12 @@ function readDailyVerseFull() {
     openChapter(currentDailyVerse.chapter);
     setTimeout(() => {
       const targetRef = `${currentDailyVerse.bookName} ${currentDailyVerse.chapter}:${currentDailyVerse.verse}`;
-      const el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
+      let el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
+      if (!el) el = document.querySelector(`#verses-container [data-vnum="${currentDailyVerse.verse}"]`);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.style.transition = 'background 0.3s';
-        el.style.background = 'var(--accent-light)';
-        setTimeout(() => { el.style.background = ''; }, 2000);
+        el.classList.add('verse-highlight');
+        setTimeout(() => { el.classList.remove('verse-highlight'); }, 2000);
       }
     }, 500);
   }, 300);
@@ -4723,17 +4735,19 @@ function highlightText(text, query) {
 async function goToVerse(bookId, chapter, verseNum) {
   const bookData = bibleData.find(b => b.id === bookId);
   if (!bookData) return;
-  // ✅ FIX: skip loading di openBook(), biarkan openChapter() yang handle
+  // ✅ skip loading di openBook(), biarkan openChapter() yang handle
   openBook(bookId, bookData.name_id, bookData.chapters.length, true);
   setTimeout(() => openChapter(chapter), 250);
   setTimeout(() => {
     const targetRef = `${bookData.name_id} ${chapter}:${verseNum}`;
-    const el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
+    // 1) Coba dulu via data-ref (mode "Keduanya")
+    let el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
+    // 2) FALLBACK via data-vnum (mode "ID" & "TP") — INI KUNCI FIX-NYA
+    if (!el) el = document.querySelector(`#verses-container [data-vnum="${verseNum}"]`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.style.transition = 'background 0.3s';
-      el.style.background = 'var(--accent-light)';
-      setTimeout(() => { el.style.background = ''; }, 2000);
+      el.classList.add('verse-highlight');
+      setTimeout(() => { el.classList.remove('verse-highlight'); }, 2000);
     }
   }, 600);
 }
