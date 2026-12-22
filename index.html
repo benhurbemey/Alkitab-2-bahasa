@@ -4841,8 +4841,21 @@ let previousViewBeforeNav = 'view-home';
 function navTo(viewId, el) {
   const currentView = document.querySelector('.view.active');
   const currentViewId = currentView ? currentView.id : 'view-beranda';
-  if (currentViewId === viewId) showView(previousViewBeforeNav);
-  else {
+  
+  // ✅ TRACKING: jika user di Halaman Baca lalu klik bottom nav, simpan state
+  if (currentViewId === 'view-reading' && viewId !== 'view-reading') {
+    navSource = 'reading';
+    savedReadingState = { bookId: currentBook.id, chapter: currentChapter };
+  }
+  
+  if (currentViewId === viewId) {
+    // Toggle: klik button yang sama 2x = kembali ke halaman sebelumnya
+    if (navSource === 'reading' && viewId !== 'view-beranda') {
+      restoreReadingState();
+    } else {
+      showView(previousViewBeforeNav);
+    }
+  } else {
     previousViewBeforeNav = currentViewId;
     // ✅ HAPUS: jangan reset currentBook saat ke view-home
     showView(viewId);
@@ -4924,56 +4937,6 @@ function clearChapterCache() {
   chapterCache = {};
   showToast('🗑️ Cache dibersihkan');
 }
-
-// ============ UNIVERSAL BACK BUTTON HANDLING ============
-window.addEventListener('popstate', (e) => {
-  const now = Date.now();
-  
-  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI
-  if (now - lastBackAt < 1500) {
-    lastBackAt = 0;
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-      window.Capacitor.Plugins.App.exitApp();
-    } else {
-      history.go(-1);
-      window.close();
-    }
-    return;
-  }
-  lastBackAt = now;
-  
-  // ✅ Prioritas 1: Lepas seleksi ayat jika aktif
-  if (selectedVerses.size > 0) {
-    clearSelection();
-    history.pushState({ trap: true }, '', location.href);
-    return;
-  }
-  
-  const currentView = document.querySelector('.view.active');
-  const viewId = currentView ? currentView.id : 'view-beranda';
-  
-  // 🏢 HIERARKI BACK
-  if (viewId === 'view-reading') {
-    showView('view-chapters');
-    if (currentBook) document.getElementById('app-title').innerText = currentBook.name;
-  } 
-  else if (viewId === 'view-chapters') {
-    showView('view-home');
-    document.getElementById('app-title').innerText = 'Bible';
-  } 
-  else if (viewId === 'view-home') {
-    showView('view-beranda');
-  } 
-  else if (viewId === 'view-beranda') {
-    // Double-tap berikutnya akan keluar
-  } 
-  else {
-    // Halaman lain → Beranda
-    showView('view-beranda');
-  }
-  
-  history.pushState({ trap: true }, '', location.href);
-});
 
 init();
 // Reset flag saat user berinteraksi pertama kali
