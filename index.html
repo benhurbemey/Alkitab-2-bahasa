@@ -4827,15 +4827,30 @@ function showView(id) {
 function toggleSearch() {
   const currentView = document.querySelector('.view.active');
   const currentViewId = currentView ? currentView.id : 'view-home';
+  
+  // ✅ Set navSource jika dari reading
+  if (currentViewId === 'view-reading') {
+    navSource = 'reading';
+    savedReadingState = { bookId: currentBook.id, chapter: currentChapter };
+  }
+  
   if (currentViewId === 'view-search') showView(previousViewBeforeSearch);
   else { previousViewBeforeSearch = currentViewId; showView('view-search'); }
 }
+
 function toggleSettings() {
   const currentView = document.querySelector('.view.active');
   const currentViewId = currentView ? currentView.id : 'view-home';
+  
+  // ✅ Set navSource jika dari reading
+  if (currentViewId === 'view-reading') {
+    navSource = 'reading';
+    savedReadingState = { bookId: currentBook.id, chapter: currentChapter };
+  }
+  
   if (currentViewId === 'view-settings') showView(previousViewBeforeSettings);
   else { previousViewBeforeSettings = currentViewId; showView('view-settings'); }
-}
+  }
 
 let previousViewBeforeNav = 'view-home';
 function navTo(viewId, el) {
@@ -4902,6 +4917,7 @@ function goBack() {
   const currentView = document.querySelector('.view.active');
   if (!currentView) return;
   const currentViewId = currentView.id;
+  
   if (currentViewId === 'view-reading') {
     showView('view-chapters');
     if (currentBook) document.getElementById('app-title').innerText = currentBook.name;
@@ -4916,10 +4932,16 @@ function goBack() {
   else if (currentViewId === 'view-bookmarks' || currentViewId === 'view-notes' || currentViewId === 'view-plan') {
     showView('view-beranda');
   }
-  else if (currentViewId === 'view-settings') toggleSettings();
-  else if (currentViewId === 'view-about') showView('view-beranda');
-  else if (currentViewId === 'view-search') toggleSearch();
+  else if (currentViewId === 'view-settings') {
+    toggleSettings();
   }
+  else if (currentViewId === 'view-about') {
+    showView('view-beranda');
+  }
+  else if (currentViewId === 'view-search') {
+    toggleSearch();
+  }
+}
 
 let headingScale = parseFloat(localStorage.getItem('headingScale') || '1');
 function changeHeadingScale(delta) {
