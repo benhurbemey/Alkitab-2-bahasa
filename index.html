@@ -483,6 +483,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 <div id="beranda-plan-content"></div>
 </div>
 <div class="beranda-section">
+  
 <button class="start-reading-btn" onclick="handleStartReading()">📖 Mulai Membaca</button>
 </div>
 <div class="beranda-section" style="text-align: center; padding: 0 20px;">
@@ -1737,14 +1738,24 @@ function goBack() {
   const currentView = document.querySelector('.view.active');
   if (!currentView) return;
   const currentViewId = currentView.id;
-  if (currentViewId === 'view-reading') { showView('view-chapters'); if (currentBook) document.getElementById('app-title').innerText = currentBook.name; }
-  else if (currentViewId === 'view-chapters') { showView('view-home'); document.getElementById('app-title').innerText = 'Bible'; }
-  else if (currentViewId === 'view-home') { showView('view-beranda'); }
-  else if (currentViewId === 'view-bookmarks' || currentViewId === 'view-notes' || currentViewId === 'view-plan') { showView('view-beranda'); }
+  if (currentViewId === 'view-reading') {
+    showView('view-chapters');
+    if (currentBook) document.getElementById('app-title').innerText = currentBook.name;
+  }
+  else if (currentViewId === 'view-chapters') {
+    showView('view-home');
+    document.getElementById('app-title').innerText = 'Bible';
+  }
+  else if (currentViewId === 'view-home') {
+    showView('view-beranda');
+  }
+  else if (currentViewId === 'view-bookmarks' || currentViewId === 'view-notes' || currentViewId === 'view-plan') {
+    showView('view-beranda');
+  }
   else if (currentViewId === 'view-settings') toggleSettings();
   else if (currentViewId === 'view-about') showView('view-beranda');
   else if (currentViewId === 'view-search') toggleSearch();
-}
+  }
 
 let headingScale = parseFloat(localStorage.getItem('headingScale') || '1');
 function changeHeadingScale(delta) { headingScale = Math.max(0.8, Math.min(1.6, +(headingScale + delta).toFixed(1))); document.documentElement.style.setProperty('--heading-scale', headingScale); document.getElementById('heading-scale-label').innerText = headingScale.toFixed(1) + 'x'; localStorage.setItem('headingScale', headingScale); if (currentChapterData) renderVerses(currentChapterData); }
