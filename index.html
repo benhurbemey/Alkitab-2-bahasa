@@ -1505,6 +1505,30 @@
       color: #000;
     }
 
+    /* ============ TOMBOL MUAT LEBIH BANYAK HASIL ============ */
+      .load-more-btn {
+        display: block;
+        width: calc(100% - 30px);
+        max-width: 320px;
+        margin: 14px auto 24px;
+        padding: 13px 20px;
+        background: var(--bg-secondary);
+        color: var(--accent);
+        border: 1.5px solid var(--accent);
+        border-radius: 24px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        box-shadow: 0 2px 8px var(--shadow);
+        transition: all 0.2s;
+      }
+      .load-more-btn:active {
+        background: var(--accent);
+        color: white;
+        transform: scale(0.98);
+      }
+
     /* ============ SOROT AYAT HASIL PENCARIAN (HIJAU) ============ */
     .verse.verse-highlight,
     .verse-flow-text.verse-highlight {
@@ -4683,6 +4707,8 @@ async function markReadingDone(key, bookId, chapter) {
 
 let searchTimeout;
 let searchLang = 'all';
+let searchResults = [];      // ✅ semua hasil pencarian saat ini
+let searchShownCount = 0;    // ✅ berapa yang sudah ditampilkan
 function setSearchLang(lang, btn) {
   searchLang = lang;
   document.querySelectorAll('.search-lang-btn').forEach(b => b.classList.remove('active'));
@@ -4697,23 +4723,23 @@ function highlightText(text, query) {
   return text.replace(regex, '<span class="highlight">$1</span>');
 }
 
-  async function doSearch() {
+
+async function doSearch() {
   clearTimeout(searchTimeout);
   const query = document.getElementById('search-input').value.trim();
   const container = document.getElementById('search-results');
   const statsEl = document.getElementById('search-stats');
-  
   if (query.length < 1) {
     container.innerHTML = '<div class="loading">Ketik minimal 1 huruf untuk mencari...</div>';
     if (statsEl) statsEl.innerText = '';
+    searchResults = [];
+    searchShownCount = 0;
     return;
   }
-  
   container.innerHTML = '<div class="loading">🔍 Mencari ayat...</div>';
   const results = [];
   const lowerQuery = query.toLowerCase();
   const escapedQuery = escapeRegex(query);
-  
   searchTimeout = setTimeout(() => {
     bibleData.forEach(book => {
       book.chapters.forEach(chapter => {
@@ -4723,39 +4749,34 @@ function highlightText(text, query) {
           let match = false;
           let displayText = '';
           let matchedLang = 'id';
-          
           // Cek bahasa Indonesia dulu
           if (searchLang === 'id' || searchLang === 'all') {
-            if (textId.toLowerCase().includes(lowerQuery)) { 
-              match = true; 
+            if (textId.toLowerCase().includes(lowerQuery)) {
+              match = true;
               displayText = highlightText(textId, escapedQuery);
               matchedLang = 'id';
             }
           }
-          
           // Kalau belum match, cek Tok Pisin
           if (!match && (searchLang === 'tp' || searchLang === 'all')) {
-            if (textTp.toLowerCase().includes(lowerQuery)) { 
-              match = true; 
+            if (textTp.toLowerCase().includes(lowerQuery)) {
+              match = true;
               displayText = highlightText(textTp, escapedQuery);
               matchedLang = 'tp';
             }
           }
-          
           if (match) {
-            // ✅ FIX: Nama kitab disesuaikan dengan bahasa yang match
             let bookNameDisplay = book.name_id;
             if (matchedLang === 'tp') {
               bookNameDisplay = book.name_tp || book.name_id;
             }
-            
             results.push({
-              bookId: book.id, 
+              bookId: book.id,
               bookName: book.name_id,
               bookNameTp: book.name_tp,
               bookNameDisplay: bookNameDisplay,
               chapter: chapter.number,
-              verseNum: verse.number, 
+              verseNum: verse.number,
               text: displayText,
               ref: `${bookNameDisplay} ${chapter.number}:${verse.number}`,
               matchedLang: matchedLang
@@ -4764,28 +4785,64 @@ function highlightText(text, query) {
         });
       });
     });
-    
-    if (statsEl) statsEl.innerText = results.length > 0 ? `✅ Ditemukan ${results.length} ayat` : '';
-    if (results.length === 0) { 
-      container.innerHTML = '<div class="loading">😕 Tidak ada ayat yang ditemukan.</div>'; 
-      hideLoading(); 
-      return; 
+    // ✅ SIMPAN SEMUA hasil di memori, render bertahap 50
+    searchResults = results;
+    searchShownCount = 0;
+    if (results.length === 0) {
+      container.innerHTML = '<div class="loading">😕 Tidak ada ayat yang ditemukan.</div>';
+      if (statsEl) statsEl.innerText = '';
+      hideLoading();
+      return;
     }
-    
-    const limited = results.slice(0, 50);
-    container.innerHTML = limited.map(r => `
-      <div class="search-result-item" onclick="goToVerse('${r.bookId}', ${r.chapter}, ${r.verseNum})">
-        <div class="search-ref">📖 ${r.ref}</div>
-        <div class="search-text">${r.text}</div>
-      </div>
-    `).join('');
-    
-    if (results.length > 50) { 
-      container.innerHTML += `<div class="loading" style="margin-top:10px;">⚠️ Menampilkan 50 dari ${results.length} hasil. Persempit kata kunci Anda.</div>`; 
-    }
+    renderSearchResults(false);
     hideLoading();
   }, 500);
+}
+
+// ============ RENDER HASIL PENCARIAN BERTAHAP (50/page) ============
+function renderSearchResults(append) {
+  const container = document.getElementById('search-results');
+  const statsEl = document.getElementById('search-stats');
+  const nextBatch = searchResults.slice(searchShownCount, searchShownCount + 50);
+  const html = nextBatch.map(r => `
+    <div class="search-result-item" onclick="goToVerse('${r.bookId}', ${r.chapter}, ${r.verseNum})">
+      <div class="search-ref">📖 ${r.ref}</div>
+      <div class="search-text">${r.text}</div>
+    </div>
+  `).join('');
+  if (append) {
+    const footer = document.getElementById('search-footer');
+    if (footer) footer.remove();
+    container.insertAdjacentHTML('beforeend', html);
+    // ✅ auto-scroll halus ke ayat pertama dari batch baru
+    const items = container.querySelectorAll('.search-result-item');
+    const firstNew = items[items.length - nextBatch.length];
+    if (firstNew) firstNew.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    container.innerHTML = html;
   }
+  searchShownCount += nextBatch.length;
+  if (statsEl) statsEl.innerText = `✅ Ditemukan ${searchResults.length} ayat • Menampilkan ${searchShownCount}`;
+  // ✅ footer: info + tombol muat (persis di bawah, seperti Google)
+  if (searchShownCount < searchResults.length) {
+    const remaining = searchResults.length - searchShownCount;
+    container.insertAdjacentHTML('beforeend', `
+      <div id="search-footer">
+        <div class="loading" style="margin-top:10px;">⚠️ Menampilkan ${searchShownCount} dari ${searchResults.length} hasil.</div>
+        <button class="load-more-btn" onclick="loadMoreSearch()">⬇️ Muat ${Math.min(50, remaining)} ayat lagi</button>
+      </div>
+    `);
+  } else {
+    container.insertAdjacentHTML('beforeend', `
+      <div id="search-footer"><div class="loading" style="margin-top:10px;">✅ Semua ${searchResults.length} hasil sudah ditampilkan</div></div>
+    `);
+  }
+}
+
+function loadMoreSearch() {
+  renderSearchResults(true);
+}
+    
 
 async function goToVerse(bookId, chapter, verseNum) {
   const bookData = bibleData.find(b => b.id === bookId);
