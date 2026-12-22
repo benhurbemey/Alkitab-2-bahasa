@@ -3908,65 +3908,60 @@ async function init() {
   }
 }
 
-// ============ UNIVERSAL BACK BUTTON HANDLING ============
-// 🏢 Analogi Gedung:
-//   🚪 Beranda (teras/pintu masuk)
-//   📚 Daftar Kitab
-//   📖 Daftar Pasal
-//   📜 Halaman Baca (ruang terdalam)
-//   
-//   Back: 📜 → 📖 → 📚 → 🚪 → 🚪🚪 (double-tap ≤1500ms = keluar gedung)
-//   Double-tap dari halaman MANA PUN = keluar aplikasi
-
-// ============ UNIVERSAL BACK BUTTON HANDLING ============
-window.addEventListener('popstate', (e) => {
+// ============ UNIVERSAL BACK (Capacitor hardware + Web) ============
+function exitAppNow() {
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.exitApp();
+  } else {
+    history.go(-1); window.close();
+  }
+}
+function rearmWebTrap() {
+  // pushState-trap HANYA untuk web/PWA; di APK tidak perlu (native pegang kendali)
+  if (!isCapacitor()) history.pushState({ trap: true }, '', location.href);
+}
+function handleBack() {
   const now = Date.now();
-  
-  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI
-  if (now - lastBackAt < 1500) {
-    lastBackAt = 0;
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-      window.Capacitor.Plugins.App.exitApp();
-    } else {
-      history.go(-1);
-      window.close();
-    }
-    return;
-  }
+  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR (dari halaman mana pun)
+  if (now - lastBackAt < 1500) { lastBackAt = 0; exitAppNow(); return; }
   lastBackAt = now;
-  
-  // ✅ Prioritas 1: Lepas seleksi ayat jika aktif
-  if (selectedVerses.size > 0) {
-    clearSelection();
-    history.pushState({ trap: true }, '', location.href);
-    return;
-  }
-  
+  // Prioritas 1: lepas seleksi ayat
+  if (selectedVerses.size > 0) { clearSelection(); rearmWebTrap(); return; }
+  // Prioritas 2: navigasi internal book-picker
+  const pickerModal = document.getElementById('book-picker-modal');
+  if (pickerModal && pickerModal.classList.contains('show')) { handlePickerBack(); rearmWebTrap(); return; }
+  // 🏢 HIERARKI: 📜 → 📖 → 📚 → 🚪
   const currentView = document.querySelector('.view.active');
   const viewId = currentView ? currentView.id : 'view-beranda';
-  
-  // 🏢 HIERARKI BACK
   if (viewId === 'view-reading') {
     showView('view-chapters');
     if (currentBook) document.getElementById('app-title').innerText = currentBook.name;
-  } 
-  else if (viewId === 'view-chapters') {
+    rearmWebTrap(); return;
+  }
+  if (viewId === 'view-chapters') {
     showView('view-home');
     document.getElementById('app-title').innerText = 'Bible';
-  } 
-  else if (viewId === 'view-home') {
-    showView('view-beranda');
-  } 
-  else if (viewId === 'view-beranda') {
-    // Double-tap berikutnya akan keluar
-  } 
-  else {
-    // Halaman lain → Beranda
-    showView('view-beranda');
+    rearmWebTrap(); return;
   }
-  
-  history.pushState({ trap: true }, '', location.href);
-});
+  if (viewId === 'view-home') {
+    if (navSource === 'reading') { restoreReadingState(); }
+    else { showView('view-beranda'); navSource = 'beranda'; }
+    rearmWebTrap(); return;
+  }
+  if (viewId === 'view-beranda') {
+    rearmWebTrap(); return; // di beranda: tap berikutnya <1.5s = keluar
+  }
+  // Halaman lain (Markah/Catatan/Rencana/Search/Settings/About)
+  if (navSource === 'reading') { restoreReadingState(); }
+  else { showView('view-beranda'); navSource = 'beranda'; }
+  rearmWebTrap();
+}
+// WEB / PWA
+window.addEventListener('popstate', handleBack);
+// APK (hardware back) — INI KUNCI UTAMANYA
+if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+  window.Capacitor.Plugins.App.addListener('backButton', handleBack);
+}
 
 // ============ VERSE SELECTION (TAP) & ACTION SHEET ============
 let selectedVerses = new Set();
@@ -4783,6 +4778,7 @@ function setColorTheme(color) {
 }
 
 function showView(id) {
+  lastBackAt = 0;
   if (id !== 'view-reading') clearSelection();
   const floatingNav = document.querySelector('.floating-nav');
   if (floatingNav) floatingNav.classList.remove('at-bottom');
