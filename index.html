@@ -3106,9 +3106,6 @@ let chapterCache = {};
 let previousViewBeforeSettings = 'view-home';
 let previousViewBeforeSearch = 'view-home';
 let lastBackAt = 0;
-let navSource = 'beranda';
-let savedReadingState = null;
-let appJustStarted = true;
 
 // ============ UNIVERSAL BACK NAVIGATION STATE ============
 let navSource = 'beranda';           // 'beranda' | 'reading'
@@ -3370,15 +3367,11 @@ function updateLikeButton() {
 function shareDailyVerse() {
   if (!currentDailyVerse) return;
   const v = currentDailyVerse;
-  const text = `📖 "${v.textId}"
-🗣️ "${v.textTp}"
-— ${v.bookName} ${v.chapter}:${v.verse}
-
-Dari Aplikasi Bible Indonesia - Tok Pisin`;
+  const text = `📖 "${v.textId}"\n "${v.textTp}"\n— ${v.bookName} ${v.chapter}:${v.verse}\n\nDari Aplikasi Bible Indonesia - Tok Pisin`;
   performShare(`${v.bookName} ${v.chapter}:${v.verse}`, text).then(ok => {
     if (!ok) showToast('📋 Ayat disalin ke clipboard!');
   });
-}
+    }
 
 function readDailyVerseFull() {
   if (!currentDailyVerse) return;
@@ -3925,11 +3918,10 @@ async function init() {
 //   Back: 📜 → 📖 → 📚 → 🚪 → 🚪🚪 (double-tap ≤1500ms = keluar gedung)
 //   Double-tap dari halaman MANA PUN = keluar aplikasi
 
-// ============ UNIVERSAL BACK BUTTON HANDLING ============
 window.addEventListener('popstate', (e) => {
   const now = Date.now();
   
-  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI
+  // 🚪🚪 DOUBLE-TAP ≤ 1500ms = KELUAR APLIKASI (dari halaman mana pun)
   if (now - lastBackAt < 1500) {
     lastBackAt = 0;
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
@@ -3949,7 +3941,7 @@ window.addEventListener('popstate', (e) => {
     return;
   }
   
-  // ✅ Prioritas 2: Handle book picker modal
+  // ✅ Prioritas 2: Handle book picker modal (navigasi internal)
   const pickerModal = document.getElementById('book-picker-modal');
   if (pickerModal && pickerModal.classList.contains('show')) {
     handlePickerBack();
@@ -3962,14 +3954,17 @@ window.addEventListener('popstate', (e) => {
   
   // 🏢 HIERARKI BACK UNIVERSAL
   if (viewId === 'view-reading') {
+    // 📜 Halaman Baca → 📖 Daftar Pasal
     showView('view-chapters');
     if (currentBook) document.getElementById('app-title').innerText = currentBook.name;
   } 
   else if (viewId === 'view-chapters') {
+    // 📖 Daftar Pasal → 📚 Daftar Kitab
     showView('view-home');
     document.getElementById('app-title').innerText = 'Bible';
   } 
   else if (viewId === 'view-home') {
+    // 📚 Daftar Kitab → 🚪 Beranda (atau restore reading jika dari reading)
     if (navSource === 'reading') {
       restoreReadingState();
     } else {
@@ -3978,9 +3973,12 @@ window.addEventListener('popstate', (e) => {
     }
   } 
   else if (viewId === 'view-beranda') {
-    // Double-tap berikutnya akan keluar
+    // 🚪 Beranda → double-tap berikutnya akan keluar
+    // (tidak perlu toast, user cukup tap back sekali lagi dalam 1.5 detik)
   } 
   else {
+    // ⚙️ Halaman lain (Settings, About, Bookmarks, Notes, Plan, Search)
+    // → 🚪 Beranda (atau restore reading jika dari reading)
     if (navSource === 'reading') {
       restoreReadingState();
     } else {
@@ -4077,6 +4075,21 @@ function updateActionSheet() {
   document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
     }
 
+function updateActionSheet() {
+  const sheet = document.getElementById('verse-action-sheet');
+  const label = document.getElementById('vas-ref');
+  if (selectedVerses.size === 0) {
+    sheet.classList.remove('show');
+    return;
+  }
+  label.innerText = selectionRefLabel();
+  sheet.classList.add('show');
+  const btn = document.getElementById('vas-bookmark-btn');
+  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.ref === `${getBookIdName()} ${currentChapter}:${n}`));
+  btn.classList.toggle('vas-done', allMarked);
+  document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
+    }
+
 function clearSelection() {
   selectedVerses.clear();
   document.querySelectorAll('#verses-container .verse-selected').forEach(el => el.classList.remove('verse-selected'));
@@ -4135,7 +4148,7 @@ function selCopy() {
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
@@ -4151,7 +4164,7 @@ function selShare() {
   if (currentLang === 'tp') {
     text = data.map(v => `${v.num}. ${v.tp}`).join('\n');
   } else if (currentLang === 'both') {
-    text = data.map(v => `${v.num}. ${v.id}\n🗣️ ${v.tp}`).join('\n\n');
+    text = data.map(v => `${v.num}. ${v.id}\n ${v.tp}`).join('\n\n');
   } else {
     text = data.map(v => `${v.num}. ${v.id}`).join('\n');
   }
@@ -4467,85 +4480,6 @@ function handleStartReading() {
 }
 
 // ============ HANDLE NAV KITAB (dengan last-read restore) ============
-function handleNavKitab(el) {
-  if (appJustStarted && tryRestoreLastRead()) {
-    appJustStarted = false;
-    return;
-  }
-  appJustStarted = false;
-  navTo('view-home', el);
-}
-
-// ============ LAST READ POSITION ============
-function saveLastReadPosition(bookId, chapter) {
-  try {
-    localStorage.setItem('lastReadPosition', JSON.stringify({
-      bookId: bookId,
-      chapter: chapter,
-      time: Date.now()
-    }));
-  } catch (e) { console.warn('Gagal simpan posisi baca:', e); }
-}
-
-function tryRestoreLastRead() {
-  const pos = JSON.parse(localStorage.getItem('lastReadPosition') || 'null');
-  if (!pos) return false;
-  const bookData = bibleData.find(b => b.id === pos.bookId);
-  if (!bookData) return false;
-  openBook(pos.bookId, bookData.name_id, bookData.chapters.length, true);
-  setTimeout(() => openChapter(pos.chapter), 300);
-  return true;
-}
-
-// ============ NAVIGATION SOURCE TRACKING ============
-function restoreReadingState() {
-  if (savedReadingState) {
-    const bookData = bibleData.find(b => b.id === savedReadingState.bookId);
-    if (bookData) {
-      openBook(savedReadingState.bookId, bookData.name_id, bookData.chapters.length, true);
-      setTimeout(() => openChapter(savedReadingState.chapter), 250);
-    }
-    savedReadingState = null;
-  } else {
-    showView('view-beranda');
-  }
-  navSource = 'beranda';
-}
-
-// ============ BOOK PICKER INTERNAL BACK ============
-function handlePickerBack() {
-  if (pickerMode === 'books') {
-    pickerMode = 'chapters';
-    pickerSelectedBook = null;
-    const titleEl = document.getElementById('picker-modal-title');
-    if (titleEl) {
-      const bookDisplayName = currentBook ? currentBook.name : 'Bible';
-      titleEl.innerText = `Pilih Pasal - ${bookDisplayName}`;
-    }
-    const tabs = document.querySelectorAll('.sheet-tab');
-    if (tabs.length >= 2) {
-      tabs.forEach(t => t.classList.remove('active'));
-      const targetTab = currentPickerTab === 'old' ? tabs[0] : tabs[1];
-      if (targetTab) targetTab.classList.add('active');
-    }
-    renderPickerChapters();
-  } else {
-    closeBookPicker();
-  }
-}
-
-// ============ HANDLE START READING ============
-function handleStartReading() {
-  if (appJustStarted && tryRestoreLastRead()) {
-    appJustStarted = false;
-    return;
-  }
-  appJustStarted = false;
-  navSource = 'beranda';
-  navTo('view-home', document.querySelectorAll('.nav-item')[1]);
-}
-
-// ============ HANDLE NAV KITAB ============
 function handleNavKitab(el) {
   if (appJustStarted && tryRestoreLastRead()) {
     appJustStarted = false;
@@ -4941,6 +4875,7 @@ function navTo(viewId, el) {
   }
   
   if (currentViewId === viewId) {
+    // Toggle: klik button yang sama 2x = kembali ke halaman sebelumnya
     if (navSource === 'reading' && viewId !== 'view-beranda') {
       restoreReadingState();
     } else {
@@ -4948,9 +4883,10 @@ function navTo(viewId, el) {
     }
   } else {
     previousViewBeforeNav = currentViewId;
+    // ✅ HAPUS: jangan reset currentBook saat ke view-home
     showView(viewId);
   }
-    }
+}
 
 
 let lastScrollY = 0;
@@ -4998,12 +4934,12 @@ function goBack() {
   }
   else if (currentViewId === 'view-chapters') {
     showView('view-home');
-    document.getElementById('app-title').innerText = 'Alkitab';
+    document.getElementById('app-title').innerText = 'Bible';
   }
   else if (currentViewId === 'view-settings') toggleSettings();
   else if (currentViewId === 'view-about') showView('view-beranda');
   else if (currentViewId === 'view-search') toggleSearch();
-  }
+}
 
 let headingScale = parseFloat(localStorage.getItem('headingScale') || '1');
 function changeHeadingScale(delta) {
