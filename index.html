@@ -1505,6 +1505,15 @@
       color: #000;
     }
 
+    /* ============ POSISI TOMBOL LOAD-MORE PENCARIAN ============ */
+      #search-results {
+        padding-bottom: 200px; /* ✅ Ruang kosong biar tombol load-more tidak mepet bottom nav */
+      }
+      .load-more-btn {
+        margin-top: 30px;
+        margin-bottom: 40px; /* ✅ Naikkan posisi tombol */
+      }
+
     /* ============ TOMBOL MUAT LEBIH BANYAK HASIL ============ */
       .load-more-btn {
         display: block;
@@ -5020,6 +5029,7 @@ function handleScrollForBottomNav() {
     const currentScrollY = window.scrollY;
     const bottomNav = document.querySelector('.bottom-nav');
     const floatingNav = document.querySelector('.floating-nav');
+    const scrollTopBtn = document.getElementById('scroll-top-btn');
     const currentView = document.querySelector('.view.active');
     if (!currentView || currentView.id !== 'view-reading') {
       if (isBottomNavHidden) {
@@ -5027,6 +5037,8 @@ function handleScrollForBottomNav() {
         if (floatingNav) floatingNav.classList.remove('at-bottom');
         isBottomNavHidden = false;
       }
+      // ✅ Tampilkan anchor button saat tidak di halaman baca
+      if (scrollTopBtn) scrollTopBtn.style.display = 'flex';
       lastScrollY = currentScrollY;
       return;
     }
@@ -5036,12 +5048,16 @@ function handleScrollForBottomNav() {
         if (floatingNav) floatingNav.classList.add('at-bottom');
         isBottomNavHidden = true;
       }
+      // ✅ Sembunyikan anchor button saat floating nav di bawah (biar tombol next tidak terhalang)
+      if (scrollTopBtn) scrollTopBtn.style.display = 'none';
     } else if (currentScrollY < lastScrollY) {
       if (isBottomNavHidden) {
         if (bottomNav) bottomNav.classList.remove('hidden');
         if (floatingNav) floatingNav.classList.remove('at-bottom');
         isBottomNavHidden = false;
       }
+      // ✅ Tampilkan anchor button saat user scroll ke atas
+      if (scrollTopBtn) scrollTopBtn.style.display = 'flex';
     }
     lastScrollY = currentScrollY;
   } catch (e) { console.error('Error scroll:', e); }
