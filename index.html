@@ -3452,9 +3452,9 @@ function shareDailyVerse() {
   const v = currentDailyVerse;
   const text = `📖 "${v.textId}"\n "${v.textTp}"\n— ${v.bookName} ${v.chapter}:${v.verse}\n\nDari Aplikasi Bible Indonesia - Tok Pisin`;
   performShare(`${v.bookName} ${v.chapter}:${v.verse}`, text).then(ok => {
-    if (!ok) showToast('📋 Ayat disalin ke clipboard!');
+  if (ok) showToast('✅ Berhasil dibagikan');
   });
-    }
+}
 
 function readDailyVerseFull() {
   if (!currentDailyVerse) return;
@@ -4180,20 +4180,20 @@ async function performShare(title, text) {
       await window.Capacitor.Plugins.Share.share({ title: title, text: text });
       return true;
     } catch (e) {
-      if (e && (e.code === 'USER_CANCELED' || e.code === 'cancelled')) return false;
+      // ✅ User cancel ATAU error → JANGAN copy ke clipboard, langsung berhenti
+      return false;
     }
   }
-  // 2) Web Share API (PWA di browser)
+  // 2) Web Share API (fallback browser)
   if (navigator.share) {
     try {
       await navigator.share({ title: title, text: text });
       return true;
     } catch (e) {
-      if (e && e.name === 'AbortError') return false;
+      return false;
     }
   }
-  // 3) Fallback: clipboard
-  copyToClipboard(text);
+  // 3) Tidak ada kemampuan share → tidak auto-copy, diam saja
   return false;
 }
 
@@ -4226,8 +4226,8 @@ function selShare() {
   }
   text += `\n\n— ${selectionRefLabel()}\nDari Aplikasi Bible Indonesia - Tok Pisin`;
   performShare(selectionRefLabel(), text).then(ok => {
-    if (!ok) showToast('📋 Disalin ke clipboard');
-    clearSelection();
+  if (ok) showToast('✅ Berhasil dibagikan');
+  clearSelection();
   });
 }
 
