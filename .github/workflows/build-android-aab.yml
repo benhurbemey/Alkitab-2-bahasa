@@ -78,11 +78,21 @@ jobs:
 
       - name: Decode keystore
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -cd 'A-Za-z0-9+/=' | base64 -d > release.keystore
+          printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" > raw.txt
+          RAWLEN=$(wc -c < raw.txt)
+          CLEANLEN=$(tr -cd 'A-Za-z0-9+/=' < raw.txt | wc -c)
+          echo "📏 Panjang secret mentah : $RAWLEN karakter"
+          echo "📏 Panjang base64 bersih : $CLEANLEN karakter"
+          if [ $((CLEANLEN % 4)) -ne 0 ]; then
+            echo "❌ ERROR: panjang base64 ($CLEANLEN) BUKAN kelipatan 4."
+            echo "   => Secret TERPOTONG saat copy-paste. Ulangi LANGKAH 1 (paste dari laptop)."
+            exit 1
+          fi
+          tr -cd 'A-Za-z0-9+/=' < raw.txt | base64 -di > release.keystore
           SIZE=$(wc -c < release.keystore)
-          echo "📏 Ukuran keystore hasil decode: $SIZE bytes"
-          if [ "$SIZE" -lt 1000 ]; then
-            echo "❌ Keystore terlalu kecil ($SIZE byte) — kemungkinan teks base64 TERPOTONG saat copy-paste."
+          echo "🔓 Ukuran keystore hasil decode: $SIZE bytes"
+          if [ "$SIZE" -lt 1500 ]; then
+            echo "❌ ERROR: keystore terlalu kecil ($SIZE byte) => data rusak."
             exit 1
           fi
           echo "✅ Keystore valid ($SIZE byte)"
