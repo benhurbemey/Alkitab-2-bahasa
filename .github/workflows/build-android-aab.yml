@@ -76,15 +76,16 @@ jobs:
           chmod +x android/gradlew
           echo "✅ gradlew ditemukan dan executable"
 
-      - name: Decode keystore from secret
+      - name: Decode keystore
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > release.keystore
-          if [ -s release.keystore ]; then
-            echo "✅ Keystore berhasil di-decode, ukuran: $(wc -c < release.keystore) bytes"
-          else
-            echo "❌ Keystore GAGAL di-decode (file kosong). Cek secret KEYSTORE_BASE64."
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -cd 'A-Za-z0-9+/=' | base64 -d > release.keystore
+          SIZE=$(wc -c < release.keystore)
+          echo "📏 Ukuran keystore hasil decode: $SIZE bytes"
+          if [ "$SIZE" -lt 1000 ]; then
+            echo "❌ Keystore terlalu kecil ($SIZE byte) — kemungkinan teks base64 TERPOTONG saat copy-paste."
             exit 1
           fi
+          echo "✅ Keystore valid ($SIZE byte)"
 
       - name: Set ANDROID_HOME
         run: |
