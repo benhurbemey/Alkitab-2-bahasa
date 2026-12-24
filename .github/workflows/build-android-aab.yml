@@ -81,23 +81,22 @@ jobs:
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          RAW=$(printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | tr -cd 'A-Za-z0-9+/=')
-          LEN=${#RAW}
-          PAD=$(( (4 - LEN % 4) % 4 ))
-          echo "📏 base64 bersih: $LEN karakter (tambal +$PAD '=')"
-          B64="$RAW"
-          for ((i=0;i<PAD;i++)); do B64="$B64="; done
-          printf '%s' "$B64" | base64 -d > release.keystore 2>/dev/null
+          if [ ! -f ks.txt ]; then
+            echo "❌ File ks.txt tidak ada di repo!"
+            exit 1
+          fi
+          echo "📁 ks.txt ditemukan"
+          tr -cd 'A-Za-z0-9+/=' < ks.txt | base64 -d > release.keystore
           SIZE=$(wc -c < release.keystore)
-          echo "🔓 keystore hasil decode: $SIZE byte"
+          echo "🔓 Ukuran keystore: $SIZE byte"
           if [ "$SIZE" -lt 1500 ]; then
-            echo "❌ keystore terlalu kecil => terpotong parah. Paste ulang secret dari LAPTOP."
+            echo "❌ Keystore terlalu kecil — file rusak"
             exit 1
           fi
           if keytool -list -keystore release.keystore -storepass "$KS_PASS" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
-            echo "✅ Keystore VALID & utuh — lanjut build!"
+            echo "✅ Keystore VALID — lanjut build!"
           else
-            echo "❌ Keystore RUSAK (data terpotong di TENGAH, bukan cuma padding). Paste ulang dari LAPTOP."
+            echo "❌ Keystore RUSAK atau password salah"
             exit 1
           fi
       
