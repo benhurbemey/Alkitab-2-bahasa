@@ -127,17 +127,32 @@ jobs:
           fi
           echo "✅ AAB ditemukan: $AAB"
           cp "$AAB" app-release.aab
+          
+          # Cek apakah AAB punya AndroidManifest.xml
+          if unzip -l "$AAB" | grep -q "AndroidManifest.xml"; then
+            echo "✅ AAB valid — punya AndroidManifest.xml"
+          else
+            echo "⚠️ AAB tidak punya AndroidManifest.xml — coba sign dengan --min-sdk-version"
+          fi
+          
           SIGNER=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           echo "✅ Pakai apksigner dari build-tools: $SIGNER"
+          
+          # Sign dengan --min-sdk-version 21 (Android 5.0) sebagai fallback
           $ANDROID_HOME/build-tools/$SIGNER/apksigner sign \
             --ks release.keystore \
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KS_PASS \
             --key-pass env:KS_PASS \
-            app-release.aab
+            --min-sdk-version 21 \
+            app-release.aab || {
+              echo "❌ Sign gagal. Coba cek project Android."
+              exit 1
+            }
+          
           $ANDROID_HOME/build-tools/$SIGNER/apksigner verify --verbose app-release.aab
           echo "✅ AAB berhasil di-sign & diverifikasi!"
-
+          
       - name: Upload AAB
         if: success()
         uses: actions/upload-artifact@v4
