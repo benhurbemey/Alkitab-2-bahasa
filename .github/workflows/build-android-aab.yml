@@ -77,26 +77,30 @@ jobs:
           echo "✅ gradlew ditemukan dan executable"
 
       - name: Decode keystore
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" > raw.txt
-          RAWLEN=$(wc -c < raw.txt)
-          CLEANLEN=$(tr -cd 'A-Za-z0-9+/=' < raw.txt | wc -c)
-          echo "📏 Panjang secret mentah : $RAWLEN karakter"
-          echo "📏 Panjang base64 bersih : $CLEANLEN karakter"
-          if [ $((CLEANLEN % 4)) -ne 0 ]; then
-            echo "❌ ERROR: panjang base64 ($CLEANLEN) BUKAN kelipatan 4."
-            echo "   => Secret TERPOTONG saat copy-paste. Ulangi LANGKAH 1 (paste dari laptop)."
-            exit 1
-          fi
-          tr -cd 'A-Za-z0-9+/=' < raw.txt | base64 -di > release.keystore
+          RAW=$(printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | tr -cd 'A-Za-z0-9+/=')
+          LEN=${#RAW}
+          PAD=$(( (4 - LEN % 4) % 4 ))
+          echo "📏 base64 bersih: $LEN karakter (tambal +$PAD '=')"
+          B64="$RAW"
+          for ((i=0;i<PAD;i++)); do B64="$B64="; done
+          printf '%s' "$B64" | base64 -d > release.keystore 2>/dev/null
           SIZE=$(wc -c < release.keystore)
-          echo "🔓 Ukuran keystore hasil decode: $SIZE bytes"
+          echo "🔓 keystore hasil decode: $SIZE byte"
           if [ "$SIZE" -lt 1500 ]; then
-            echo "❌ ERROR: keystore terlalu kecil ($SIZE byte) => data rusak."
+            echo "❌ keystore terlalu kecil => terpotong parah. Paste ulang secret dari LAPTOP."
             exit 1
           fi
-          echo "✅ Keystore valid ($SIZE byte)"
-
+          if keytool -list -keystore release.keystore -storepass "$KS_PASS" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "✅ Keystore VALID & utuh — lanjut build!"
+          else
+            echo "❌ Keystore RUSAK (data terpotong di TENGAH, bukan cuma padding). Paste ulang dari LAPTOP."
+            exit 1
+          fi
+      
       - name: Set ANDROID_HOME
         run: |
           SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
