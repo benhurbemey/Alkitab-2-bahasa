@@ -109,6 +109,13 @@ jobs:
           echo "✅ Pakai SDK: $SDK_DIR"
           ls "$SDK_DIR/build-tools" || echo "⚠️ build-tools kosong"
 
+      - name: Bump minSdkVersion to 24
+        run: |
+          sed -i '/minSdkVersion/ s/22/24/' android/variables.gradle 2>/dev/null || true
+          sed -i '/minSdkVersion/ s/22/24/' android/app/build.gradle 2>/dev/null || true
+          echo "=== Cek hasil minSdk ==="
+          grep -r "minSdkVersion" android/variables.gradle android/app/build.gradle 2>/dev/null || true
+
       - name: Build unsigned AAB
         run: |
           cd android
