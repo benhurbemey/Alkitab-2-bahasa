@@ -2735,6 +2735,13 @@
   z-index: 1;
 }
 
+/* ===== FIX SAFE AREA (Android 15+ edge-to-edge) ===== */
+header, .header, .top-bar, .topbar, .app-header {
+  padding-top: calc(10px + env(safe-area-inset-top)) !important;
+}
+footer, .bottom-nav, .bottomnav, .tab-bar, .navbar-bottom, .nav-bottom, .main-nav {
+  padding-bottom: calc(6px + env(safe-area-inset-bottom)) !important;
+}
     
   </style>
 </head>
