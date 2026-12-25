@@ -4820,7 +4820,7 @@ function renderSearchResults(append) {
   const statsEl = document.getElementById('search-stats');
   const nextBatch = searchResults.slice(searchShownCount, searchShownCount + 50);
   const html = nextBatch.map(r => `
-    <div class="search-result-item" onclick="goToVerse('${r.bookId}', ${r.chapter}, ${r.verseNum})">
+    <div class="search-result-item" onclick="goToVerse('${r.bookId}', ${r.chapter}, ${r.verseNum}, '${r.matchedLang}')">
       <div class="search-ref">📖 ${r.ref}</div>
       <div class="search-text">${r.text}</div>
     </div>
@@ -4859,9 +4859,20 @@ function loadMoreSearch() {
 }
     
 
-async function goToVerse(bookId, chapter, verseNum) {
+async function goToVerse(bookId, chapter, verseNum, matchedLang) {
   const bookData = bibleData.find(b => b.id === bookId);
   if (!bookData) return;
+
+  // ✅ FIX: pindahkan mode bahasa jika user TIDAK di mode "Keduanya"
+  if (currentLang !== 'both' && matchedLang && matchedLang !== currentLang) {
+    currentLang = matchedLang;
+    // Update UI tombol bahasa (ID / TP / Keduanya)
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const langBtns = document.querySelectorAll('.lang-btn');
+    if (matchedLang === 'id' && langBtns[0]) langBtns[0].classList.add('active');
+    else if (matchedLang === 'tp' && langBtns[1]) langBtns[1].classList.add('active');
+  }
+
   // ✅ skip loading di openBook(), biarkan openChapter() yang handle
   openBook(bookId, bookData.name_id, bookData.chapters.length, true);
   setTimeout(() => openChapter(chapter), 250);
@@ -4869,7 +4880,7 @@ async function goToVerse(bookId, chapter, verseNum) {
     const targetRef = `${bookData.name_id} ${chapter}:${verseNum}`;
     // 1) Coba dulu via data-ref (mode "Keduanya")
     let el = document.querySelector(`.verse[data-ref="${targetRef}"]`);
-    // 2) FALLBACK via data-vnum (mode "ID" & "TP") — INI KUNCI FIX-NYA
+    // 2) FALLBACK via data-vnum (mode "ID" & "TP")
     if (!el) el = document.querySelector(`#verses-container [data-vnum="${verseNum}"]`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4878,6 +4889,7 @@ async function goToVerse(bookId, chapter, verseNum) {
     }
   }, 600);
 }
+
 
 function copyVerse(ref, text) {
   const fullText = `${ref}\n${text}`;
