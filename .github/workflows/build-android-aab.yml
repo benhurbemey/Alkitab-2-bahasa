@@ -119,15 +119,37 @@ jobs:
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
+          # 1) Cari file AAB hasil build
+          AAB=$(find android/app/build/outputs/bundle/release -name "*.aab" | head -1)
+          if [ -z "$AAB" ]; then
+            echo "❌ File .aab tidak ditemukan!"
+            find android/app/build/outputs -type f || true
+            exit 1
+          fi
+          echo "📦 AAB asli ditemukan: $AAB"
+
+          # 2) SALIN ke root (INI BARIS YANG DULU HILANG)
+          cp "$AAB" app-release.aab
+          if [ ! -s app-release.aab ]; then
+            echo "❌ Gagal menyalin AAB ke root"
+            exit 1
+          fi
+          echo "📏 app-release.aab siap di-sign: $(wc -c < app-release.aab) bytes"
+
+          # 3) Sign dengan jarsigner (AAB = format ZIP/JAR)
           echo "🔑 Signing AAB with jarsigner (v1 JAR signing)..."
           jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
             -keystore release.keystore \
             -storepass "$KS_PASS" \
             -keypass "$KS_PASS" \
             app-release.aab "$KEY_ALIAS"
+
+          # 4) Verifikasi signature
           echo ""
-          echo "✅ AAB berhasil di-sign dengan jarsigner!"
-          echo "📏 Ukuran file: $(wc -c < app-release.aab) bytes"
+          echo "🔎 Verifikasi signature..."
+          jarsigner -verify app-release.aab
+
+          echo "✅ AAB berhasil di-sign & diverifikasi!"
       
       - name: Upload AAB
         uses: actions/upload-artifact@v4
