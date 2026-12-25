@@ -109,13 +109,27 @@ jobs:
           echo "✅ Pakai SDK: $SDK_DIR"
           ls "$SDK_DIR/build-tools" || echo "⚠️ build-tools kosong"
 
-      - name: Bump minSdkVersion to 24
+      - name: Bump SDK versions & versionCode for Play Console
         run: |
+          echo "🔧 Bump minSdkVersion 22 → 24"
           sed -i '/minSdkVersion/ s/22/24/' android/variables.gradle 2>/dev/null || true
           sed -i '/minSdkVersion/ s/22/24/' android/app/build.gradle 2>/dev/null || true
-          echo "=== Cek hasil minSdk ==="
-          grep -r "minSdkVersion" android/variables.gradle android/app/build.gradle 2>/dev/null || true
 
+          echo "🔧 Bump targetSdkVersion 34 → 36"
+          sed -i '/targetSdkVersion/ s/34/36/' android/variables.gradle 2>/dev/null || true
+          sed -i '/targetSdkVersion/ s/34/36/' android/app/build.gradle 2>/dev/null || true
+          sed -i '/targetSdk/ s/34/36/' android/variables.gradle 2>/dev/null || true
+
+          echo "🔧 Bump versionCode 1 → 2"
+          sed -i '/versionCode/ s/1/2/' android/variables.gradle 2>/dev/null || true
+          sed -i '/versionCode/ s/1/2/' android/app/build.gradle 2>/dev/null || true
+
+          echo ""
+          echo "=== Cek hasil bump ==="
+          grep -E "minSdkVersion|targetSdk|versionCode" android/variables.gradle 2>/dev/null || true
+          echo "---"
+          grep -E "minSdkVersion|targetSdk|versionCode" android/app/build.gradle 2>/dev/null || true
+      
       - name: Build unsigned AAB
         run: |
           cd android
