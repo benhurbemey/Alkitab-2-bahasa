@@ -4,7 +4,11 @@
   "webDir": "www",
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#1e3a8a"
+    "backgroundColor": "#1e3a8a",
+    "androidStatusBar": {
+    "overlaysWebView": true,
+    "style": "DARK"
+    }
   },
   "server": {
     "androidScheme": "https"
