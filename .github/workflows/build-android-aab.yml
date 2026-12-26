@@ -120,9 +120,9 @@ jobs:
           sed -i '/targetSdkVersion/ s/34/36/' android/app/build.gradle 2>/dev/null || true
           sed -i '/targetSdk/ s/34/36/' android/variables.gradle 2>/dev/null || true
 
-          echo "🔧 Bump versionCode 1 → 4"
-          sed -i '/versionCode/ s/1/4/' android/variables.gradle 2>/dev/null || true
-          sed -i '/versionCode/ s/1/4/' android/app/build.gradle 2>/dev/null || true
+          echo "🔧 Bump versionCode 1 → 5"
+          sed -i '/versionCode/ s/1/5/' android/variables.gradle 2>/dev/null || true
+          sed -i '/versionCode/ s/1/5/' android/app/build.gradle 2>/dev/null || true
 
           echo ""
           echo "=== Cek hasil bump ==="
