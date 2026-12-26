@@ -1690,7 +1690,7 @@
     #scroll-top-btn {
       position: fixed;
       right: 16px;
-      bottom: 150px;
+      bottom: calc(175px + env(safe-area-inset-bottom));
       width: 48px;
       height: 48px;
       border-radius: 50%;
@@ -4981,6 +4981,9 @@ function showView(id) {
   else if (id === 'view-beranda') {
     document.getElementById('app-title').innerText = 'Beranda';
     document.getElementById('back-btn').style.display = 'none';
+    // ✅ Sembunyikan anchor button saat masuk Beranda
+    const scrollTopBtn = document.getElementById('scroll-top-btn');
+    if (scrollTopBtn) scrollTopBtn.style.display = 'none';
     renderBeranda();
   }
   else if (id === 'view-about') {
@@ -5063,11 +5066,23 @@ function handleScrollForBottomNav() {
         if (floatingNav) floatingNav.classList.remove('at-bottom');
         isBottomNavHidden = false;
       }
-      // ✅ Tampilkan anchor button saat tidak di halaman baca
-      if (scrollTopBtn) scrollTopBtn.style.display = 'flex';
+      if (!currentView || currentView.id !== 'view-reading') {
+      if (isBottomNavHidden) {
+        if (bottomNav) bottomNav.classList.remove('hidden');
+        if (floatingNav) floatingNav.classList.remove('at-bottom');
+        isBottomNavHidden = false;
+      }
+      // ✅ Tampilkan anchor button saat tidak di halaman baca, KECUALI Beranda
+      if (scrollTopBtn) {
+        if (currentView && currentView.id === 'view-beranda') {
+          scrollTopBtn.style.display = 'none';
+        } else {
+          scrollTopBtn.style.display = 'flex';
+        }
+      }
       lastScrollY = currentScrollY;
       return;
-    }
+      }
     if (currentScrollY > lastScrollY && currentScrollY > 100) {
       if (!isBottomNavHidden) {
         if (bottomNav) bottomNav.classList.add('hidden');
