@@ -4617,15 +4617,28 @@ function renderBookmarks() {
     container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔖</div><p>Belum ada ayat yang ditandai</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat untuk menandai</p></div>`;
     return;
   }
-  container.innerHTML = bookmarks.map(b => `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter})"><div class="bookmark-ref">📖 ${b.ref}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`).join('');
+  container.innerHTML = bookmarks.map(b => {
+  const verseNum = parseInt((b.ref || '').split(':')[1]) || 0;
+  return `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter}, ${verseNum})"><div class="bookmark-ref">📖 ${b.ref}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`;
+}).join('');
 }
 
-async function goToBookmark(bookId, chapter) {
+async function goToBookmark(bookId, chapter, verseNum) {
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.id === bookId);
-  if (book) {
-    openBook(bookId, book.name_id, book.chapters.length);
-    setTimeout(() => openChapter(chapter), 300);
+  if (!book) return;
+  openBook(bookId, book.name_id, book.chapters.length, true);
+  setTimeout(() => openChapter(chapter), 250);
+  // ✅ SOROT AYAT (sama seperti hasil pencarian) — hanya jika ada nomor ayat
+  if (verseNum) {
+    setTimeout(() => {
+      let el = document.querySelector(`#verses-container [data-vnum="${verseNum}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('verse-highlight');
+        setTimeout(() => { el.classList.remove('verse-highlight'); }, 2000);
+      }
+    }, 600);
   }
 }
 
@@ -4677,7 +4690,8 @@ function renderNotes() {
     const book = allBooks.find(b => b.name_id === bookName);
     const bookId = book ? book.id : '';
     const chapter = parseInt(bookChapter.split(' ').pop());
-    return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter})"><div class="note-ref">📖 ${ref}</div><div class="note-content">${notes[ref]}</div></div>`;
+    const verseNum = parseInt(verse) || 0;
+    return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter}, ${verseNum})"><div class="note-ref">📖 ${ref}</div><div class="note-content">${notes[ref]}</div></div>`;
   }).join('');
 }
 
