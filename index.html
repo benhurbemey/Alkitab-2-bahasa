@@ -4712,7 +4712,7 @@ function renderPlanProgress() {
     return;
   }
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
-  const totalChapters = allBooks.reduce((sum, b) => sum + b.chapters, 0);
+  const totalChapters = allBooks.reduce((sum, b) => sum + b.chapters.length, 0);
   const chaptersPerDay = Math.ceil(totalChapters / readingPlan.days);
   const start = new Date(readingPlan.startDate);
   const today = new Date();
@@ -4722,7 +4722,7 @@ function renderPlanProgress() {
   const todayReadings = [];
   let accumulated = 0;
   for (const book of allBooks) {
-    for (let ch = 1; ch <= book.chapters; ch++) {
+    for (let ch = 1; ch <= book.chapters.length; ch++) {
       accumulated++;
       if (accumulated >= startChapter && accumulated < startChapter + chaptersPerDay) todayReadings.push({ bookId: book.id, bookName: book.name_id, chapter: ch, globalIdx: accumulated });
       if (accumulated >= startChapter + chaptersPerDay) break;
