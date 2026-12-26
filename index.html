@@ -5060,13 +5060,8 @@ function handleScrollForBottomNav() {
     const floatingNav = document.querySelector('.floating-nav');
     const scrollTopBtn = document.getElementById('scroll-top-btn');
     const currentView = document.querySelector('.view.active');
+
     if (!currentView || currentView.id !== 'view-reading') {
-      if (isBottomNavHidden) {
-        if (bottomNav) bottomNav.classList.remove('hidden');
-        if (floatingNav) floatingNav.classList.remove('at-bottom');
-        isBottomNavHidden = false;
-      }
-      if (!currentView || currentView.id !== 'view-reading') {
       if (isBottomNavHidden) {
         if (bottomNav) bottomNav.classList.remove('hidden');
         if (floatingNav) floatingNav.classList.remove('at-bottom');
@@ -5082,14 +5077,14 @@ function handleScrollForBottomNav() {
       }
       lastScrollY = currentScrollY;
       return;
-      }
+    }
+
     if (currentScrollY > lastScrollY && currentScrollY > 100) {
       if (!isBottomNavHidden) {
         if (bottomNav) bottomNav.classList.add('hidden');
         if (floatingNav) floatingNav.classList.add('at-bottom');
         isBottomNavHidden = true;
       }
-      // ✅ Sembunyikan anchor button saat floating nav di bawah (biar tombol next tidak terhalang)
       if (scrollTopBtn) scrollTopBtn.style.display = 'none';
     } else if (currentScrollY < lastScrollY) {
       if (isBottomNavHidden) {
@@ -5097,7 +5092,6 @@ function handleScrollForBottomNav() {
         if (floatingNav) floatingNav.classList.remove('at-bottom');
         isBottomNavHidden = false;
       }
-      // ✅ Tampilkan anchor button saat user scroll ke atas
       if (scrollTopBtn) scrollTopBtn.style.display = 'flex';
     }
     lastScrollY = currentScrollY;
