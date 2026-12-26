@@ -102,7 +102,7 @@
       background: var(--bg-primary);
       color: var(--text-primary);
       line-height: 1.6;
-      padding-bottom: 80px;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
       font-size: var(--font-size);
       transition: background 0.3s, color 0.3s;
       -webkit-user-select: text;
@@ -556,7 +556,7 @@
 
     .floating-nav {
       position: sticky;
-      bottom: 75px;
+      bottom: calc(75px + env(safe-area-inset-bottom));
       z-index: 90;
       margin: 20px 12px 10px 12px;
       background: var(--bg-secondary);
@@ -569,9 +569,8 @@
       border: 1px solid var(--border);
       transition: bottom 0.3s ease-in-out, transform 0.3s ease-in-out;
     }
-
     .floating-nav.at-bottom {
-      bottom: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
     }
 
     .float-btn {
@@ -1669,7 +1668,7 @@
 
     .toast {
       position: fixed;
-      bottom: 90px;
+      bottom: calc(90px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       background: var(--text-primary);
@@ -2124,7 +2123,7 @@
 
     .pwa-install-banner {
       position: fixed;
-      bottom: 80px;
+      bottom: calc(80px + env(safe-area-inset-bottom));
       left: 10px;
       right: 10px;
       background: var(--bg-secondary);
