@@ -3588,7 +3588,7 @@ async function scheduleAllNotifications() {
   if (!isCapacitor()) return;
   const LN = window.Capacitor.Plugins.LocalNotifications;
   try {
-    // 1) AYAT HARIAN → 7 hari ke depan, jam 08.00
+    // 1) AYAT HARIAN → 7 hari ke depan, jam 07.00
     for (let d = 1; d <= 7; d++) {
       const target = new Date();
       target.setDate(target.getDate() + d);
@@ -3605,17 +3605,40 @@ async function scheduleAllNotifications() {
     }
 
     // 2) PENGINGAT INAKTIVITAS → 24 jam dari sekarang (dibatalkan & dijadwalkan ulang tiap buka app)
-    await LN.cancel({ notifications: [{ id: 2001 }, { id: 2002 }] });
+    await LN.cancel({ notifications: [{ id: 2001 }, { id: 2002 }, { id: 2003 }] });
     const in24h = new Date(Date.now() + 24 * 3600 * 1000);
-
     const lastRead = JSON.parse(localStorage.getItem('lastRead') || 'null');
+
+    // ✅ FITUR 1: Logika "Lanjutkan Bacaan" yang pintar (pindah kitab otomatis)
     if (lastRead && bibleData.length) {
-      const book = bibleData.find(b => b.id === lastRead.bookId);
+      const bookIndex = bibleData.findIndex(b => b.id === lastRead.bookId);
       let body = 'Waktunya kembali membaca Firman Tuhan 📖';
-      if (book) {
-        const nextCh = lastRead.chapter >= book.chapters.length ? 1 : lastRead.chapter + 1;
-        body = `Lanjutkan bacaan Anda: ${book.name_id} ${nextCh}`;
+      
+      if (bookIndex !== -1) {
+        const book = bibleData[bookIndex];
+        let nextCh = lastRead.chapter + 1;
+        let nextBookId = book.id;
+        let nextBookName = book.name_id;
+
+        // Jika sudah di pasal terakhir kitab ini
+        if (lastRead.chapter >= book.chapters.length) {
+          if (bookIndex < bibleData.length - 1) {
+            // Masih ada kitab berikutnya → pindah kitab, pasal 1
+            const nextBook = bibleData[bookIndex + 1];
+            nextBookId = nextBook.id;
+            nextBookName = nextBook.name_id;
+            nextCh = 1;
+          } else {
+            // Sudah di kitab terakhir (Wahyu) → reset ke Kejadian 1
+            const firstBook = bibleData[0];
+            nextBookId = firstBook.id;
+            nextBookName = firstBook.name_id;
+            nextCh = 1;
+          }
+        }
+        body = `Lanjutkan bacaan Anda: ${nextBookName} ${nextCh}`;
       }
+
       await LN.schedule({ notifications: [{
         id: 2001, title: '📖 Lanjutkan Bacaan', body,
         channelId: 'reminder',
@@ -3623,13 +3646,32 @@ async function scheduleAllNotifications() {
       }]});
     }
 
+    // ✅ FITUR 2: Notifikasi Milestone Rencana Baca
     if (readingPlan) {
-      await LN.schedule({ notifications: [{
-        id: 2002, title: '📅 Rencana Baca Menunggu',
-        body: 'Jangan lewatkan target bacaan hari ini dalam rencana Anda 💪',
-        channelId: 'reminder',
-        schedule: { at: in24h, allowWhileIdle: true }
-      }]});
+      // Hitung total pasal di Alkitab (1189)
+      const totalChapters = bibleData.reduce((sum, b) => sum + b.chapters.length, 0);
+      const completedChapters = Object.keys(planProgress).length;
+      const isPlanCompleted = completedChapters >= totalChapters;
+
+      if (isPlanCompleted) {
+        // 🎉 KIRIM NOTIFIKASI SELAMAT
+        await LN.schedule({ notifications: [{
+          id: 2003,
+          title: '🎉 Selamat! Rencana Baca Selesai!',
+          body: `Anda telah menyelesaikan rencana baca ${readingPlan.days} hari. Luar biasa! Tuhan memberkati perjalanan rohani Anda.`,
+          channelId: 'reminder',
+          schedule: { at: in24h, allowWhileIdle: true }
+        }]});
+      } else {
+        // Pengingat biasa (jika belum selesai)
+        await LN.schedule({ notifications: [{
+          id: 2002,
+          title: '📅 Rencana Baca Menunggu',
+          body: 'Jangan lewatkan target bacaan hari ini dalam rencana Anda 💪',
+          channelId: 'reminder',
+          schedule: { at: in24h, allowWhileIdle: true }
+        }]});
+      }
     }
   } catch (e) { console.warn('Notifikasi gagal dijadwalkan:', e); }
 }
