@@ -2995,9 +2995,8 @@ footer, .bottom-nav, .bottomnav, .tab-bar, .navbar-bottom, .nav-bottom, .main-na
     </div>
     <div class="settings-panel">
       <h3>🔔 Notifikasi</h3>
-      <div class="setting-row"><span class="setting-label">🔔 Notifikasi Ayat Harian (08.00)</span><button
-          class="font-btn" onclick="requestNotificationPermission()"
-          style="width:auto; padding:0 12px;">Aktifkan</button></div>
+      <div class="setting-row"><span class="setting-label">🔔 Notifikasi Ayat Harian (07.00)</span><button class="font-btn" id="notif-btn" onclick="toggleNotification()" style="width:auto; padding:0 12px;">Aktifkan</button></div>
+          <div class="setting-row"><span class="setting-label">🧪 Tes Notifikasi</span><button class="font-btn" onclick="sendTestNotification()" style="width:auto; padding:0 12px;">Kirim Tes</button></div>
           <div class="setting-row"><span class="setting-label">📖 Ayat Harian</span><span style="color: var(--text-muted); font-size:13px;">Hanya di Beranda</span></div>
     </div>
     <div class="settings-panel">
@@ -3360,9 +3359,9 @@ function editUserName() {
 
   
 
-function getDailySeed() {
-  const today = new Date();
-  return today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+function getDailySeed(date) {
+  const d = date || new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 }
 
 function seededRandom(seed) {
@@ -3547,6 +3546,44 @@ async function requestNotificationPermission() {
   }
 }
 
+function updateNotifButton() {
+  const btn = document.getElementById('notif-btn');
+  if (!btn) return;
+  btn.innerText = (localStorage.getItem('notificationPermission') === 'granted') ? 'Nonaktifkan' : 'Aktifkan';
+}
+
+async function toggleNotification() {
+  if (localStorage.getItem('notificationPermission') === 'granted') {
+    // MATIKAN: batalkan semua jadwal + hapus flag
+    if (isCapacitor()) {
+      try { await window.Capacitor.Plugins.LocalNotifications.cancelAll(); } catch (e) {}
+    }
+    localStorage.removeItem('notificationPermission');
+    updateNotifButton();
+    showToast('🔕 Notifikasi dinonaktifkan');
+  } else {
+    // NYALAKAN: minta izin + jadwalkan
+    await requestNotificationPermission();
+    updateNotifButton();
+  }
+}
+
+async function sendTestNotification() {
+  if (!isCapacitor()) { showToast('⚠️ Tes hanya bisa di APK, bukan browser'); return; }
+  if (localStorage.getItem('notificationPermission') !== 'granted') { showToast('⚠️ Aktifkan notifikasi dulu ya'); return; }
+  const LN = window.Capacitor.Plugins.LocalNotifications;
+  try {
+    await LN.schedule({ notifications: [{
+      id: 9999,
+      title: '🔔 Tes Notifikasi',
+      body: 'Jika pesan ini muncul, notifikasi Anda berfungsi! 🎉',
+      channelId: 'daily-verse',
+      schedule: { at: new Date(Date.now() + 15000), allowWhileIdle: true }
+    }]});
+    showToast('⏳ Notifikasi tes muncul ±15 detik lagi...');
+  } catch (e) { showToast('❌ Gagal: ' + e.message); }
+}
+
 // Jadwalkan SEMUA notifikasi (dipanggil tiap app dibuka → reminder otomatis di-reset)
 async function scheduleAllNotifications() {
   if (!isCapacitor()) return;
@@ -3556,7 +3593,7 @@ async function scheduleAllNotifications() {
     for (let d = 1; d <= 7; d++) {
       const target = new Date();
       target.setDate(target.getDate() + d);
-      target.setHours(8, 0, 0, 0);
+      target.setHours(7, 0, 0, 0);
       const verse = getDailyVerseForDate(target);
       if (!verse) continue;
       await LN.schedule({ notifications: [{
@@ -3603,7 +3640,7 @@ function scheduleDailyNotification() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   setInterval(() => {
     const now = new Date();
-    if (now.getHours() === 8 && now.getMinutes() === 0) {
+    if (now.getHours() === 7 && now.getMinutes() === 0) {
       const lastNotification = localStorage.getItem('lastDailyNotification');
       const today = now.toDateString();
       if (lastNotification !== today) {
@@ -3987,6 +4024,7 @@ async function init() {
         } catch (e) {}
     }
     checkNotificationPermission();
+    updateNotifButton();
     setupVerseSelection();
     
     updateSplashProgress(90, 'Hampir selesai...');
@@ -4346,7 +4384,12 @@ function openChapter(num) {
   if (!currentBook || !currentBook.data) { console.error('❌ currentBook.data tidak ada!'); return; }
   showLoading('Memuat pasal ' + num + '...');
   showSkeletonVerses('verses-container', 5);
-  const chapterData = currentBook.data.chapters.find(c => c.number === num);
+  const cacheKey = `${currentBook.id}_${num}`;
+  let chapterData = chapterCache[cacheKey];
+  if (!chapterData) {
+    chapterData = currentBook.data.chapters.find(c => c.number === num);
+    if (chapterData) chapterCache[cacheKey] = chapterData;
+  }
   if (!chapterData) { document.getElementById('verses-container').innerHTML = '<div class="loading">Pasal tidak ditemukan</div>'; updateFloatingNav(); hideLoading(); return; }
   setTimeout(() => {
     currentChapterData = chapterData.verses;
@@ -5151,8 +5194,9 @@ const headingLabel = document.getElementById('heading-scale-label');
 if (headingLabel) headingLabel.innerText = headingScale.toFixed(1) + 'x';
 
 function clearChapterCache() {
+  const count = Object.keys(chapterCache).length;
   chapterCache = {};
-  showToast('🗑️ Cache dibersihkan');
+  showToast(`🗑️ Cache dibersihkan (${count} pasal)`);
 }
 
 init();
