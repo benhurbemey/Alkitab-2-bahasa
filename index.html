@@ -2996,8 +2996,7 @@ footer, .bottom-nav, .bottomnav, .tab-bar, .navbar-bottom, .nav-bottom, .main-na
     <div class="settings-panel">
       <h3>🔔 Notifikasi</h3>
       <div class="setting-row"><span class="setting-label">🔔 Notifikasi Ayat Harian (07.00)</span><button class="font-btn" id="notif-btn" onclick="toggleNotification()" style="width:auto; padding:0 12px;">Aktifkan</button></div>
-          <div class="setting-row"><span class="setting-label">🧪 Tes Notifikasi</span><button class="font-btn" onclick="sendTestNotification()" style="width:auto; padding:0 12px;">Kirim Tes</button></div>
-          <div class="setting-row"><span class="setting-label">📖 Ayat Harian</span><span style="color: var(--text-muted); font-size:13px;">Hanya di Beranda</span></div>
+      <div class="setting-row"><span class="setting-label">📖 Ayat Harian</span><span style="color: var(--text-muted); font-size:13px;">Hanya di Beranda</span></div>
     </div>
     <div class="settings-panel">
       <h3>ℹ️ Tentang</h3>
@@ -5027,7 +5026,12 @@ function showView(id) {
   else if (id === 'view-bookmarks') { document.getElementById('app-title').innerText = 'Markah'; renderBookmarks(); }
   else if (id === 'view-notes') { document.getElementById('app-title').innerText = 'Catatan'; renderNotes(); }
   else if (id === 'view-plan') { document.getElementById('app-title').innerText = 'Rencana Baca'; renderPlanProgress(); }
-  else if (id === 'view-settings') document.getElementById('app-title').innerText = 'Setelan';
+  else if (id === 'view-settings') {
+  document.getElementById('app-title').innerText = 'Setelan';
+  // ✅ Sembunyikan anchor button saat masuk halaman Settings
+  const stBtn = document.getElementById('scroll-top-btn');
+  if (stBtn) stBtn.style.display = 'none';
+  }
   else if (id === 'view-chapters') { if (currentBook) document.getElementById('app-title').innerText = currentBook.name; }
   else if (id === 'view-reading') {
     if (currentBook) {
@@ -5124,9 +5128,9 @@ function handleScrollForBottomNav() {
         if (floatingNav) floatingNav.classList.remove('at-bottom');
         isBottomNavHidden = false;
       }
-      // ✅ Tampilkan anchor button saat tidak di halaman baca, KECUALI Beranda
+      // ✅ Tampilkan anchor button saat tidak di halaman baca, KECUALI Beranda & Settings
       if (scrollTopBtn) {
-        if (currentView && currentView.id === 'view-beranda') {
+        if (currentView && (currentView.id === 'view-beranda' || currentView.id === 'view-settings')) {
           scrollTopBtn.style.display = 'none';
         } else {
           scrollTopBtn.style.display = 'flex';
