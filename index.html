@@ -4556,8 +4556,11 @@ function renderVerses(verses) {
       const pericope = pericopes.find(p => p.start === v.number && shouldShowPericope(p));
       if (pericope) html += buildPericopeHTML(pericope);
       const selCls = selectedVerses.has(v.number) ? ' verse-selected' : '';
-      if (isFirstVerse) { html += `<span class="verse-drop-cap">${currentChapter}</span><span class="verse-flow-text${selCls}" data-vnum="${v.number}">${text}</span> `; isFirstVerse = false; }
-      else { html += `<span class="verse-sup-num">${v.number}</span><span class="verse-flow-text${selCls}" data-vnum="${v.number}">${text}</span> `; }
+      const noteText = getNoteForVerse(v.number);
+      const noteCls = noteText ? ' has-note-flow' : '';
+      const noteMark = noteText ? `<sup class="verse-note-mark" title="📝 ${noteText.replace(/"/g, '&quot;')}">📝</sup>` : '';
+      if (isFirstVerse) { html += `<span class="verse-drop-cap">${currentChapter}</span><span class="verse-flow-text${selCls}${noteCls}" data-vnum="${v.number}">${text}${noteMark}</span> `; isFirstVerse = false; }
+      else { html += `<span class="verse-sup-num">${v.number}</span><span class="verse-flow-text${selCls}${noteCls}" data-vnum="${v.number}">${text}${noteMark}</span> `; }
     });
     container.innerHTML = `<div class="verse-flow-container">${html}</div>`;
   }
