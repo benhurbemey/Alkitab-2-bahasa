@@ -912,6 +912,17 @@
 
     .verse.has-note {
       border-right: 4px solid var(--warning);
+      }
+      /* 📝 Penanda catatan untuk mode mengalir (ID / TP) */
+    .verse-flow-text.has-note-flow {
+      border-left: 3px solid var(--warning);
+      padding-left: 5px;
+      background: rgba(245, 158, 11, 0.10);
+      border-radius: 4px;
+      }
+    .verse-note-mark {
+      font-size: 11px;
+      margin-left: 2px;
     }
 
     .verse-flow-container {
@@ -4445,6 +4456,38 @@ function openChapter(num) {
     console.log('✅ Buka pasal:', num, '- Jumlah ayat:', chapterData.verses.length);
   }, 150);
 }
+
+// ============ PENCOCOK CATATAN (mendukung range "8-9" & daftar "2, 5-7") ============
+function getNoteForVerse(vnum) {
+  if (!currentBook) return null;
+  // nama kitab yang mungkin dipakai saat menyimpan (ID / TP / gabungan)
+  const names = [currentBook.name];
+  if (currentBook.name_tp) {
+    names.push(currentBook.name_tp, `${currentBook.name} | ${currentBook.name_tp}`);
+  }
+  for (const key in notes) {
+    const idx = key.lastIndexOf(':');
+    if (idx === -1) continue;
+    const left = key.slice(0, idx);        // "2 Tawarikh 23"
+    const vPart = key.slice(idx + 1);      // "4-6, 10, 15" | "2" | "13, 17, 22"
+    const sp = left.lastIndexOf(' ');
+    const bookPart = left.slice(0, sp);    // "2 Tawarikh"
+    const chPart = parseInt(left.slice(sp + 1));
+    if (chPart !== currentChapter) continue;
+    if (!names.includes(bookPart)) continue;
+    for (const seg of vPart.split(',')) {
+      const s = seg.trim();
+      if (s.includes('-')) {
+        const a = parseInt(s.split('-')[0]), b = parseInt(s.split('-')[1]);
+        if (vnum >= a && vnum <= b) return notes[key];
+      } else if (parseInt(s) === vnum) {
+        return notes[key];
+      }
+    }
+  }
+  return null;
+}
+    
 
 // ============ RENDER VERSES ============
 function renderVerses(verses) {
