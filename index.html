@@ -4540,7 +4540,7 @@ function renderVerses(verses) {
         if (pericope) html += buildPericopeHTML(pericope);
         const ref = `${currentBook.name} ${currentChapter}:${v.number}`;
         const isBookmarked = bookmarks.some(b => b.ref === ref);
-        const hasNote = notes[ref];   // ✅ TAMBAHKAN BARIS INI
+        const hasNote = getNoteForVerse(v.number);  // ✅ TAMBAHKAN BARIS INI
         const selCls = selectedVerses.has(v.number) ? ' verse-selected' : '';
         html += `<div class="verse${selCls} ${isBookmarked ? 'bookmarked' : ''} ${hasNote ? 'has-note' : ''}" data-ref="${ref}" data-vnum="${v.number}"><div class="verse-number">${v.number}</div><div class="verse-content"><div class="verse-text verse-id-text show">${v.id || ''}</div><div class="verse-text verse-tp-text show">${v.tp || ''}</div>${hasNote ? `<div class="verse-note-indicator">📝 Ada catatan</div>` : ''}</div></div>`;
     });
