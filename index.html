@@ -4344,10 +4344,10 @@ function selBookmark() {
 function selNote() {
   const data = getSelectedVerseData();
   if (!data.length) return;
-  // ✅ Pakai selectionRefLabel() saja (sudah ada)
-  const ref = data.length === 1 ? data[0].ref : selectionRefLabel();
+  // ✅ SELALU pakai selectionRefLabel() → nama kitab ikut bahasa saat ini (ID/TP/Both)
+  const ref = selectionRefLabel();
   openNoteModal(ref);
-  }
+}
 
 // ============ AUDIO (TTS) ============
 function playVerseAudio(verse) {
