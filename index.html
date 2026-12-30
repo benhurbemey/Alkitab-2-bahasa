@@ -1469,7 +1469,25 @@
       margin-top: 6px;
       font-size: 13px;
       font-style: italic;
-    }
+      }
+      /* ===== CATATAN: daftar ringkas + editor inline ===== */
+      .note-nav-link { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+      .note-nav-hint { color: var(--text-muted); font-size: 14px; }
+      .note-title {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 0; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-primary);
+      }
+      .note-title-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .note-toggle-icon { color: var(--text-muted); font-size: 12px; flex-shrink: 0; }
+      .note-editor { margin-top: 6px; }
+      .note-editor textarea {
+      width: 100%; min-height: 110px; padding: 10px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg-primary); color: var(--text-primary);
+      font-family: inherit; font-size: 14px; resize: vertical; outline: none;
+      }
+      .note-editor textarea:focus { border-color: var(--accent); }
+      .note-editor-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 
     .empty-state {
       text-align: center;
@@ -2954,6 +2972,10 @@ footer, .bottom-nav, .bottomnav, .tab-bar, .navbar-bottom, .nav-bottom, .main-na
 
   <!-- VIEW: NOTES -->
   <div id="view-notes" class="view">
+    <div class="search-bar">
+    <span>🔍</span>
+    <input type="text" id="note-search-input" placeholder="Cari judul catatan..." oninput="filterNotes()">
+    </div>
     <div id="notes-list"></div>
   </div>
 
@@ -4326,7 +4348,7 @@ function selBookmark() {
   let added = 0;
   data.forEach(v => {
     if (!bookmarks.some(b => b.ref === v.ref)) {
-      bookmarks.push({ ref: v.ref, id: v.id, tp: v.tp, bookId: currentBook.id, chapter: currentChapter });
+      bookmarks.push({ ref: v.ref, id: v.id, tp: v.tp, bookId: currentBook.id, chapter: currentChapter, lang: currentLang });
       added++;
     }
   });
@@ -4744,8 +4766,8 @@ function renderBookmarks() {
   }
   container.innerHTML = bookmarks.map(b => {
   const verseNum = parseInt((b.ref || '').split(':')[1]) || 0;
-  return `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter}, ${verseNum})"><div class="bookmark-ref">📖 ${b.ref}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`;
-}).join('');
+  return `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter}, ${verseNum}, '${b.lang || ''}')"><div class="bookmark-ref">📖 ${b.ref}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`;
+  }).join('');
 }
 
 async function goToBookmark(bookId, chapter, verseNum, noteLang) {
@@ -4753,13 +4775,14 @@ async function goToBookmark(bookId, chapter, verseNum, noteLang) {
   const book = allBooks.find(b => b.id === bookId);
   if (!book) return;
   
-  // ✅ UBAH MODE BAHASA sesuai bahasa catatan (jika bukan 'both')
-  if (noteLang && noteLang !== 'both' && noteLang !== currentLang) {
+  // ✅ PAKSA mode bahasa sesuai mode saat mark/catatan dibuat (id/tp/both)
+  if (noteLang && noteLang !== currentLang) {
     currentLang = noteLang;
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
     const langBtns = document.querySelectorAll('.lang-btn');
     if (noteLang === 'id' && langBtns[0]) langBtns[0].classList.add('active');
     else if (noteLang === 'tp' && langBtns[1]) langBtns[1].classList.add('active');
+    else if (noteLang === 'both' && langBtns[2]) langBtns[2].classList.add('active');
   }
   
   openBook(bookId, book.name_id, book.chapters.length, true);
@@ -4816,27 +4839,138 @@ function deleteNote() {
   }
 }
 
+// ============ CATATAN: list ringkas + editor inline + pencarian ============
+let noteSearchQuery = '';
+let expandedNoteKey = null;
+let renderedNoteRefs = [];
+
+function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function getNoteTitle(note) {
+  const text = (typeof note === 'object') ? (note.text || '') : (note || '');
+  const firstLine = text.split('\n')[0].trim();
+  if (!firstLine) return '(tanpa judul)';
+  return firstLine.length > 50 ? firstLine.substring(0, 50) + '…' : firstLine;
+}
+
+function parseNoteRef(ref) {
+  const [bookChapter, verse] = ref.split(':');
+  const bookName = bookChapter.split(' ').slice(0, -1).join(' ');
+  const allBooks = [...booksData.old_testament, ...booksData.new_testament];
+  const book = allBooks.find(b => b.name_id === bookName || b.name_tp === bookName);
+  const chapter = parseInt(bookChapter.split(' ').pop()) || 1;
+  const verseNum = parseInt(verse) || 0;
+  return { bookId: book ? book.id : '', chapter, verseNum };
+}
+
 function renderNotes() {
   const container = document.getElementById('notes-list');
-  const noteKeys = Object.keys(notes);
+  let noteKeys = Object.keys(notes);
+  // ✅ Filter pencarian (judul = baris pertama, sekaligus isi)
+  if (noteSearchQuery) {
+    const q = noteSearchQuery.toLowerCase();
+    noteKeys = noteKeys.filter(ref => {
+      const n = notes[ref];
+      const text = (typeof n === 'object') ? (n.text || '') : (n || '');
+      return getNoteTitle(n).toLowerCase().includes(q) || text.toLowerCase().includes(q);
+    });
+  }
   if (noteKeys.length === 0) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📝</div><p>Belum ada catatan</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat → "Tambah Catatan"</p></div>`;
+    container.innerHTML = noteSearchQuery
+      ? `<div class="empty-state"><div class="empty-state-icon">🔍</div><p>Tidak ada catatan yang cocok dengan "${esc(noteSearchQuery)}"</p></div>`
+      : `<div class="empty-state"><div class="empty-state-icon">📝</div><p>Belum ada catatan</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat → "Tambah Catatan"</p></div>`;
+    renderedNoteRefs = [];
     return;
   }
-  container.innerHTML = noteKeys.map(ref => {
-    const [bookChapter, verse] = ref.split(':');
-    const bookName = bookChapter.split(' ').slice(0, -1).join(' ');
-    const allBooks = [...booksData.old_testament, ...booksData.new_testament];
-    const book = allBooks.find(b => b.name_id === bookName || b.name_tp === bookName);
-    const bookId = book ? book.id : '';
-    const chapter = parseInt(bookChapter.split(' ').pop());
-    const verseNum = parseInt(verse) || 0;
-    // ✅ Extract text dari format baru atau lama
+  renderedNoteRefs = noteKeys;
+  container.innerHTML = noteKeys.map((ref, i) => {
     const note = notes[ref];
-    const noteText = (typeof note === 'object') ? note.text : note;
-    const noteLang = (typeof note === 'object' && note.lang) ? note.lang : 'both';
-    return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter}, ${verseNum}, '${noteLang}')"><div class="note-ref">📖 ${ref}</div><div class="note-content">${noteText}</div></div>`;
+    const noteText = (typeof note === 'object') ? (note.text || '') : (note || '');
+    const title = getNoteTitle(note);
+    const isExpanded = expandedNoteKey === ref;
+    return `<div class="note-item">
+      <div class="note-ref note-nav-link" onclick="noteNavToVerse(${i})">📖 ${esc(ref)} <span class="note-nav-hint">↗</span></div>
+      <div class="note-title" onclick="toggleNoteEditor(${i})">
+        <span class="note-title-text">${esc(title)}</span>
+        <span class="note-toggle-icon">${isExpanded ? '▾' : '▸'}</span>
+      </div>
+      ${isExpanded ? `
+      <div class="note-editor">
+        <textarea id="note-edit-area" placeholder="Isi catatan...">${esc(noteText)}</textarea>
+        <div class="note-editor-actions">
+          <button class="modal-btn danger" onclick="deleteNoteByKey(${i})">Hapus</button>
+          <button class="modal-btn secondary" onclick="closeNoteEditor()">Batal</button>
+          <button class="modal-btn primary" onclick="saveNoteEdit(${i})">Simpan</button>
+        </div>
+      </div>` : ''}
+    </div>`;
   }).join('');
+}
+
+function noteNavToVerse(i) {
+  const ref = renderedNoteRefs[i];
+  if (!ref) return;
+  const { bookId, chapter, verseNum } = parseNoteRef(ref);
+  const note = notes[ref];
+  const noteLang = (typeof note === 'object' && note.lang) ? note.lang : 'both';
+  if (!bookId) { showToast('⚠️ Kitab tidak ditemukan untuk catatan ini'); return; }
+  goToBookmark(bookId, chapter, verseNum, noteLang);
+}
+
+function toggleNoteEditor(i) {
+  const ref = renderedNoteRefs[i];
+  if (!ref) return;
+  expandedNoteKey = (expandedNoteKey === ref) ? null : ref;
+  renderNotes();
+  if (expandedNoteKey) {
+    const ta = document.getElementById('note-edit-area');
+    if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  }
+}
+
+function closeNoteEditor() {
+  expandedNoteKey = null;
+  renderNotes();
+}
+
+function saveNoteEdit(i) {
+  const ref = renderedNoteRefs[i];
+  if (!ref) return;
+  const text = document.getElementById('note-edit-area').value.trim();
+  const oldNote = notes[ref];
+  const oldLang = (typeof oldNote === 'object' && oldNote.lang) ? oldNote.lang : 'both';
+  if (text) {
+    notes[ref] = { text, lang: oldLang };
+    showToast('📝 Catatan diperbarui');
+  } else {
+    delete notes[ref];
+    showToast('Catatan dihapus');
+  }
+  localStorage.setItem('notes', JSON.stringify(notes));
+  expandedNoteKey = null;
+  renderNotes();
+  renderBerandaStats();
+  if (currentChapterData) renderVerses(currentChapterData);
+}
+
+function deleteNoteByKey(i) {
+  const ref = renderedNoteRefs[i];
+  if (!ref) return;
+  if (confirm('Hapus catatan ini?')) {
+    delete notes[ref];
+    localStorage.setItem('notes', JSON.stringify(notes));
+    expandedNoteKey = null;
+    renderNotes();
+    renderBerandaStats();
+    if (currentChapterData) renderVerses(currentChapterData);
+    showToast('Catatan dihapus');
+  }
+}
+
+function filterNotes() {
+  noteSearchQuery = document.getElementById('note-search-input').value.trim();
+  expandedNoteKey = null;
+  renderNotes();
 }
 
 function setPlan(days) {
@@ -5126,7 +5260,14 @@ function showView(id) {
   }
   else if (id === 'view-search') document.getElementById('app-title').innerText = 'Pencarian';
   else if (id === 'view-bookmarks') { document.getElementById('app-title').innerText = 'Markah'; renderBookmarks(); }
-  else if (id === 'view-notes') { document.getElementById('app-title').innerText = 'Catatan'; renderNotes(); }
+  else if (id === 'view-notes') {
+  document.getElementById('app-title').innerText = 'Catatan';
+  noteSearchQuery = '';
+  expandedNoteKey = null;
+  const nsInput = document.getElementById('note-search-input');
+  if (nsInput) nsInput.value = '';
+  renderNotes();
+  }
   else if (id === 'view-plan') { document.getElementById('app-title').innerText = 'Rencana Baca'; renderPlanProgress(); }
   else if (id === 'view-settings') {
   document.getElementById('app-title').innerText = 'Setelan';
