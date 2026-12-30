@@ -4236,21 +4236,6 @@ function updateActionSheet() {
   document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
     }
 
-function updateActionSheet() {
-  const sheet = document.getElementById('verse-action-sheet');
-  const label = document.getElementById('vas-ref');
-  if (selectedVerses.size === 0) {
-    sheet.classList.remove('show');
-    return;
-  }
-  label.innerText = selectionRefLabel();
-  sheet.classList.add('show');
-  const btn = document.getElementById('vas-bookmark-btn');
-  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.ref === `${getBookIdName()} ${currentChapter}:${n}`));
-  btn.classList.toggle('vas-done', allMarked);
-  document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
-    }
-
 function clearSelection() {
   selectedVerses.clear();
   document.querySelectorAll('#verses-container .verse-selected').forEach(el => el.classList.remove('verse-selected'));
