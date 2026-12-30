@@ -4803,7 +4803,7 @@ function renderNotes() {
     const [bookChapter, verse] = ref.split(':');
     const bookName = bookChapter.split(' ').slice(0, -1).join(' ');
     const allBooks = [...booksData.old_testament, ...booksData.new_testament];
-    const book = allBooks.find(b => b.name_id === bookName);
+    const book = allBooks.find(b => b.name_id === bookName || b.name_tp === bookName);
     const bookId = book ? book.id : '';
     const chapter = parseInt(bookChapter.split(' ').pop());
     const verseNum = parseInt(verse) || 0;
