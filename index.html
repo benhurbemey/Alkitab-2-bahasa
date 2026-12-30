@@ -4748,10 +4748,20 @@ function renderBookmarks() {
 }).join('');
 }
 
-async function goToBookmark(bookId, chapter, verseNum) {
+async function goToBookmark(bookId, chapter, verseNum, noteLang) {
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.id === bookId);
   if (!book) return;
+  
+  // ✅ UBAH MODE BAHASA sesuai bahasa catatan (jika bukan 'both')
+  if (noteLang && noteLang !== 'both' && noteLang !== currentLang) {
+    currentLang = noteLang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const langBtns = document.querySelectorAll('.lang-btn');
+    if (noteLang === 'id' && langBtns[0]) langBtns[0].classList.add('active');
+    else if (noteLang === 'tp' && langBtns[1]) langBtns[1].classList.add('active');
+  }
+  
   openBook(bookId, book.name_id, book.chapters.length, true);
   setTimeout(() => openChapter(chapter), 250);
   // ✅ SOROT AYAT (sama seperti hasil pencarian) — hanya jika ada nomor ayat
@@ -4824,7 +4834,8 @@ function renderNotes() {
     // ✅ Extract text dari format baru atau lama
     const note = notes[ref];
     const noteText = (typeof note === 'object') ? note.text : note;
-    return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter}, ${verseNum})"><div class="note-ref">📖 ${ref}</div><div class="note-content">${noteText}</div></div>`;
+    const noteLang = (typeof note === 'object' && note.lang) ? note.lang : 'both';
+    return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter}, ${verseNum}, '${noteLang}')"><div class="note-ref">📖 ${ref}</div><div class="note-content">${noteText}</div></div>`;
   }).join('');
 }
 
