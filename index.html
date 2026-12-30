@@ -4445,18 +4445,27 @@ function openChapter(num) {
 // ============ PENCOCOK CATATAN (mendukung range "8-9" & daftar "2, 5-7") ============
 function getNoteForVerse(vnum) {
   if (!currentBook) return null;
-  // nama kitab yang mungkin dipakai saat menyimpan (ID / TP / gabungan)
   const names = [currentBook.name];
   if (currentBook.name_tp) {
     names.push(currentBook.name_tp, `${currentBook.name} | ${currentBook.name_tp}`);
   }
   for (const key in notes) {
+    const note = notes[key];
+    // ✅ Backward compatibility: kalau format lama (string), anggap "both"
+    const noteLang = (typeof note === 'object' && note.lang) ? note.lang : 'both';
+    const noteText = (typeof note === 'object') ? note.text : note;
+    
+    // ✅ Filter bahasa: cek apakah catatan ini boleh tampil di mode saat ini
+    if (noteLang !== 'both' && currentLang !== 'both' && noteLang !== currentLang) {
+      continue; // Skip catatan ini
+    }
+    
     const idx = key.lastIndexOf(':');
     if (idx === -1) continue;
-    const left = key.slice(0, idx);        // "2 Tawarikh 23"
-    const vPart = key.slice(idx + 1);      // "4-6, 10, 15" | "2" | "13, 17, 22"
+    const left = key.slice(0, idx);
+    const vPart = key.slice(idx + 1);
     const sp = left.lastIndexOf(' ');
-    const bookPart = left.slice(0, sp);    // "2 Tawarikh"
+    const bookPart = left.slice(0, sp);
     const chPart = parseInt(left.slice(sp + 1));
     if (chPart !== currentChapter) continue;
     if (!names.includes(bookPart)) continue;
@@ -4464,9 +4473,9 @@ function getNoteForVerse(vnum) {
       const s = seg.trim();
       if (s.includes('-')) {
         const a = parseInt(s.split('-')[0]), b = parseInt(s.split('-')[1]);
-        if (vnum >= a && vnum <= b) return notes[key];
+        if (vnum >= a && vnum <= b) return noteText;
       } else if (parseInt(s) === vnum) {
-        return notes[key];
+        return noteText;
       }
     }
   }
@@ -4773,7 +4782,8 @@ function closeNoteModal() {
 function saveNote() {
   const text = document.getElementById('note-textarea').value.trim();
   if (text) {
-    notes[currentNoteRef] = text;
+    // ✅ Simpan dengan metadata bahasa (ID/TP/Both)
+    notes[currentNoteRef] = { text: text, lang: currentLang };
     showToast('📝 Catatan disimpan');
   } else {
     delete notes[currentNoteRef];
