@@ -4771,8 +4771,11 @@ let currentNoteRef = null;
 function openNoteModal(ref, displayRef) {
   currentNoteRef = ref;
   document.getElementById('note-modal-ref').innerText = displayRef || ref;
-  document.getElementById('note-textarea').value = notes[ref] || '';
-  document.getElementById('note-delete-btn').style.display = notes[ref] ? 'inline-block' : 'none';
+  // ✅ Extract text dari format baru atau lama
+  const note = notes[ref];
+  const noteText = (typeof note === 'object') ? note.text : (note || '');
+  document.getElementById('note-textarea').value = noteText;
+  document.getElementById('note-delete-btn').style.display = noteText ? 'inline-block' : 'none';
   document.getElementById('note-modal').classList.add('show');
 }
 function closeNoteModal() {
@@ -4802,6 +4805,7 @@ function deleteNote() {
     showToast('Catatan dihapus');
   }
 }
+
 function renderNotes() {
   const container = document.getElementById('notes-list');
   const noteKeys = Object.keys(notes);
@@ -4813,11 +4817,14 @@ function renderNotes() {
     const [bookChapter, verse] = ref.split(':');
     const bookName = bookChapter.split(' ').slice(0, -1).join(' ');
     const allBooks = [...booksData.old_testament, ...booksData.new_testament];
-    const book = allBooks.find(b => b.name_id === bookName || b.name_tp === bookName);
+    const book = allBooks.find(b => b.name_id === bookName);
     const bookId = book ? book.id : '';
     const chapter = parseInt(bookChapter.split(' ').pop());
     const verseNum = parseInt(verse) || 0;
-    return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter}, ${verseNum})"><div class="note-ref">📖 ${ref}</div><div class="note-content">${notes[ref]}</div></div>`;
+    // ✅ Extract text dari format baru atau lama
+    const note = notes[ref];
+    const noteText = (typeof note === 'object') ? note.text : note;
+    return `<div class="note-item" onclick="goToBookmark('${bookId}', ${chapter}, ${verseNum})"><div class="note-ref">📖 ${ref}</div><div class="note-content">${noteText}</div></div>`;
   }).join('');
 }
 
