@@ -3633,11 +3633,15 @@ async function scheduleAllNotifications() {
   if (!isCapacitor()) return;
   const LN = window.Capacitor.Plugins.LocalNotifications;
   try {
-    // 1) AYAT HARIAN → 7 hari ke depan, jam 07.00
-    for (let d = 1; d <= 7; d++) {
+    // 1) AYAT HARIAN → hari ini + 6 hari ke depan, jam 07.00
+    for (let d = 0; d <= 6; d++) {
       const target = new Date();
       target.setDate(target.getDate() + d);
       target.setHours(7, 0, 0, 0);
+      
+      // ✅ Jika waktu target sudah lewat, skip (tidak bisa schedule di masa lalu)
+      if (target.getTime() < Date.now()) continue;
+      
       const verse = getDailyVerseForDate(target);
       if (!verse) continue;
       await LN.schedule({ notifications: [{
