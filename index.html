@@ -914,16 +914,27 @@
       border-right: 4px solid var(--warning);
       }
       /* 📝 Penanda catatan untuk mode mengalir (ID / TP) */
-    .verse-flow-text.has-note-flow {
+      .verse-flow-text.has-note-flow {
       border-left: 3px solid var(--warning);
       padding-left: 5px;
       background: rgba(245, 158, 11, 0.10);
       border-radius: 4px;
       }
-    .verse-note-mark {
+      .verse-note-mark {
       font-size: 11px;
       margin-left: 2px;
-    }
+      }
+      /* 🔖 Penanda markah untuk mode mengalir (ID / TP) */
+      .verse-flow-text.bookmarked-flow {
+      border-left: 3px solid var(--success);
+      padding-left: 5px;
+      background: rgba(16, 185, 129, 0.10);
+      border-radius: 4px;
+      }
+      .verse-bookmark-mark {
+      font-size: 11px;
+      margin-left: 2px;
+      }
 
     .verse-flow-container {
       background: var(--verse-bg);
@@ -4372,8 +4383,10 @@ function selBookmark() {
 function selNote() {
   const data = getSelectedVerseData();
   if (!data.length) return;
-  // ✅ SELALU pakai selectionRefLabel() → nama kitab ikut bahasa saat ini (ID/TP/Both)
-  const ref = selectionRefLabel();
+  // ✅ SELALU pakai nama Indonesia saja untuk key
+  const runs = groupRuns(data.map(v => v.num));
+  const body = runs.map(r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`).join(', ');
+  const ref = `${currentBook.name} ${currentChapter}:${body}`;
   openNoteModal(ref);
 }
 
@@ -4473,40 +4486,40 @@ function openChapter(num) {
 // ============ PENCOCOK CATATAN (mendukung range "8-9" & daftar "2, 5-7") ============
 function getNoteForVerse(vnum) {
   if (!currentBook) return null;
-  const names = [currentBook.name];
-  if (currentBook.name_tp) {
-    names.push(currentBook.name_tp, `${currentBook.name} | ${currentBook.name_tp}`);
-  }
-  for (const key in notes) {
-    const note = notes[key];
-    // ✅ Backward compatibility: kalau format lama (string), anggap "both"
+  const refId = `${currentBook.name} ${currentChapter}:${vnum}`;
+  
+  // ✅ Cek exact match
+  if (notes[refId]) {
+    const note = notes[refId];
     const noteLang = (typeof note === 'object' && note.lang) ? note.lang : 'both';
-    const noteText = (typeof note === 'object') ? note.text : note;
-    
-    // ✅ Filter bahasa: cek apakah catatan ini boleh tampil di mode saat ini
-    if (noteLang !== 'both' && currentLang !== 'both' && noteLang !== currentLang) {
-      continue; // Skip catatan ini
+    // ✅ Filter: catatan hanya muncul di mode yang sama
+    if (noteLang === currentLang) {
+      return (typeof note === 'object') ? note.text : note;
     }
+  }
+  
+  // ✅ Cek range match (untuk catatan multi-ayat)
+  const prefix = `${currentBook.name} ${currentChapter}:`;
+  for (const key in notes) {
+    if (!key.startsWith(prefix)) continue;
     
-    const idx = key.lastIndexOf(':');
-    if (idx === -1) continue;
-    const left = key.slice(0, idx);
-    const vPart = key.slice(idx + 1);
-    const sp = left.lastIndexOf(' ');
-    const bookPart = left.slice(0, sp);
-    const chPart = parseInt(left.slice(sp + 1));
-    if (chPart !== currentChapter) continue;
-    if (!names.includes(bookPart)) continue;
+    const note = notes[key];
+    const noteLang = (typeof note === 'object' && note.lang) ? note.lang : 'both';
+    // ✅ Filter: catatan hanya muncul di mode yang sama
+    if (noteLang !== currentLang) continue;
+    
+    const vPart = key.slice(prefix.length);
     for (const seg of vPart.split(',')) {
       const s = seg.trim();
       if (s.includes('-')) {
         const a = parseInt(s.split('-')[0]), b = parseInt(s.split('-')[1]);
-        if (vnum >= a && vnum <= b) return noteText;
+        if (vnum >= a && vnum <= b) return (typeof note === 'object') ? note.text : note;
       } else if (parseInt(s) === vnum) {
-        return noteText;
+        return (typeof note === 'object') ? note.text : note;
       }
     }
   }
+  
   return null;
 }
     
@@ -4778,9 +4791,19 @@ function renderBookmarks() {
     container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔖</div><p>Belum ada ayat yang ditandai</p><p style="font-size: 13px; margin-top: 8px;">Tekan lama pada ayat untuk menandai</p></div>`;
     return;
   }
+  const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   container.innerHTML = bookmarks.map(b => {
-  const verseNum = parseInt((b.ref || '').split(':')[1]) || 0;
-  return `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter}, ${verseNum}, '${b.lang || ''}')"><div class="bookmark-ref">📖 ${b.ref}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`;
+    const verseNum = parseInt((b.refId || b.ref || '').split(':')[1]) || 0;
+    // ✅ Cari kitab untuk tampilkan nama sesuai mode
+    const book = allBooks.find(bk => bk.id === b.bookId);
+    const bookNameId = book ? book.name_id : '';
+    const bookNameTp = book ? (book.name_tp || book.name_id) : '';
+    // ✅ Tampilkan nama sesuai mode saat tandai
+    const displayName = b.lang === 'tp' ? bookNameTp : 
+                        b.lang === 'both' ? `${bookNameId} | ${bookNameTp}` : 
+                        bookNameId;
+    const displayRef = `${displayName} ${b.chapter}:${verseNum}`;
+    return `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter}, ${verseNum}, '${b.lang || ''}')"><div class="bookmark-ref">📖 ${displayRef}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`;
   }).join('');
 }
 
@@ -4899,14 +4922,29 @@ function renderNotes() {
     renderedNoteRefs = [];
     return;
   }
+  const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   renderedNoteRefs = noteKeys;
   container.innerHTML = noteKeys.map((ref, i) => {
     const note = notes[ref];
     const noteText = (typeof note === 'object') ? (note.text || '') : (note || '');
+    const noteLang = (typeof note === 'object' && note.lang) ? note.lang : 'both';
     const title = getNoteTitle(note);
     const isExpanded = expandedNoteKey === ref;
+    
+    // ✅ Parse ref untuk cari kitab
+    const [bookChapter, verse] = ref.split(':');
+    const bookNameId = bookChapter.split(' ').slice(0, -1).join(' ');
+    const book = allBooks.find(b => b.name_id === bookNameId || b.name_tp === bookNameId);
+    const bookNameTp = book ? (book.name_tp || book.name_id) : bookNameId;
+    
+    // ✅ Tampilkan nama sesuai mode saat buat catatan
+    const displayName = noteLang === 'tp' ? bookNameTp : 
+                        noteLang === 'both' ? `${bookNameId} | ${bookNameTp}` : 
+                        bookNameId;
+    const displayRef = `${displayName} ${bookChapter.split(' ').pop()}:${verse}`;
+    
     return `<div class="note-item">
-      <div class="note-ref note-nav-link" onclick="noteNavToVerse(${i})">📖 ${esc(ref)} <span class="note-nav-hint">↗</span></div>
+      <div class="note-ref note-nav-link" onclick="noteNavToVerse(${i})">📖 ${esc(displayRef)} <span class="note-nav-hint">↗</span></div>
       <div class="note-title" onclick="toggleNoteEditor(${i})">
         <span class="note-title-text">${esc(title)}</span>
         <span class="note-toggle-icon">${isExpanded ? '▾' : '▸'}</span>
@@ -4927,9 +4965,18 @@ function renderNotes() {
 function noteNavToVerse(i) {
   const ref = renderedNoteRefs[i];
   if (!ref) return;
-  const { bookId, chapter, verseNum } = parseNoteRef(ref);
   const note = notes[ref];
   const noteLang = (typeof note === 'object' && note.lang) ? note.lang : 'both';
+  
+  // ✅ Parse ref (selalu nama ID)
+  const [bookChapter, verse] = ref.split(':');
+  const bookNameId = bookChapter.split(' ').slice(0, -1).join(' ');
+  const allBooks = [...booksData.old_testament, ...booksData.new_testament];
+  const book = allBooks.find(b => b.name_id === bookNameId || b.name_tp === bookNameId);
+  const bookId = book ? book.id : '';
+  const chapter = parseInt(bookChapter.split(' ').pop()) || 1;
+  const verseNum = parseInt(verse) || 0;
+  
   if (!bookId) { showToast('⚠️ Kitab tidak ditemukan untuk catatan ini'); return; }
   goToBookmark(bookId, chapter, verseNum, noteLang);
 }
