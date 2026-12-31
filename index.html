@@ -4264,7 +4264,7 @@ function updateActionSheet() {
   sheet.classList.add('show');
   // ✅ FIX: pakai getBookIdName() (stabil) untuk cek bookmark
   const btn = document.getElementById('vas-bookmark-btn');
-  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.ref === `${getBookIdName()} ${currentChapter}:${n}`));
+  const allMarked = [...selectedVerses].every(n => bookmarks.some(b => b.refId === `${getBookIdName()} ${currentChapter}:${n}` && b.lang === currentLang));
   btn.classList.toggle('vas-done', allMarked);
   document.getElementById('vas-bookmark-label').innerText = allMarked ? 'Ditandai' : 'Tandai';
     }
@@ -4356,30 +4356,44 @@ function selShare() {
 
 function selBookmark() {
   const data = getSelectedVerseData();
-  let added = 0;
-  // ✅ Buat ref dengan nama sesuai mode saat ini
-  const runs = groupRuns(data.map(v => v.num));
-  const body = runs.map(r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`).join(', ');
-  const refWithLang = `${getBookDisplayName()} ${currentChapter}:${body}`;
-  const refId = `${currentBook.name} ${currentChapter}:${body}`; // selalu nama ID untuk pencarian
-  
+  if (!data.length) return;
+  let added = 0, removed = 0;
+  // ✅ Buat refId stabil (nama ID) untuk pencarian cepat
   data.forEach(v => {
-    const vRef = `${getBookDisplayName()} ${currentChapter}:${v.num}`;
     const vRefId = `${currentBook.name} ${currentChapter}:${v.num}`;
-    if (!bookmarks.some(b => b.refId === vRefId && b.lang === currentLang)) {
-      bookmarks.push({ 
-        ref: vRef,           // nama sesuai mode (untuk tampilan)
-        refId: vRefId,       // nama ID (untuk pencarian cepat)
-        id: v.id, 
-        tp: v.tp, 
-        bookId: currentBook.id, 
-        chapter: currentChapter, 
-        lang: currentLang 
+    const existingIdx = bookmarks.findIndex(b => b.refId === vRefId && b.lang === currentLang);
+    if (existingIdx > -1) {
+      // ✅ Sudah ditandai → HAPUS (toggle off)
+      bookmarks.splice(existingIdx, 1);
+      removed++;
+    } else {
+      // ✅ Belum ditandai → TAMBAH
+      bookmarks.push({
+        ref: `${getBookDisplayName()} ${currentChapter}:${v.num}`,
+        refId: vRefId,
+        id: v.id,
+        tp: v.tp,
+        bookId: currentBook.id,
+        chapter: currentChapter,
+        lang: currentLang
       });
       added++;
     }
   });
+  // ✅ SIMPAN ke localStorage
+  localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+  // ✅ REFRESH tampilan (border hijau langsung muncul/hilang)
+  if (currentChapterData) renderVerses(currentChapterData);
+  // ✅ Update tombol action sheet
+  updateActionSheet();
+  // ✅ Toast feedback
+  if (added > 0 && removed > 0) showToast(`⭐ ${added} ditandai, ${removed} dihapus`);
+  else if (added > 0) showToast(`⭐ ${added} ayat ditandai`);
+  else if (removed > 0) showToast('Markah dihapus');
+  // ✅ Update statistik beranda
+  renderBerandaStats();
 }
+
 function selNote() {
   const data = getSelectedVerseData();
   if (!data.length) return;
@@ -4803,7 +4817,9 @@ function renderBookmarks() {
                         b.lang === 'both' ? `${bookNameId} | ${bookNameTp}` : 
                         bookNameId;
     const displayRef = `${displayName} ${b.chapter}:${verseNum}`;
-    return `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter}, ${verseNum}, '${b.lang || ''}')"><div class="bookmark-ref">📖 ${displayRef}</div><div class="bookmark-text">${b.id.substring(0, 120)}${b.id.length > 120 ? '...' : ''}</div></div>`;
+    // ✅ Pilih teks sesuai bahasa saat markah dibuat
+    const displayText = b.lang === 'tp' ? (b.tp || b.id) : b.id;
+    return `<div class="bookmark-item" onclick="goToBookmark('${b.bookId}', ${b.chapter}, ${verseNum}, '${b.lang || ''}')"><div class="bookmark-ref">📖 ${displayRef}</div><div class="bookmark-text">${displayText.substring(0, 120)}${displayText.length > 120 ? '...' : ''}</div></div>`;
   }).join('');
 }
 
