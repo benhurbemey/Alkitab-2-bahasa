@@ -3562,16 +3562,31 @@ async function requestNotificationPermission() {
     const LN = window.Capacitor.Plugins.LocalNotifications;
     try {
       const perm = await LN.requestPermissions();
+      console.log('📱 Permission status:', perm.display); // ✅ Debug log
+      
       if (perm.display === 'granted') {
         await LN.createChannel({ id: 'daily-verse', name: 'Ayat Harian', description: 'Renungan ayat setiap pagi', importance: 4, visibility: 1 });
         await LN.createChannel({ id: 'reminder', name: 'Pengingat Bacaan', description: 'Pengingat melanjutkan bacaan & rencana', importance: 4, visibility: 1 });
         localStorage.setItem('notificationPermission', 'granted');
         showToast('✅ Notifikasi diaktifkan!');
         await scheduleAllNotifications();
+        
+        // ✅ Tes notifikasi langsung setelah granted
+        await LN.schedule({ notifications: [{
+          id: 9998,
+          title: '🔔 Tes Izin',
+          body: 'Izin notifikasi berhasil! Notifikasi akan muncul setiap jam 7 pagi.',
+          channelId: 'daily-verse',
+          schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }
+        }]});
       } else {
         showToast('❌ Izin notifikasi ditolak');
+        console.log('❌ Permission denied:', perm.display);
       }
-    } catch (e) { showToast('❌ Gagal mengaktifkan notifikasi'); }
+    } catch (e) { 
+      showToast('❌ Gagal mengaktifkan notifikasi'); 
+      console.error('❌ Error:', e);
+    }
     return;
   }
   // ---- Web / PWA fallback ----
@@ -4073,6 +4088,27 @@ if (isStandalone() || localStorage.getItem('pwaBannerDismissed') === 'true') { i
 
 window.addEventListener('appinstalled', () => { localStorage.setItem('pwaInstalled', 'true'); console.log('✅ PWA ter-install!'); closePwaBanner(); });
 
+// ============ DEBUG NOTIFIKASI ============
+function debugNotifications() {
+  console.log('🔍 === DEBUG NOTIFIKASI ===');
+  console.log('📱 Is Capacitor:', isCapacitor());
+  console.log('🔐 Permission:', localStorage.getItem('notificationPermission'));
+  console.log('📅 Current time:', new Date().toLocaleString('id-ID'));
+  
+  if (isCapacitor()) {
+    const LN = window.Capacitor.Plugins.LocalNotifications;
+    LN.getPending().then(pending => {
+      console.log('⏰ Pending notifications:', pending.notifications.length);
+      pending.notifications.forEach(n => {
+        console.log(`  - ID: ${n.id}, Title: ${n.title}, Time: ${new Date(n.schedule.at).toLocaleString('id-ID')}`);
+      });
+    });
+  }
+}
+
+// Panggil debug saat app dimulai
+setTimeout(() => debugNotifications(), 2000);
+    
 // ============ INIT ============
 async function init() {
   try {
