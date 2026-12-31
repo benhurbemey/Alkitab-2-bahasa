@@ -4855,10 +4855,13 @@ function getNoteTitle(note) {
 
 function parseNoteRef(ref) {
   const [bookChapter, verse] = ref.split(':');
-  const bookName = bookChapter.split(' ').slice(0, -1).join(' ');
+  const tokens = bookChapter.split(' ');
+  const chapter = parseInt(tokens.pop()) || 1;
+  let bookName = tokens.join(' ');
+  // ✅ Mode "both" menyimpan nama gabungan "ID | TP" → ambil bagian Indonesia (name_id)
+  if (bookName.includes(' | ')) bookName = bookName.split(' | ')[0];
   const allBooks = [...booksData.old_testament, ...booksData.new_testament];
   const book = allBooks.find(b => b.name_id === bookName || b.name_tp === bookName);
-  const chapter = parseInt(bookChapter.split(' ').pop()) || 1;
   const verseNum = parseInt(verse) || 0;
   return { bookId: book ? book.id : '', chapter, verseNum };
 }
