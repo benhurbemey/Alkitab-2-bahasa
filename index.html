@@ -4346,22 +4346,28 @@ function selShare() {
 function selBookmark() {
   const data = getSelectedVerseData();
   let added = 0;
+  // ✅ Buat ref dengan nama sesuai mode saat ini
+  const runs = groupRuns(data.map(v => v.num));
+  const body = runs.map(r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`).join(', ');
+  const refWithLang = `${getBookDisplayName()} ${currentChapter}:${body}`;
+  const refId = `${currentBook.name} ${currentChapter}:${body}`; // selalu nama ID untuk pencarian
+  
   data.forEach(v => {
-    if (!bookmarks.some(b => b.ref === v.ref)) {
-      bookmarks.push({ ref: v.ref, id: v.id, tp: v.tp, bookId: currentBook.id, chapter: currentChapter, lang: currentLang });
+    const vRef = `${getBookDisplayName()} ${currentChapter}:${v.num}`;
+    const vRefId = `${currentBook.name} ${currentChapter}:${v.num}`;
+    if (!bookmarks.some(b => b.refId === vRefId && b.lang === currentLang)) {
+      bookmarks.push({ 
+        ref: vRef,           // nama sesuai mode (untuk tampilan)
+        refId: vRefId,       // nama ID (untuk pencarian cepat)
+        id: v.id, 
+        tp: v.tp, 
+        bookId: currentBook.id, 
+        chapter: currentChapter, 
+        lang: currentLang 
+      });
       added++;
     }
   });
-  localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
-  showToast(added > 0 ? `⭐ ${added} ayat ditandai` : 'Markah dihapus');
-  updateActionSheet();
-  if (added === 0) { // toggle-off: hapus semua terpilih
-    data.forEach(v => { const i = bookmarks.findIndex(b => b.ref === v.ref); if (i > -1) bookmarks.splice(i, 1); });
-    localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
-    showToast('Markah dihapus');
-    updateActionSheet();
-  }
-}
 
 function selNote() {
   const data = getSelectedVerseData();
@@ -4548,37 +4554,45 @@ function renderVerses(verses) {
   }
 
   if (currentLang === 'both') {
-    let html = ''; let themeShown = false; const shownMidThemes = new Set();
-    verses.forEach(v => {
-        if (!themeShown && shouldShowTheme()) { html += buildThemeHTML(); themeShown = true; }
-        midThemes.forEach(mt => { if (mt.verse_start === v.number && !shownMidThemes.has(mt.verse_start)) { html += buildMidThemeHTML(mt); shownMidThemes.add(mt.verse_start); } });
-        const pericope = pericopes.find(p => p.start === v.number && shouldShowPericope(p));
-        if (pericope) html += buildPericopeHTML(pericope);
-        const ref = `${currentBook.name} ${currentChapter}:${v.number}`;
-        const isBookmarked = bookmarks.some(b => b.ref === ref);
-        const hasNote = getNoteForVerse(v.number);  // ✅ TAMBAHKAN BARIS INI
-        const selCls = selectedVerses.has(v.number) ? ' verse-selected' : '';
-        html += `<div class="verse${selCls} ${isBookmarked ? 'bookmarked' : ''} ${hasNote ? 'has-note' : ''}" data-ref="${ref}" data-vnum="${v.number}"><div class="verse-number">${v.number}</div><div class="verse-content"><div class="verse-text verse-id-text show">${v.id || ''}</div><div class="verse-text verse-tp-text show">${v.tp || ''}</div>${hasNote ? `<div class="verse-note-indicator">📝 Ada catatan</div>` : ''}</div></div>`;
-    });
-    container.innerHTML = html;
+  let html = ''; let themeShown = false; const shownMidThemes = new Set();
+  verses.forEach(v => {
+    if (!themeShown && shouldShowTheme()) { html += buildThemeHTML(); themeShown = true; }
+    midThemes.forEach(mt => { if (mt.verse_start === v.number && !shownMidThemes.has(mt.verse_start)) { html += buildMidThemeHTML(mt); shownMidThemes.add(mt.verse_start); } });
+    const pericope = pericopes.find(p => p.start === v.number && shouldShowPericope(p));
+    if (pericope) html += buildPericopeHTML(pericope);
+    const refId = `${currentBook.name} ${currentChapter}:${v.number}`;
+    // ✅ Cek markah: hanya tampilkan jika b.lang === 'both'
+    const isBookmarked = bookmarks.some(b => b.refId === refId && b.lang === 'both');
+    const hasNote = getNoteForVerse(v.number);
+    const selCls = selectedVerses.has(v.number) ? ' verse-selected' : '';
+    html += `<div class="verse${selCls} ${isBookmarked ? 'bookmarked' : ''} ${hasNote ? 'has-note' : ''}" data-ref="${refId}" data-vnum="${v.number}"><div class="verse-number">${v.number}</div><div class="verse-content"><div class="verse-text verse-id-text show">${v.id || ''}</div><div class="verse-text verse-tp-text show">${v.tp || ''}</div>${hasNote ? `<div class="verse-note-indicator">📝 Ada catatan</div>` : ''}</div></div>`;
+  });
+  container.innerHTML = html;
   } else {
-    const textKey = currentLang === 'tp' ? 'tp' : 'id';
-    let html = ''; let isFirstVerse = true; let themeShown = false; const shownMidThemes = new Set();
-    verses.forEach(v => {
-      const text = v[textKey] || '';
-      if (!text) return;
-      if (!themeShown && shouldShowTheme()) { html += buildThemeHTML(); themeShown = true; }
-      midThemes.forEach(mt => { if (mt.verse_start === v.number && !shownMidThemes.has(mt.verse_start)) { html += buildMidThemeHTML(mt); shownMidThemes.add(mt.verse_start); } });
-      const pericope = pericopes.find(p => p.start === v.number && shouldShowPericope(p));
-      if (pericope) html += buildPericopeHTML(pericope);
-      const selCls = selectedVerses.has(v.number) ? ' verse-selected' : '';
-      const noteText = getNoteForVerse(v.number);
-      const noteCls = noteText ? ' has-note-flow' : '';
-      const noteMark = noteText ? `<sup class="verse-note-mark" title="📝 ${noteText.replace(/"/g, '&quot;')}">📝</sup>` : '';
-      if (isFirstVerse) { html += `<span class="verse-drop-cap">${currentChapter}</span><span class="verse-flow-text${selCls}${noteCls}" data-vnum="${v.number}">${text}${noteMark}</span> `; isFirstVerse = false; }
-      else { html += `<span class="verse-sup-num">${v.number}</span><span class="verse-flow-text${selCls}${noteCls}" data-vnum="${v.number}">${text}${noteMark}</span> `; }
-    });
-    container.innerHTML = `<div class="verse-flow-container">${html}</div>`;
+  const textKey = currentLang === 'tp' ? 'tp' : 'id';
+  let html = ''; let isFirstVerse = true; let themeShown = false; const shownMidThemes = new Set();
+  verses.forEach(v => {
+    const text = v[textKey] || '';
+    if (!text) return;
+    if (!themeShown && shouldShowTheme()) { html += buildThemeHTML(); themeShown = true; }
+    midThemes.forEach(mt => { if (mt.verse_start === v.number && !shownMidThemes.has(mt.verse_start)) { html += buildMidThemeHTML(mt); shownMidThemes.add(mt.verse_start); } });
+    const pericope = pericopes.find(p => p.start === v.number && shouldShowPericope(p));
+    if (pericope) html += buildPericopeHTML(pericope);
+    const selCls = selectedVerses.has(v.number) ? ' verse-selected' : '';
+    // ✅ Cek markah: hanya tampilkan jika b.lang === currentLang
+    const refId = `${currentBook.name} ${currentChapter}:${v.number}`;
+    const isBookmarked = bookmarks.some(b => b.refId === refId && b.lang === currentLang);
+    const bookmarkCls = isBookmarked ? ' bookmarked-flow' : '';
+    
+    const noteText = getNoteForVerse(v.number);
+    const noteCls = noteText ? ' has-note-flow' : '';
+    const noteMark = noteText ? `<sup class="verse-note-mark" title="📝 ${noteText.replace(/"/g, '&quot;')}">📝</sup>` : '';
+    const markMark = isBookmarked ? `<sup class="verse-bookmark-mark" title="🔖 Ditandai">🔖</sup>` : '';
+    
+    if (isFirstVerse) { html += `<span class="verse-drop-cap">${currentChapter}</span><span class="verse-flow-text${selCls}${bookmarkCls}${noteCls}" data-vnum="${v.number}">${text}${noteMark}${markMark}</span> `; isFirstVerse = false; }
+    else { html += `<span class="verse-sup-num">${v.number}</span><span class="verse-flow-text${selCls}${bookmarkCls}${noteCls}" data-vnum="${v.number}">${text}${noteMark}${markMark}</span> `; }
+  });
+  container.innerHTML = `<div class="verse-flow-container">${html}</div>`;
   }
 }
 
